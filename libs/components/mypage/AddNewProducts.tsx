@@ -554,7 +554,7 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 						</svg>
 						<Stack className="text-box">
 							<Typography className="drag-title">Drag and drop images here</Typography>
-							<Typography className="format-title">JPEG or PNG, min 2048×768</Typography>
+							<Typography className="format-title">Photos must be JPEG or PNG format and at least 2048×768</Typography>
 						</Stack>
 						<Button
 							className="browse-button"
@@ -564,9 +564,9 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 							<input
 								ref={inputRef}
 								type="file"
-								hidden={true}
+								hidden
 								onChange={uploadImages}
-								multiple={true}
+								multiple
 								accept="image/jpg, image/jpeg, image/png"
 							/>
 							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -583,13 +583,15 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 								</defs>
 							</svg>
 						</Button>
-					</Stack>
-					<Stack className="gallery-box" direction="row" flexWrap="wrap" gap={1.5}>
-						{(insertProductData?.productImages ?? []).map((image: string, index: number) => (
-							<Stack className="image-box" key={index}>
-								<img src={`${REACT_APP_API_URL}/${image}`} alt="" />
+						{(insertProductData?.productImages ?? []).length > 0 && (
+							<Stack className="gallery-box" direction="row" flexWrap="wrap" gap={1.5}>
+								{(insertProductData?.productImages ?? []).map((image: string, index: number) => (
+									<Stack className="image-box" key={index}>
+										<img src={`${REACT_APP_API_URL}/${image}`} alt="" />
+									</Stack>
+								))}
 							</Stack>
-						))}
+						)}
 					</Stack>
 				</Stack>
 

@@ -34,12 +34,12 @@ const withLayoutBasic = (Component: any) => {
 					bgImage = '/img/banner/properties.png';
 					break;
 				case '/agent':
-					title = 'Agents';
+					title = 'Shops';
 					desc = 'Home / For Rent';
 					bgImage = '/img/banner/agents.webp';
 					break;
 				case '/agent/detail':
-					title = 'Agent Page';
+					title = 'Shop Page';
 					desc = 'Home / For Rent';
 					bgImage = '/img/banner/header2.svg';
 					break;

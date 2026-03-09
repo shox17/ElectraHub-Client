@@ -1,79 +1,312 @@
 #pc-wrap {
 	.agent-list-page {
 		position: relative;
-		padding: 147px 0 75px;
+		padding: 147px 0 88px;
 		width: 100%;
-		height: auto;
+		min-height: 60vh;
 		display: flex;
 		flex-direction: row;
 		justify-content: center;
+		background: linear-gradient(180deg, #fafbfc 0%, #ffffff 50%, #f8f9fb 100%);
+		&::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 1px;
+			background: linear-gradient(90deg, transparent 0%, rgba(24, 26, 32, 0.06) 20%, rgba(24, 26, 32, 0.06) 80%, transparent 100%);
+		}
 		.container {
 			display: flex;
 			flex-direction: column;
+			width: 100%;
+			max-width: 1280px;
+			margin: 0 auto;
+			padding: 0 40px;
+			box-sizing: border-box;
+			.header-box {
+				padding-bottom: 20px;
+				border-bottom: 1px solid rgba(24, 26, 32, 0.06);
+				margin-bottom: 4px;
+				.left {
+					display: flex;
+					flex-direction: column;
+					span {
+						color: #181a20;
+						font-family: $font;
+						font-size: 28px;
+						font-weight: 600;
+						letter-spacing: -0.02em;
+						line-height: 1.25;
+					}
+					p {
+						color: #64748b;
+						font-family: $font;
+						font-size: 14px;
+						font-weight: 400;
+						line-height: 1.5;
+						margin-top: 6px;
+					}
+				}
+			}
 			.filter {
 				display: flex;
 				flex-direction: row;
 				justify-content: space-between;
 				align-items: center;
+				padding: 24px 0 28px;
+				border-bottom: 1px solid rgba(24, 26, 32, 0.06);
+				margin-bottom: 4px;
 				.left {
 					display: flex;
 					flex-direction: row;
 					input {
-						padding: 22px 10px;
-						width: 333px;
-						height: 50px;
-						border-radius: 40px;
-						border: 1px solid #ddd;
-						background: #fff;
+						padding: 0 20px;
+						width: 100%;
+						min-width: 320px;
+						max-width: 400px;
+						height: 48px;
+						border-radius: 12px;
+						border: 1px solid rgba(24, 26, 32, 0.1);
+						background: #fafbfc;
 						color: #181a20;
 						font-family: $font;
 						font-size: 14px;
-						font-style: normal;
-						font-weight: 400;
-						line-height: 26px;
+						font-weight: 500;
+						line-height: 1.4;
 						box-sizing: border-box;
+						outline: none;
+						transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+						&::placeholder {
+							color: #94a3b8;
+						}
+						&:focus {
+							border-color: #1e3a5f;
+							box-shadow: 0 0 0 3px rgba(30, 58, 95, 0.1);
+							background: #fff;
+						}
 					}
 				}
 				.right {
 					display: flex;
 					flex-direction: row;
 					align-items: center;
+					gap: 8px;
+					span {
+						color: #64748b;
+						font-family: $font;
+						font-size: 13px;
+						font-weight: 500;
+					}
 					button {
-						margin-left: 10px;
+						margin-left: 0;
 						color: #181a20;
 						font-family: $font;
 						font-size: 14px;
-						font-style: normal;
-						font-weight: bold;
-						line-height: 26px;
+						font-weight: 600;
+						line-height: 1.4;
+						text-transform: none;
+						border-radius: 10px;
+						padding: 10px 16px;
+						background: #fff;
+						border: 1px solid rgba(24, 26, 32, 0.08);
+						box-shadow: 0 1px 3px rgba(24, 26, 32, 0.04);
+						transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 						&:hover {
-							background: none;
+							background: #f8fafc;
+							border-color: rgba(30, 58, 95, 0.15);
+							box-shadow: 0 2px 8px rgba(24, 26, 32, 0.06);
 						}
 					}
 				}
 			}
 			.card-wrap {
 				position: relative;
-				margin-top: 35px;
+				margin-top: 40px;
 				width: 100%;
-				min-height: 500px;
-				height: auto;
-				display: flex;
-				flex-direction: row;
-				flex-wrap: wrap;
+				min-height: 420px;
+				display: grid;
+				grid-template-columns: repeat(4, 1fr);
+				gap: 24px;
+				.agent-general-card {
+					margin: 0;
+					width: 100%;
+					display: flex;
+					flex-direction: column;
+					background: #fff;
+					border-radius: 16px;
+					overflow: hidden;
+					border: 1px solid rgba(24, 26, 32, 0.06);
+					box-shadow: 0 4px 20px rgba(24, 26, 32, 0.06), 0 1px 3px rgba(24, 26, 32, 0.04);
+					transition: transform 0.3s ease, box-shadow 0.3s ease;
+					&:hover {
+						transform: translateY(-4px);
+						box-shadow: 0 12px 32px rgba(24, 26, 32, 0.1), 0 4px 12px rgba(24, 26, 32, 0.06);
+					}
+					.agent-img {
+						border-radius: 16px 16px 0 0;
+						width: 100%;
+						height: 240px;
+						min-height: 240px;
+						background-size: cover !important;
+						background-position: center !important;
+						background-repeat: no-repeat !important;
+						background-color: #f1f5f9;
+						overflow: hidden;
+						position: relative;
+						.badge {
+							position: absolute;
+							display: inline-flex;
+							align-items: center;
+							gap: 6px;
+							border-radius: 10px;
+							padding: 8px 12px;
+							background: rgba(255, 255, 255, 0.96);
+							backdrop-filter: blur(8px);
+							color: #181a20;
+							font-size: 12px;
+							font-weight: 600;
+							box-shadow: 0 2px 8px rgba(24, 26, 32, 0.08);
+							svg {
+								opacity: 1;
+							}
+						}
+						.products-badge {
+							top: 12px;
+							left: 12px;
+						}
+						.verified-badge {
+							top: 12px;
+							right: 12px;
+							background: rgba(30, 58, 95, 0.9);
+							color: #fff;
+							svg {
+								color: #fff;
+							}
+						}
+					}
+					.agent-desc {
+						margin-top: 0;
+						padding: 18px 20px 20px;
+						flex: 1;
+						display: flex;
+						flex-direction: column;
+						gap: 14px;
+						.agent-info {
+							display: flex;
+							flex-direction: column;
+							gap: 4px;
+							min-width: 0;
+							.shop-name-link {
+								text-decoration: none;
+								color: inherit;
+							}
+							strong {
+								font-size: 15px;
+								font-weight: 600;
+								letter-spacing: 0.01em;
+								transition: color 0.2s;
+								display: block;
+								&:hover {
+									color: #1e3a5f;
+								}
+							}
+							.shop-city,
+							.shop-rating {
+								display: flex;
+								align-items: center;
+								align-self: center;
+								color: #64748b;
+								font-size: 12px;
+								font-weight: 500;
+							}
+							.review-count {
+								color: #94a3b8;
+								font-size: 11px;
+							}
+						}
+						.stats-row {
+							display: flex;
+							align-items: center;
+							gap: 16px;
+							padding-top: 12px;
+							border-top: 1px solid rgba(24, 26, 32, 0.06);
+							margin-top: 0;
+							.stat-item {
+								display: flex;
+								align-items: center;
+								gap: 4px;
+							}
+							.view-cnt {
+								font-size: 13px;
+								font-weight: 500;
+								color: #64748b;
+							}
+							.MuiIconButton-root {
+								&:hover {
+									background: rgba(24, 26, 32, 0.06);
+								}
+							}
+						}
+					}
+				}
+				@media (max-width: 1200px) {
+					grid-template-columns: repeat(3, 1fr);
+				}
+				@media (max-width: 900px) {
+					grid-template-columns: repeat(2, 1fr);
+				}
+				.no-data {
+					grid-column: 1 / -1;
+					min-height: 320px;
+					display: flex;
+					flex-direction: column;
+					justify-content: center;
+					align-items: center;
+					gap: 16px;
+					img {
+						opacity: 0.5;
+					}
+					p {
+						color: #64748b;
+						font-family: $font;
+						font-size: 15px;
+						font-weight: 500;
+						line-height: 1.5;
+					}
+				}
 			}
 			.pagination {
 				display: flex;
 				flex-direction: column;
 				align-items: center;
+				margin-top: 48px;
+				padding-top: 24px;
+				border-top: 1px solid rgba(24, 26, 32, 0.06);
+				.pagination-box {
+					.MuiPagination-root {
+						.MuiPagination-ul {
+							gap: 4px;
+						}
+						.MuiPaginationItem-root {
+							border-radius: 10px;
+							font-family: $font;
+							font-weight: 600;
+							&.Mui-selected {
+								background: #181a20;
+								color: #fff;
+							}
+						}
+					}
+				}
 				span {
-					margin-top: 20px;
-					color: #181a20;
+					margin-top: 16px;
+					color: #64748b;
 					font-family: $font;
-					font-size: 14px;
-					font-style: normal;
-					font-weight: 400;
-					line-height: 26px; /* 185.714% */
+					font-size: 13px;
+					font-weight: 500;
+					line-height: 1.5;
 				}
 			}
 		}

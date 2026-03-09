@@ -10,8 +10,8 @@ export enum BoardArticleCategory {
 
 export enum ArticleGroup {
 	GENERAL = 'GENERAL',
-	PRODUCT = 'PRODUCT',
-	SHOP = 'SHOP',
+	PRODUCT = 'PRODUCT', // product-based reviews
+	SHOP = 'SHOP', // shop-based reviews
 }
 
 export enum BoardArticleStatus {

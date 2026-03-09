@@ -6,6 +6,10 @@ import ProductBigCard from '../../libs/components/common/ProductBigCard';
 import ReviewCard from '../../libs/components/agent/ReviewCard';
 import { Box, Button, Pagination, Stack, Typography } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
+import LocationOnIcon from '@mui/icons-material/LocationOn';
+import PhoneIcon from '@mui/icons-material/Phone';
+import StorefrontIcon from '@mui/icons-material/Storefront';
+import VerifiedIcon from '@mui/icons-material/Verified';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { useRouter } from 'next/router';
 import { Product } from '../../libs/types/product/product';
@@ -187,80 +191,136 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 		}
 	};
 
+	const shopName = agent?.shopProfile?.shopName || agent?.memberFullName || agent?.memberNick;
+	const shopCity = agent?.shopProfile?.shopCity || agent?.memberAddress;
+	const rating = agent?.shopProfile?.ratingAvg;
+	const totalReviews = agent?.shopProfile?.totalReviews;
+	const isVerified = agent?.shopProfile?.isVerified;
+
+	if (!agentId) return null;
+	if (getMemberLoading && !agent) {
+		return (
+			<Stack className={'shop-detail-page'}>
+				<Stack className={'container'} sx={{ justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
+					<Typography color="textSecondary">Loading shop...</Typography>
+				</Stack>
+			</Stack>
+		);
+	}
+	if (!agent) return null;
 	if (device === 'mobile') {
-		return <div>AGENT DETAIL PAGE MOBILE</div>;
+		return <div>SHOP DETAIL PAGE MOBILE</div>;
 	} else {
 		return (
-			<Stack className={'agent-detail-page'}>
+			<Stack className={'shop-detail-page'}>
 				<Stack className={'container'}>
-					<Stack className={'agent-info'}>
-						<img
-							src={agent?.memberImage ? `${REACT_APP_API_URL}/${agent?.memberImage}` : '/img/profile/defaultUser.svg'}
-							alt=""
+					{/* Shop header card */}
+					<Box component={'div'} className={'shop-header-card'}>
+						<Box
+							component={'div'}
+							className={'shop-avatar'}
+							onClick={() => redirectToMemberPageHandler(agent?._id as string)}
+							sx={{
+								backgroundImage: `url(${agent?.memberImage ? `${REACT_APP_API_URL}/${agent?.memberImage}` : '/img/profile/defaultUser.svg'})`,
+							}}
 						/>
-						<Box component={'div'} className={'info'} onClick={() => redirectToMemberPageHandler(agent?._id as string)}>
-							<strong>{agent?.memberFullName ?? agent?.memberNick}</strong>
-							<div>
-								<img src="/img/icons/call.svg" alt="" />
-								<span>{agent?.memberPhone}</span>
-							</div>
-						</Box>
-					</Stack>
-					<Stack className={'agent-home-list'}>
-						<Stack className={'card-wrap'}>
-							{agentProperties.map((product: Product) => {
-								return (
-									<div className={'wrap-main'} key={product?._id}>
-										<ProductBigCard
-											product={product}
-											likeProductHandler={likeProductHandler}
-											key={product?._id}
-										/>
-									</div>
-								);
-							})}
-						</Stack>
-						<Stack className={'pagination'}>
-							{productTotal ? (
-								<>
-									<Stack className="pagination-box">
-										<Pagination
-											page={searchFilter.page}
-											count={Math.ceil(productTotal / searchFilter.limit) || 1}
-											onChange={productPaginationChangeHandler}
-											shape="circular"
-											color="primary"
-										/>
-									</Stack>
-									<span>
-										Total {productTotal} product{productTotal > 1 ? 's' : ''} available
+						<Box component={'div'} className={'shop-meta'}>
+							<Box component={'div'} className={'shop-name-row'}>
+								<Typography component={'strong'} className={'shop-name'}>
+									{shopName}
+								</Typography>
+								{isVerified && (
+									<span className={'verified-badge'}>
+										<VerifiedIcon sx={{ fontSize: 16 }} />
+										Verified
 									</span>
-								</>
-							) : (
-								<div className={'no-data'}>
-									<img src="/img/icons/icoAlert.svg" alt="" />
-									<p>No products found!</p>
-								</div>
+								)}
+							</Box>
+							{shopCity && (
+								<Box component={'div'} className={'meta-item'}>
+									<LocationOnIcon sx={{ fontSize: 18, color: '#64748b' }} />
+									<span>{shopCity}</span>
+								</Box>
 							)}
+							{agent?.memberPhone && (
+								<Box component={'div'} className={'meta-item'}>
+									<PhoneIcon sx={{ fontSize: 18, color: '#64748b' }} />
+									<span>{agent.memberPhone}</span>
+								</Box>
+							)}
+							<Box component={'div'} className={'shop-stats'}>
+								{rating != null && rating > 0 && (
+									<span className={'stat'}>
+										<StarIcon sx={{ fontSize: 18, color: '#f59e0b' }} />
+										{rating.toFixed(1)}
+										{totalReviews != null && totalReviews > 0 && ` (${totalReviews})`}
+									</span>
+								)}
+								<span className={'stat'}>
+									<StorefrontIcon sx={{ fontSize: 18, color: '#64748b' }} />
+									{agent?.memberProducts ?? 0} products
+								</span>
+							</Box>
+						</Box>
+					</Box>
+
+					{/* Products section */}
+					<Stack className={'products-section'}>
+						<Box component={'div'} className={'section-header'}>
+							<span className={'section-title'}>Products</span>
+							<p className={'section-desc'}>Browse products from this shop</p>
+						</Box>
+						<Stack className={'products-grid'}>
+							{agentProperties.map((product: Product) => (
+								<Box component={'div'} className={'product-card-wrap'} key={product?._id}>
+									<ProductBigCard
+										product={product}
+										likeProductHandler={likeProductHandler}
+									/>
+								</Box>
+							))}
 						</Stack>
+						{productTotal ? (
+							<Stack className={'pagination-row'}>
+								<Pagination
+									page={searchFilter.page}
+									count={Math.ceil(productTotal / searchFilter.limit) || 1}
+									onChange={productPaginationChangeHandler}
+									shape="circular"
+									color="primary"
+								/>
+								<span className={'pagination-label'}>
+									Total {productTotal} product{productTotal > 1 ? 's' : ''} available
+								</span>
+							</Stack>
+						) : (
+							<Box component={'div'} className={'no-data'}>
+								<img src="/img/icons/icoAlert.svg" alt="" />
+								<p>No products found!</p>
+							</Box>
+						)}
 					</Stack>
-					<Stack className={'review-box'}>
-						<Stack className={'main-intro'}>
-							<span>Reviews</span>
-							<p>we are glad to see you again</p>
-						</Stack>
+
+					{/* Reviews section */}
+					<Stack className={'reviews-section'}>
+						<Box component={'div'} className={'section-header'}>
+							<span className={'section-title'}>Reviews</span>
+							<p className={'section-desc'}>What customers say about this shop</p>
+						</Box>
 						{commentTotal !== 0 && (
-							<Stack className={'review-wrap'}>
-								<Box component={'div'} className={'title-box'}>
-									<StarIcon />
+							<Box component={'div'} className={'reviews-card'}>
+								<Box component={'div'} className={'reviews-header'}>
+									<StarIcon sx={{ fontSize: 22, color: '#f59e0b' }} />
 									<span>
 										{commentTotal} review{commentTotal > 1 ? 's' : ''}
 									</span>
 								</Box>
-								{agentComments?.map((comment: Comment) => {
-									return <ReviewCard comment={comment} key={comment?._id} />;
-								})}
-								<Box component={'div'} className={'pagination-box'}>
+								<Stack className={'reviews-list'}>
+									{agentComments?.map((comment: Comment) => (
+										<ReviewCard comment={comment} key={comment?._id} />
+									))}
+								</Stack>
+								<Box component={'div'} className={'reviews-pagination'}>
 									<Pagination
 										page={commentInquiry.page}
 										count={Math.ceil(commentTotal / commentInquiry.limit) || 1}
@@ -269,41 +329,28 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 										color="primary"
 									/>
 								</Box>
-							</Stack>
+							</Box>
 						)}
 
-						<Stack className={'leave-review-config'}>
-							<Typography className={'main-title'}>Leave A Review</Typography>
-							<Typography className={'review-title'}>Review</Typography>
+						<Box component={'div'} className={'leave-review-card'}>
+							<Typography className={'review-card-title'}>Leave a Review</Typography>
+							<Typography className={'review-label'}>Your review</Typography>
 							<textarea
+								placeholder="Share your experience with this shop..."
 								onChange={({ target: { value } }: any) => {
 									setInsertCommentData({ ...insertCommentData, commentContent: value });
 								}}
 								value={insertCommentData.commentContent}
-							></textarea>
-							<Box className={'submit-btn'} component={'div'}>
-								<Button
-									className={'submit-review'}
-									disabled={insertCommentData.commentContent === '' || user?._id === ''}
-									onClick={createCommentHandler}
-								>
-									<Typography className={'title'}>Submit Review</Typography>
-									<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 17 17" fill="none">
-										<g clipPath="url(#clip0_6975_3642)">
-											<path
-												d="M16.1571 0.5H6.37936C6.1337 0.5 5.93491 0.698792 5.93491 0.944458C5.93491 1.19012 6.1337 1.38892 6.37936 1.38892H15.0842L0.731781 15.7413C0.558156 15.915 0.558156 16.1962 0.731781 16.3698C0.818573 16.4566 0.932323 16.5 1.04603 16.5C1.15974 16.5 1.27345 16.4566 1.36028 16.3698L15.7127 2.01737V10.7222C15.7127 10.9679 15.9115 11.1667 16.1572 11.1667C16.4028 11.1667 16.6016 10.9679 16.6016 10.7222V0.944458C16.6016 0.698792 16.4028 0.5 16.1571 0.5Z"
-												fill="#181A20"
-											/>
-										</g>
-										<defs>
-											<clipPath id="clip0_6975_3642">
-												<rect width="16" height="16" fill="white" transform="translate(0.601562 0.5)" />
-											</clipPath>
-										</defs>
-									</svg>
-								</Button>
-							</Box>
-						</Stack>
+							/>
+							<Button
+								className={'submit-review-btn'}
+								disabled={insertCommentData.commentContent === '' || !user?._id}
+								onClick={createCommentHandler}
+								variant="contained"
+							>
+								Submit Review
+							</Button>
+						</Box>
 					</Stack>
 				</Stack>
 			</Stack>

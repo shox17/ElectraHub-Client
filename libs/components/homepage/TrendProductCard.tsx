@@ -1,41 +1,20 @@
-import React from 'react';
-import { Stack, Box, Divider, Typography } from '@mui/material';
-import IconButton from '@mui/material/IconButton';
+import React, { useState } from 'react';
+import { Stack, Box, Typography, IconButton } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import PhoneAndroidOutlinedIcon from '@mui/icons-material/PhoneAndroidOutlined';
-import LaptopOutlinedIcon from '@mui/icons-material/LaptopOutlined';
-import TabletOutlinedIcon from '@mui/icons-material/TabletOutlined';
-import WatchOutlinedIcon from '@mui/icons-material/WatchOutlined';
-import MonitorOutlinedIcon from '@mui/icons-material/MonitorOutlined';
-import CableOutlinedIcon from '@mui/icons-material/CableOutlined';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
+import StarIcon from '@mui/icons-material/Star';
 import { Product } from '../../types/product/product';
-import { ProductCategory } from '../../enums/product.enum';
-import { REACT_APP_API_URL } from '../../config';
+import { REACT_APP_API_URL, topProductRank } from '../../config';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-
-const CATEGORY_ICONS: Record<ProductCategory, React.ReactNode> = {
-	[ProductCategory.PHONE]: <PhoneAndroidOutlinedIcon sx={{ fontSize: 18 }} />,
-	[ProductCategory.LAPTOP]: <LaptopOutlinedIcon sx={{ fontSize: 18 }} />,
-	[ProductCategory.TABLET]: <TabletOutlinedIcon sx={{ fontSize: 18 }} />,
-	[ProductCategory.WEARABLE]: <WatchOutlinedIcon sx={{ fontSize: 18 }} />,
-	[ProductCategory.MONITOR]: <MonitorOutlinedIcon sx={{ fontSize: 18 }} />,
-	[ProductCategory.ACCESSORY]: <CableOutlinedIcon sx={{ fontSize: 18 }} />,
-};
-
-const getCategoryIcon = (category: ProductCategory | undefined) => {
-	if (!category || !(category in CATEGORY_ICONS)) return <CableOutlinedIcon sx={{ fontSize: 18 }} />;
-	return CATEGORY_ICONS[category as ProductCategory];
-};
+import { formatterStr } from '../../utils';
 
 interface TrendProductCardProps {
 	product: Product;
-	likeProductHandler: any;
+	likeProductHandler: (user: any, id: string) => Promise<void>;
 }
 
 const TrendProductCard = (props: TrendProductCardProps) => {
@@ -43,122 +22,128 @@ const TrendProductCard = (props: TrendProductCardProps) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
+	const [isHovered, setIsHovered] = useState(false);
 
-	/** HANDLERS **/
-	const pushDetailHandler = async (productId: string) => {
-		console.log('productId:', productId);
-		await router.push({ pathname: '/product/detail', query: { id: productId } });
+	const imagePath = product?.productImages?.[0]
+		? `${REACT_APP_API_URL}/${product.productImages[0]}`
+		: '/img/banner/header1.png';
+
+	const goToDetail = () => router.push(`/product/detail?id=${product._id}`);
+
+	// Optional: show discount badge for high-rank products
+	const showDiscount = product?.productRank >= topProductRank;
+	const oldPrice = showDiscount ? Math.round(product?.productPrice * 1.3) : null;
+
+	const handleLike = (e: React.MouseEvent) => {
+		e.stopPropagation();
+		e.preventDefault();
+		likeProductHandler(user, product._id);
 	};
 
 	if (device === 'mobile') {
 		return (
-			<Stack className="trend-card-box" key={product._id}>
-				<Box
-					component={'div'}
-					className={'card-img'}
-					style={{ backgroundImage: `url(${REACT_APP_API_URL}/${product?.productImages[0]})` }}
-					onClick={() => pushDetailHandler(product._id)}
-				>
-					<div>${product.productPrice}</div>
+			<Stack className="trend-card" onClick={goToDetail}>
+				<Box className="trend-card__img" sx={{ backgroundImage: `url(${imagePath})` }}>
+					{showDiscount && <span className="trend-card__badge">-30%</span>}
+					<span className="trend-card__price">₩ {formatterStr(product?.productPrice)}</span>
 				</Box>
-				<Box component={'div'} className={'info'}>
-					<strong className={'title'} onClick={() => pushDetailHandler(product._id)}>
-						{product.productTitle}
-					</strong>
-					<p className={'desc'}>{product.productDesc ?? 'no description'}</p>
-					<div className={'options'}>
-						<div>
-							{getCategoryIcon(product.productCategory)}
-							<span>{product.productCategory ?? '-'}</span>
-						</div>
-						<div>
-							<LocationOnOutlinedIcon sx={{ fontSize: 18 }} />
-							<span>{product.storeCity ?? '-'}</span>
-						</div>
-						<div>
-							<VerifiedUserOutlinedIcon sx={{ fontSize: 18 }} />
-							<span>{product.warrantyMonths ? `${product.warrantyMonths} mo` : '-'}</span>
-						</div>
-					</div>
-					<Divider sx={{ mt: '15px', mb: '17px' }} />
-					<div className={'bott'}>
-						<p>
-							{product.deliveryAvailable ? 'Delivery' : ''} {product.deliveryAvailable && product.pickupAvailable && '/'}{' '}
-							{product.pickupAvailable ? 'Pickup' : ''}
-						</p>
-						<div className="view-like-box">
-							<IconButton color={'default'}>
-								<RemoveRedEyeIcon />
-							</IconButton>
-							<Typography className="view-cnt">{product?.productViews}</Typography>
-							<IconButton color={'default'} onClick={() => likeProductHandler(user, product?._id)}>
-								{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
-									<FavoriteIcon style={{ color: 'red' }} />
-								) : (
-									<FavoriteIcon />
-								)}
-							</IconButton>
-							<Typography className="view-cnt">{product?.productLikes}</Typography>
-						</div>
-					</div>
-				</Box>
-			</Stack>
-		);
-	} else {
-		return (
-			<Stack className="trend-card-box" key={product._id}>
-				<Box
-					component={'div'}
-					className={'card-img'}
-					style={{ backgroundImage: `url(${REACT_APP_API_URL}/${product?.productImages[0]})` }}
-					onClick={() => pushDetailHandler(product._id)}
-				>
-					<div>${product.productPrice}</div>
-				</Box>
-				<Box component={'div'} className={'info'}>
-					<strong className={'title'} onClick={() => pushDetailHandler(product._id)}>
-						{product.productTitle}
-					</strong>
-					<p className={'desc'}>{product.productDesc ?? 'no description'}</p>
-					<div className={'options'}>
-						<div>
-							{getCategoryIcon(product.productCategory)}
-							<span>{product.productCategory ?? '-'}</span>
-						</div>
-						<div>
-							<LocationOnOutlinedIcon sx={{ fontSize: 18 }} />
-							<span>{product.storeCity ?? '-'}</span>
-						</div>
-						<div>
-							<VerifiedUserOutlinedIcon sx={{ fontSize: 18 }} />
-							<span>{product.warrantyMonths ? `${product.warrantyMonths} mo` : '-'}</span>
-						</div>
-					</div>
-					<Divider sx={{ mt: '15px', mb: '17px' }} />
-					<div className={'bott'}>
-						<p>
-							{product.deliveryAvailable ? 'Delivery' : ''} {product.deliveryAvailable && product.pickupAvailable && '/'}{' '}
-							{product.pickupAvailable ? 'Pickup' : ''}
-						</p>
-						<div className="view-like-box">
-							<IconButton color={'default'}>
-								<RemoveRedEyeIcon />
-							</IconButton>
-							<Typography className="view-cnt">{product?.productViews}</Typography>
-							<IconButton color={'default'} onClick={() => likeProductHandler(user, product?._id)}>
-								{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
-									<FavoriteIcon style={{ color: 'red' }} />
-								) : (
-									<FavoriteIcon />
-								)}
-							</IconButton>
-							<Typography className="view-cnt">{product?.productLikes}</Typography>
-						</div>
-					</div>
+				<Box className="trend-card__body">
+					<Typography className="trend-card__title">{product?.productTitle}</Typography>
+				<Stack className="trend-card__stats" direction="row" alignItems="center" gap={2}>
+						<Stack className="trend-card__stat" direction="row" alignItems="center" gap={0.5} onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleLike(e); }}>
+							{product?.meLiked?.[0]?.myFavorite ? (
+								<FavoriteIcon className="trend-card__stat-icon trend-card__stat-icon--liked" />
+							) : (
+								<FavoriteBorderIcon className="trend-card__stat-icon" />
+							)}
+							<Typography className="trend-card__stat-count">{product?.productLikes ?? 0}</Typography>
+						</Stack>
+						<Stack className="trend-card__stat" direction="row" alignItems="center" gap={0.5}>
+							<RemoveRedEyeIcon className="trend-card__stat-icon" />
+							<Typography className="trend-card__stat-count">{product?.productViews ?? 0}</Typography>
+						</Stack>
+					</Stack>
+					<Stack className="trend-card__rating" direction="row">
+						{[1, 2, 3, 4, 5].map((i) => (
+							<StarIcon key={i} className="trend-card__star" />
+						))}
+					</Stack>
+					<Stack className="trend-card__price-row" direction="row" alignItems="center" gap={1}>
+						<Typography className="trend-card__price-current">₩{formatterStr(product?.productPrice)}</Typography>
+						{oldPrice && (
+							<Typography className="trend-card__price-old">₩{formatterStr(oldPrice)}</Typography>
+						)}
+					</Stack>
+					<Box component="button" className="trend-card__btn" onClick={(e: React.MouseEvent) => { e.stopPropagation(); goToDetail(); }}>
+						ADD TO CART
+					</Box>
 				</Box>
 			</Stack>
 		);
 	}
+
+	return (
+		<Stack
+			className="trend-card"
+			onMouseEnter={() => setIsHovered(true)}
+			onMouseLeave={() => setIsHovered(false)}
+			onClick={goToDetail}
+		>
+			<Box className="trend-card__img" sx={{ backgroundImage: `url(${imagePath})` }}>
+				{showDiscount && <span className="trend-card__badge">-30%</span>}
+				<span className="trend-card__price">₩ {formatterStr(product?.productPrice)}</span>
+				{isHovered && (
+					<Stack className="trend-card__actions" direction="row" gap={0.5}>
+						<IconButton size="small" className="trend-card__action-btn" onClick={handleLike}>
+							{product?.meLiked?.[0]?.myFavorite ? (
+								<FavoriteIcon className="trend-card__action-icon trend-card__action-icon--liked" />
+							) : (
+								<FavoriteBorderIcon className="trend-card__action-icon" />
+							)}
+						</IconButton>
+					</Stack>
+				)}
+			</Box>
+			<Box className="trend-card__body">
+				<Typography className="trend-card__title">{product?.productTitle}</Typography>
+				<Stack className="trend-card__stats" direction="row" alignItems="center" gap={2}>
+						<Stack className="trend-card__stat" direction="row" alignItems="center" gap={0.5} onClick={(e: React.MouseEvent) => { e.stopPropagation(); handleLike(e); }}>
+							{product?.meLiked?.[0]?.myFavorite ? (
+								<FavoriteIcon className="trend-card__stat-icon trend-card__stat-icon--liked" />
+							) : (
+								<FavoriteBorderIcon className="trend-card__stat-icon" />
+							)}
+							<Typography className="trend-card__stat-count">{product?.productLikes ?? 0}</Typography>
+						</Stack>
+						<Stack className="trend-card__stat" direction="row" alignItems="center" gap={0.5}>
+							<RemoveRedEyeIcon className="trend-card__stat-icon" />
+							<Typography className="trend-card__stat-count">{product?.productViews ?? 0}</Typography>
+						</Stack>
+					</Stack>
+				<Stack className="trend-card__rating" direction="row">
+					{[1, 2, 3, 4, 5].map((i) => (
+						<StarIcon key={i} className="trend-card__star" />
+					))}
+				</Stack>
+				<Stack className="trend-card__price-row" direction="row" alignItems="center" gap={1}>
+					<Typography className="trend-card__price-current">₩{formatterStr(product?.productPrice)}</Typography>
+					{oldPrice && (
+						<Typography className="trend-card__price-old">₩{formatterStr(oldPrice)}</Typography>
+					)}
+				</Stack>
+				<Box
+					component="button"
+					className="trend-card__btn"
+					onClick={(e: React.MouseEvent) => {
+						e.stopPropagation();
+						goToDetail();
+					}}
+				>
+					ADD TO CART
+				</Box>
+			</Box>
+		</Stack>
+	);
 };
 
 export default TrendProductCard;

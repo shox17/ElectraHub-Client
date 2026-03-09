@@ -70,18 +70,24 @@ const CommunityCard = (props: CommunityCardProps) => {
 						<Typography className="title">{boardArticle?.articleTitle}</Typography>
 					</Stack>
 					<Stack className={'buttons'}>
-						<IconButton color={'default'}>
-							<RemoveRedEyeIcon />
-						</IconButton>
-						<Typography className="view-cnt">{boardArticle?.articleViews}</Typography>
-						<IconButton color={'default'} onClick={(e: any) => likeArticleHandler(e, user, boardArticle?._id)}>
-							{boardArticle?.meLiked && boardArticle?.meLiked[0]?.myFavorite ? (
-								<FavoriteIcon color={'primary'} />
-							) : (
-								<FavoriteBorderIcon />
-							)}
-						</IconButton>
-						<Typography className="view-cnt">{boardArticle?.articleLikes}</Typography>
+						<span className="stat-item">
+							<RemoveRedEyeIcon sx={{ fontSize: 20, color: '#64748b' }} />
+							<Typography className="view-cnt">{boardArticle?.articleViews ?? 0}</Typography>
+						</span>
+						<span className="stat-item">
+							<IconButton
+								size="small"
+								onClick={(e: any) => likeArticleHandler(e, user, boardArticle?._id)}
+								sx={{ color: boardArticle?.meLiked?.[0]?.myFavorite ? '#e11d48' : '#64748b', p: 0.25 }}
+							>
+								{boardArticle?.meLiked && boardArticle?.meLiked[0]?.myFavorite ? (
+									<FavoriteIcon sx={{ fontSize: 20 }} />
+								) : (
+									<FavoriteBorderIcon sx={{ fontSize: 20 }} />
+								)}
+							</IconButton>
+							<Typography className="view-cnt">{boardArticle?.articleLikes ?? 0}</Typography>
+						</span>
 					</Stack>
 				</Stack>
 				<Stack className="date-box">

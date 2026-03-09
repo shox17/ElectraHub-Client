@@ -9,6 +9,7 @@ import { REACT_APP_API_URL } from '../config';
 import useDeviceDetect from '../hooks/useDeviceDetect';
 import { ProductCategory } from '../enums/product.enum';
 import { ProductsInquiry } from '../types/product/product.input';
+import { Direction } from '../enums/common.enum';
 
 // MUI Components
 import { Stack, Box, MenuItem, Button, Menu, MenuProps } from '@mui/material';
@@ -177,15 +178,19 @@ const Top = () => {
 	);
 
 	const headerSearchSubmit = useCallback(() => {
+		const trimmed = (headerSearchText ?? '').trim();
 		const input: ProductsInquiry = {
 			page: 1,
 			limit: 9,
+			sort: 'createdAt',
+			direction: Direction.DESC,
 			search: {
-				...(headerSearchText && { text: headerSearchText }),
+				...(trimmed && { text: trimmed }),
 				...(headerCategory !== 'All' && { categoryList: [headerCategory as ProductCategory] }),
 			},
 		};
-		router.push(`/product?input=${encodeURIComponent(JSON.stringify(input))}`);
+		const url = `/product?input=${encodeURIComponent(JSON.stringify(input))}`;
+		router.push(url, url, { scroll: false });
 	}, [headerCategory, headerSearchText, router]);
 
 	if (device === 'mobile') {

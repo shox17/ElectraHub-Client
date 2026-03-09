@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { TabContext, TabList, TabPanel } from '@mui/lab';
-import { Stack, Tab, Typography, Button, Pagination } from '@mui/material';
+import { Box, Stack, Tab, Typography, Button, Pagination } from '@mui/material';
 import CommunityCard from '../../libs/components/common/CommunityCard';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
@@ -27,11 +27,9 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const { query } = router;
-	const articleCategory = query?.articleCategory as BoardArticleCategory;
 	const [searchCommunity, setSearchCommunity] = useState<BoardArticlesInquiry>(initialInput);
 	const [boardArticles, setBoardArticles] = useState<BoardArticle[]>([]);
 	const [totalCount, setTotalCount] = useState<number>(0);
-	if (articleCategory) initialInput.search.articleCategory = articleCategory as BoardArticleCategory;
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
@@ -53,16 +51,13 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		if (!query?.articleCategory)
-			router.push(
-				{
-					pathname: router.pathname,
-					query: { articleCategory: 'FREE' },
-				},
-				router.pathname,
-				{ shallow: true },
-			);
-	}, []);
+		const urlCategory = query?.articleCategory as string;
+		if (!urlCategory || !allCategories.includes(urlCategory as BoardArticleCategory)) {
+			router.push({ pathname: router.pathname, query: { articleCategory: BoardArticleCategory.FREE } }, undefined, { shallow: true });
+		} else if (urlCategory !== searchCommunity.search.articleCategory) {
+			setSearchCommunity((prev) => ({ ...prev, page: 1, search: { articleCategory: urlCategory as BoardArticleCategory } }));
+		}
+	}, [query?.articleCategory]);
 
 	/** HANDLERS **/
 	const tabChangeHandler = async (e: T, value: string) => {
@@ -102,181 +97,121 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 		}
 	};
 
+	const allCategories = [
+		BoardArticleCategory.FREE,
+		BoardArticleCategory.DEALS,
+		BoardArticleCategory.REVIEW,
+		BoardArticleCategory.QNA,
+		BoardArticleCategory.GUIDE,
+		BoardArticleCategory.NEWS,
+	];
+	const categoryLabels: Record<string, string> = {
+		[BoardArticleCategory.FREE]: 'Free Board',
+		[BoardArticleCategory.DEALS]: 'Hot Deals',
+		[BoardArticleCategory.REVIEW]: 'Product Reviews',
+		[BoardArticleCategory.QNA]: 'Q&A',
+		[BoardArticleCategory.GUIDE]: 'Buying Guides',
+		[BoardArticleCategory.NEWS]: 'Tech News',
+	};
+	const categoryDesc: Record<string, string> = {
+		[BoardArticleCategory.FREE]: 'Share your thoughts and connect with others',
+		[BoardArticleCategory.DEALS]: 'Hot deals and promotions',
+		[BoardArticleCategory.REVIEW]: 'Product reviews and recommendations',
+		[BoardArticleCategory.QNA]: 'Questions and answers',
+		[BoardArticleCategory.GUIDE]: 'Best buying guides for your needs',
+		[BoardArticleCategory.NEWS]: 'Latest tech updates and announcements',
+	};
+
 	if (device === 'mobile') {
 		return <h1>COMMUNITY PAGE MOBILE</h1>;
 	} else {
 		return (
-			<div id="community-list-page">
-				<div className="container">
+			<Stack id="community-list-page" className="community-page">
+				<Stack className="container">
 					<TabContext value={searchCommunity.search.articleCategory as string}>
-						<Stack className="main-box">
-							<Stack className="left-config">
-								<Stack className={'image-info'}>
-									<img src={'/img/logo/logoText.svg'} />
-									<Stack className={'community-name'}>
-										<Typography className={'name'}>Nestar Community</Typography>
-									</Stack>
-								</Stack>
-
+						<Stack className="main-layout">
+							<Stack className="sidebar">
+								<Box component="div" className="sidebar-header">
+									<img src="/img/logo/logoText.svg" alt="Community" />
+									<span>Community</span>
+								</Box>
 								<TabList
 									orientation="vertical"
-									aria-label="lab API tabs example"
-									TabIndicatorProps={{
-										style: { display: 'none' },
-									}}
+									aria-label="Community categories"
+									TabIndicatorProps={{ style: { display: 'none' } }}
 									onChange={tabChangeHandler}
+									className="category-tabs"
 								>
-									<Tab
-										value={BoardArticleCategory.FREE}
-										label={'Free Board'}
-										className={`tab-button ${searchCommunity.search.articleCategory == BoardArticleCategory.FREE ? 'active' : ''}`}
-									/>
-									<Tab
-										value={BoardArticleCategory.REVIEW}
-										label={'Recommendation'}
-										className={`tab-button ${searchCommunity.search.articleCategory == BoardArticleCategory.REVIEW ? 'active' : ''}`}
-									/>
-									<Tab
-										value={BoardArticleCategory.NEWS}
-										label={'News'}
-										className={`tab-button ${searchCommunity.search.articleCategory == BoardArticleCategory.NEWS ? 'active' : ''}`}
-									/>
-									<Tab
-										value={BoardArticleCategory.GUIDE}
-										label={'Humor'}
-										className={`tab-button ${searchCommunity.search.articleCategory == BoardArticleCategory.GUIDE ? 'active' : ''}`}
-									/>
+									{allCategories.map((cat) => (
+										<Tab key={cat} value={cat} label={categoryLabels[cat]} className="category-tab" />
+									))}
 								</TabList>
-							</Stack>	
-							<Stack className="right-config">
-								<Stack className="panel-config">
-									<Stack className="title-box">
-										<Stack className="left">
-											<Typography className="title">{searchCommunity.search.articleCategory as string} BOARD</Typography>
-											<Typography className="sub-title">
-												Express your opinions freely here without content restrictions
-											</Typography>
-										</Stack>
-										<Button
-											onClick={() =>
-												router.push({
-													pathname: '/mypage',
-													query: {
-														category: 'writeArticle',
-													},
-												})
-											}
-											className="right"
-										>
-											Write
-										</Button>
-									</Stack>
+							</Stack>
 
-									<TabPanel value={BoardArticleCategory.FREE}>
-										<Stack className="list-box">
+							<Stack className="content-area">
+								<Box component="div" className="content-header">
+									<Box component="div" className="header-left">
+										<span className="section-title">
+											{categoryLabels[searchCommunity.search.articleCategory as string] || searchCommunity.search.articleCategory}
+										</span>
+										<p className="section-desc">
+											{categoryDesc[searchCommunity.search.articleCategory as string] || 'Express your opinions freely here'}
+										</p>
+									</Box>
+									<Button
+										variant="contained"
+										className="write-btn"
+										onClick={() =>
+											router.push({
+												pathname: '/mypage',
+												query: { category: 'writeArticle' },
+											})
+										}
+									>
+										Write Article
+									</Button>
+								</Box>
+
+								{allCategories.map((cat) => (
+									<TabPanel key={cat} value={cat} className="tab-panel">
+										<Stack className="articles-grid">
 											{totalCount ? (
-												boardArticles?.map((boardArticle: BoardArticle) => {
-													return (
-														<CommunityCard
-															boardArticle={boardArticle}
-															likeArticleHandler={likeArticleHandler}
-															key={boardArticle?._id}
-														/>
-													);
-												})
+												boardArticles?.map((boardArticle: BoardArticle) => (
+													<CommunityCard
+														boardArticle={boardArticle}
+														likeArticleHandler={likeArticleHandler}
+														key={boardArticle?._id}
+													/>
+												))
 											) : (
-												<Stack className={'no-data'}>
+												<Box component="div" className="no-data">
 													<img src="/img/icons/icoAlert.svg" alt="" />
-													<p>No Article found!</p>
-												</Stack>
+													<p>No articles found!</p>
+												</Box>
 											)}
 										</Stack>
 									</TabPanel>
-									<TabPanel value={BoardArticleCategory.REVIEW}>
-										<Stack className="list-box">
-											{totalCount ? (
-												boardArticles?.map((boardArticle: BoardArticle) => {
-													return (
-														<CommunityCard
-															boardArticle={boardArticle}
-															likeArticleHandler={likeArticleHandler}
-															key={boardArticle?._id}
-														/>
-													);
-												})
-											) : (
-												<Stack className={'no-data'}>
-													<img src="/img/icons/icoAlert.svg" alt="" />
-													<p>No Article found!</p>
-												</Stack>
-											)}
-										</Stack>
-									</TabPanel>
-									<TabPanel value={BoardArticleCategory.NEWS}>
-										<Stack className="list-box">
-											{totalCount ? (
-												boardArticles?.map((boardArticle: BoardArticle) => {
-													return (
-														<CommunityCard
-															boardArticle={boardArticle}
-															likeArticleHandler={likeArticleHandler}
-															key={boardArticle?._id}
-														/>
-													);
-												})
-											) : (
-												<Stack className={'no-data'}>
-													<img src="/img/icons/icoAlert.svg" alt="" />
-													<p>No Article found!</p>
-												</Stack>
-											)}
-										</Stack>
-									</TabPanel>
-									<TabPanel value={BoardArticleCategory.GUIDE}>
-										<Stack className="list-box">
-											{totalCount ? (
-												boardArticles?.map((boardArticle: BoardArticle) => {
-													return (
-														<CommunityCard
-															boardArticle={boardArticle}
-															likeArticleHandler={likeArticleHandler}
-															key={boardArticle?._id}
-														/>
-													);
-												})
-											) : (
-												<Stack className={'no-data'}>
-													<img src="/img/icons/icoAlert.svg" alt="" />
-													<p>No Article found!</p>
-												</Stack>
-											)}
-										</Stack>
-									</TabPanel>
-								</Stack>
+								))}
 							</Stack>
 						</Stack>
 					</TabContext>
 
 					{totalCount > 0 && (
-						<Stack className="pagination-config">
-							<Stack className="pagination-box">
-								<Pagination
-									count={Math.ceil(totalCount / searchCommunity.limit)}
-									page={searchCommunity.page}
-									shape="circular"
-									color="primary"
-									onChange={paginationHandler}
-								/>
-							</Stack>
-							<Stack className="total-result">
-								<Typography>
-									Total {totalCount} article{totalCount > 1 ? 's' : ''} available
-								</Typography>
-							</Stack>
+						<Stack className="pagination-row">
+							<Pagination
+								count={Math.ceil(totalCount / searchCommunity.limit)}
+								page={searchCommunity.page}
+								shape="circular"
+								color="primary"
+								onChange={paginationHandler}
+							/>
+							<span className="pagination-label">
+								Total {totalCount} article{totalCount > 1 ? 's' : ''} available
+							</span>
 						</Stack>
 					)}
-				</div>
-			</div>
+				</Stack>
+			</Stack>
 		);
 	}
 };

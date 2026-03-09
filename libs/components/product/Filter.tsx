@@ -11,12 +11,14 @@ import {
 	MenuItem,
 	Tooltip,
 	IconButton,
+	InputAdornment,
 } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { StoreCity, ProductCategory } from '../../enums/product.enum';
-import { ProductsInquiry } from '../../types/product/product.input';
+import { ProductSearchInput, ProductsInquiry } from '../../types/product/product.input';
 import { useRouter } from 'next/router';
-import CancelRoundedIcon from '@mui/icons-material/CancelRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import ClearRoundedIcon from '@mui/icons-material/ClearRounded';
 import RefreshIcon from '@mui/icons-material/Refresh';
 
 const MenuProps = {
@@ -43,121 +45,107 @@ const Filter = (props: FilterType) => {
 	const [showMore, setShowMore] = useState<boolean>(false);
 
 	/** LIFECYCLES **/
+	// Sync URL when empty filter keys should be removed (immutable update)
 	useEffect(() => {
-		if (searchFilter?.search?.storeCityList?.length == 0) {
-			delete searchFilter.search.storeCityList;
+		const search = searchFilter?.search ?? {};
+		const nextSearch: ProductSearchInput = { ...search };
+		let changed = false;
+		if (Array.isArray(nextSearch.storeCityList) && nextSearch.storeCityList.length === 0) {
+			delete nextSearch.storeCityList;
 			setShowMore(false);
+			changed = true;
+		}
+		if (Array.isArray(nextSearch.categoryList) && nextSearch.categoryList.length === 0) {
+			delete nextSearch.categoryList;
+			changed = true;
+		}
+		const wr = nextSearch.warrantyRange;
+		if (wr != null && wr.min == null && wr.max == null) {
+			delete nextSearch.warrantyRange;
+			changed = true;
+		}
+		if (changed) {
+			const nextFilter: ProductsInquiry = { ...searchFilter, search: nextSearch, page: 1 };
+			setSearchFilter(nextFilter);
 			router
 				.push(
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-						},
-					})}`,
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-						},
-					})}`,
+					`/product?input=${JSON.stringify(nextFilter)}`,
+					`/product?input=${JSON.stringify(nextFilter)}`,
 					{ scroll: false },
 				)
 				.then();
 		}
-
-		if (searchFilter?.search?.categoryList?.length == 0) {
-			delete searchFilter.search.categoryList;
-			router
-				.push(
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-						},
-					})}`,
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-						},
-					})}`,
-					{ scroll: false },
-				)
-				.then();
-		}
-
-		if (
-			searchFilter?.search?.warrantyRange != null &&
-			searchFilter?.search?.warrantyRange?.min == null &&
-			searchFilter?.search?.warrantyRange?.max == null
-		) {
-			delete searchFilter.search.warrantyRange;
-			router
-				.push(
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-						},
-					})}`,
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-						},
-					})}`,
-					{ scroll: false },
-				)
-				.then();
-		}
-
 		if (searchFilter?.search?.storeCityList?.length) setShowMore(true);
 	}, [searchFilter]);
 
+	// Sync local search text from URL/filter when they change (e.g. back navigation or refresh)
+	useEffect(() => {
+		const text = searchFilter?.search?.text ?? '';
+		setSearchText(typeof text === 'string' ? text : '');
+	}, [searchFilter?.search?.text]);
+
 	/** HANDLERS **/
+	const applySearch = useCallback(
+		async (text: string) => {
+			const trimmed = (text ?? '').trim();
+			const nextSearch = { ...searchFilter.search };
+			if (trimmed) nextSearch.text = trimmed;
+			else delete nextSearch.text;
+			const nextFilter: ProductsInquiry = {
+				...searchFilter,
+				search: nextSearch,
+				page: 1,
+			};
+			await router.push(
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				{ scroll: false },
+			);
+			setSearchFilter(nextFilter);
+			setSearchText(trimmed);
+		},
+		[searchFilter, router],
+	);
+
+	const searchSubmitHandler = useCallback(() => {
+		applySearch(searchText);
+	}, [searchText, applySearch]);
+
+	const clearSearchHandler = useCallback(() => {
+		setSearchText('');
+		applySearch('');
+	}, [applySearch]);
+
+	// Apply filter update: build search per ProductSearchInput, set page 1, push URL and parent state
+	const applyFilter = useCallback(
+		async (nextSearch: ProductSearchInput) => {
+			const nextFilter: ProductsInquiry = { ...searchFilter, search: nextSearch, page: 1 };
+			setSearchFilter(nextFilter);
+			await router.push(
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				{ scroll: false },
+			);
+		},
+		[searchFilter, router, setSearchFilter],
+	);
+
 	const storeCitySelectHandler = useCallback(
 		async (e: React.ChangeEvent<HTMLInputElement>) => {
 			try {
 				const isChecked = e.target.checked;
 				const value = e.target.value as StoreCity;
-				const currentList = searchFilter?.search?.storeCityList || [];
-				if (isChecked) {
-					await router.push(
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: { ...searchFilter.search, storeCityList: [...currentList, value] },
-						})}`,
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: { ...searchFilter.search, storeCityList: [...currentList, value] },
-						})}`,
-						{ scroll: false },
-					);
-				} else {
-					await router.push(
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: {
-								...searchFilter.search,
-								storeCityList: currentList.filter((item) => item !== value),
-							},
-						})}`,
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: {
-								...searchFilter.search,
-								storeCityList: currentList.filter((item) => item !== value),
-							},
-						})}`,
-						{ scroll: false },
-					);
-				}
+				const currentList = searchFilter?.search?.storeCityList ?? [];
+				const nextList = isChecked ? [...currentList, value] : currentList.filter((item) => item !== value);
+				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				if (nextList.length) nextSearch.storeCityList = nextList;
+				else delete nextSearch.storeCityList;
+				await applyFilter(nextSearch);
 			} catch (err: any) {
 				console.error('storeCitySelectHandler:', err);
 			}
 		},
-		[searchFilter, router],
+		[searchFilter, applyFilter],
 	);
 
 	const categorySelectHandler = useCallback(
@@ -165,127 +153,99 @@ const Filter = (props: FilterType) => {
 			try {
 				const isChecked = e.target.checked;
 				const value = e.target.value as ProductCategory;
-				const currentList = searchFilter?.search?.categoryList || [];
-				if (isChecked) {
-					await router.push(
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: { ...searchFilter.search, categoryList: [...currentList, value] },
-						})}`,
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: { ...searchFilter.search, categoryList: [...currentList, value] },
-						})}`,
-						{ scroll: false },
-					);
-				} else {
-					await router.push(
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: {
-								...searchFilter.search,
-								categoryList: currentList.filter((item) => item !== value),
-							},
-						})}`,
-						`/product?input=${JSON.stringify({
-							...searchFilter,
-							search: {
-								...searchFilter.search,
-								categoryList: currentList.filter((item) => item !== value),
-							},
-						})}`,
-						{ scroll: false },
-					);
-				}
+				const currentList = searchFilter?.search?.categoryList ?? [];
+				const nextList = isChecked ? [...currentList, value] : currentList.filter((item) => item !== value);
+				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				if (nextList.length) nextSearch.categoryList = nextList;
+				else delete nextSearch.categoryList;
+				await applyFilter(nextSearch);
 			} catch (err: any) {
 				console.error('categorySelectHandler:', err);
 			}
 		},
-		[searchFilter, router],
+		[searchFilter, applyFilter],
 	);
 
 	const deliveryPickupSelectHandler = useCallback(
 		async (e: React.ChangeEvent<HTMLInputElement>, option: 'pickup' | 'delivery') => {
 			try {
 				const checked = e.target.checked;
-				await router.push(
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-							...(option === 'pickup' ? { pickupAvailable: checked || undefined } : { deliveryAvailable: checked || undefined }),
-						},
-					})}`,
-					`/product?input=${JSON.stringify({
-						...searchFilter,
-						search: {
-							...searchFilter.search,
-							...(option === 'pickup' ? { pickupAvailable: checked || undefined } : { deliveryAvailable: checked || undefined }),
-						},
-					})}`,
-					{ scroll: false },
-				);
+				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				if (option === 'pickup') {
+					if (checked) nextSearch.pickupAvailable = true;
+					else delete nextSearch.pickupAvailable;
+				} else {
+					if (checked) nextSearch.deliveryAvailable = true;
+					else delete nextSearch.deliveryAvailable;
+				}
+				await applyFilter(nextSearch);
 			} catch (err: any) {
 				console.error('deliveryPickupSelectHandler:', err);
 			}
 		},
-		[searchFilter, router],
+		[searchFilter, applyFilter],
+	);
+
+	const inStockOnlySelectHandler = useCallback(
+		async (e: React.ChangeEvent<HTMLInputElement>) => {
+			try {
+				const checked = e.target.checked;
+				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				if (checked) nextSearch.inStockOnly = true;
+				else delete nextSearch.inStockOnly;
+				await applyFilter(nextSearch);
+			} catch (err: any) {
+				console.error('inStockOnlySelectHandler:', err);
+			}
+		},
+		[searchFilter, applyFilter],
 	);
 
 	const WARRANTY_MONTHS_OPTIONS = [0, 6, 12, 24, 36, 48, 60];
 
+	const PRICE_MIN_WON = 30000;
+	const PRICE_MAX_WON = 8000000;
+	const PRICE_OPTIONS_WON = [
+		30000, 50000, 100000, 200000, 300000, 500000, 700000,
+		1000000, 1500000, 2000000, 3000000, 4000000, 5000000, 6000000, 7000000, 8000000,
+	];
+	const formatPrice = (n: number) => `₩${n.toLocaleString()}`;
+
 	const warrantyRangeHandler = useCallback(
 		async (e: any, type: 'min' | 'max') => {
 			const value = Number(e.target.value);
-			const current = searchFilter?.search?.warrantyRange || {};
-			await router.push(
-				`/product?input=${JSON.stringify({
-					...searchFilter,
-					search: {
-						...searchFilter.search,
-						warrantyRange: { ...current, [type]: value },
-					},
-				})}`,
-				`/product?input=${JSON.stringify({
-					...searchFilter,
-					search: {
-						...searchFilter.search,
-						warrantyRange: { ...current, [type]: value },
-					},
-				})}`,
-				{ scroll: false },
-			);
+			const current = searchFilter?.search?.warrantyRange ?? {};
+			const warrantyRange = { ...current, [type]: value };
+			const nextSearch: ProductSearchInput = { ...searchFilter.search, warrantyRange };
+			if (warrantyRange.min == null && warrantyRange.max == null) delete nextSearch.warrantyRange;
+			await applyFilter(nextSearch);
 		},
-		[searchFilter, router],
+		[searchFilter, applyFilter],
 	);
 
 	const priceRangeHandler = useCallback(
-		async (value: number, type: 'min' | 'max') => {
-			const current = searchFilter?.search?.priceRange || {};
-			await router.push(
-				`/product?input=${JSON.stringify({
-					...searchFilter,
-					search: {
-						...searchFilter.search,
-						priceRange: { ...current, [type]: value },
-					},
-				})}`,
-				`/product?input=${JSON.stringify({
-					...searchFilter,
-					search: {
-						...searchFilter.search,
-						priceRange: { ...current, [type]: value },
-					},
-				})}`,
-				{ scroll: false },
-			);
+		async (e: { target: { value: unknown } }, type: 'min' | 'max') => {
+			const raw = e.target.value;
+			const value = raw === '' || raw === undefined ? undefined : Number(raw);
+			const current = searchFilter?.search?.priceRange ?? {};
+			let applied = value;
+			if (typeof value === 'number' && !Number.isNaN(value)) {
+				applied = Math.max(PRICE_MIN_WON, Math.min(PRICE_MAX_WON, value));
+				if (type === 'min' && current.max != null && applied > current.max) applied = current.max;
+				if (type === 'max' && current.min != null && applied < current.min) applied = current.min;
+			}
+			const priceRange = { ...current, [type]: applied };
+			const nextSearch: ProductSearchInput = { ...searchFilter.search, priceRange };
+			if (priceRange.min == null && priceRange.max == null) delete nextSearch.priceRange;
+			await applyFilter(nextSearch);
 		},
-		[searchFilter, router],
+		[searchFilter, applyFilter],
 	);
 
 	const refreshHandler = async () => {
 		try {
 			setSearchText('');
+			setSearchFilter({ ...initialInput });
 			await router.push(
 				`/product?input=${JSON.stringify(initialInput)}`,
 				`/product?input=${JSON.stringify(initialInput)}`,
@@ -301,43 +261,82 @@ const Filter = (props: FilterType) => {
 	} else {
 		return (
 			<Stack className={'filter-main'}>
-				<Stack className={'find-your-home'} mb={'40px'}>
-					<Typography className={'title-main'}>Find Your Product</Typography>
-					<Stack className={'input-box'}>
+				<Stack className={'filter-search-block'} mb={'40px'}>
+					<Typography className={'title-main'}>Find your product</Typography>
+					<Stack className={'search-field-wrap'}>
 						<OutlinedInput
 							value={searchText}
-							type={'text'}
-							className={'search-input'}
-							placeholder={'Brand, model, or keyword...'}
-							onChange={(e: any) => setSearchText(e.target.value)}
-							onKeyDown={(event: any) => {
-								if (event.key == 'Enter') {
-									setSearchFilter({
-										...searchFilter,
-										search: { ...searchFilter.search, text: searchText },
-									});
+							type="text"
+							className="search-input"
+							placeholder="Brand, model, or keyword..."
+							onChange={(e) => setSearchText(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key === 'Enter') {
+									e.preventDefault();
+									searchSubmitHandler();
 								}
 							}}
-							endAdornment={
-								<>
-									<CancelRoundedIcon
-										onClick={() => {
-											setSearchText('');
-											setSearchFilter({
-												...searchFilter,
-												search: { ...searchFilter.search, text: '' },
-											});
-										}}
-									/>
-								</>
+							startAdornment={
+								<InputAdornment position="start" sx={{ color: '#64748b', mr: 0 }}>
+									<SearchRoundedIcon sx={{ fontSize: 22 }} />
+								</InputAdornment>
 							}
+							endAdornment={
+								<InputAdornment position="end" sx={{ gap: 0.5 }}>
+									{searchText ? (
+										<Tooltip title="Clear search">
+											<IconButton
+												aria-label="Clear search"
+												size="small"
+												onClick={clearSearchHandler}
+												sx={{ color: '#64748b', p: 0.5, '&:hover': { color: '#181a20' } }}
+											>
+												<ClearRoundedIcon sx={{ fontSize: 20 }} />
+											</IconButton>
+										</Tooltip>
+									) : null}
+									<Tooltip title="Reset all filters">
+										<IconButton
+											aria-label="Reset filters"
+											size="small"
+											onClick={refreshHandler}
+											sx={{ color: '#64748b', p: 0.5, '&:hover': { color: '#181a20' } }}
+										>
+											<RefreshIcon sx={{ fontSize: 20 }} />
+										</IconButton>
+									</Tooltip>
+								</InputAdornment>
+							}
+							sx={{
+								'& .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(24, 26, 32, 0.12)' },
+								'&:hover .MuiOutlinedInput-notchedOutline': { borderColor: 'rgba(24, 26, 32, 0.2)' },
+								'&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+									borderWidth: '1px',
+									borderColor: '#1e3a5f',
+								},
+							}}
 						/>
-						<img src={'/img/icons/search_icon.png'} alt={''} />
-						<Tooltip title="Reset">
-							<IconButton onClick={refreshHandler}>
-								<RefreshIcon />
-							</IconButton>
-						</Tooltip>
+						<Button
+							className="search-submit-btn"
+							variant="contained"
+							size="medium"
+							onClick={searchSubmitHandler}
+							startIcon={<SearchRoundedIcon sx={{ fontSize: 18 }} />}
+							sx={{
+								flexShrink: 0,
+								textTransform: 'none',
+								fontWeight: 600,
+								fontSize: '14px',
+								borderRadius: '10px',
+								px: 2,
+								color: '#fff',
+								boxShadow: '0 2px 8px rgba(30, 58, 95, 0.25)',
+								'&:hover': { boxShadow: '0 4px 12px rgba(30, 58, 95, 0.3)', color: '#fff' },
+								'& .MuiButton-startIcon': { color: '#fff' },
+							}}
+						>
+							Search
+						</Button>
 					</Stack>
 				</Stack>
 				<Stack className={'find-your-home'} mb={'30px'}>
@@ -421,6 +420,22 @@ const Filter = (props: FilterType) => {
 					</Stack>
 				</Stack>
 				<Stack className={'find-your-home'} mb={'30px'}>
+					<Typography className={'title'}>Availability</Typography>
+					<Stack className={'input-box'}>
+						<Checkbox
+							id="inStockOnly"
+							className="filter-checkbox"
+							color="default"
+							size="small"
+							checked={!!searchFilter?.search?.inStockOnly}
+							onChange={inStockOnlySelectHandler}
+						/>
+						<label htmlFor="inStockOnly" style={{ cursor: 'pointer' }}>
+							<Typography className="filter-label">In stock only</Typography>
+						</label>
+					</Stack>
+				</Stack>
+				<Stack className={'find-your-home'} mb={'30px'}>
 					<Typography className={'title'}>Warranty (months)</Typography>
 					<Stack className="square-year-input">
 						<FormControl>
@@ -469,29 +484,51 @@ const Filter = (props: FilterType) => {
 					</Stack>
 				</Stack>
 				<Stack className={'find-your-home'}>
-					<Typography className={'title'}>Price Range</Typography>
+					<Typography className={'title'}>Price Range (₩)</Typography>
 					<Stack className="square-year-input">
-						<input
-							type="number"
-							placeholder="$ min"
-							min={0}
-							value={searchFilter?.search?.priceRange?.min ?? ''}
-							onChange={(e) => {
-								const v = Number(e.target.value);
-								if (!Number.isNaN(v) && v >= 0) priceRangeHandler(v, 'min');
-							}}
-						/>
+						<FormControl>
+							<InputLabel id="price-min-label">Min</InputLabel>
+							<Select
+								labelId="price-min-label"
+								id="price-min"
+								value={searchFilter?.search?.priceRange?.min ?? PRICE_MIN_WON}
+								label="Min"
+								onChange={(e) => priceRangeHandler(e, 'min')}
+								MenuProps={MenuProps}
+							>
+								{PRICE_OPTIONS_WON.map((price) => (
+									<MenuItem
+										value={price}
+										disabled={(searchFilter?.search?.priceRange?.max ?? PRICE_MAX_WON) < price}
+										key={price}
+									>
+										{formatPrice(price)}
+									</MenuItem>
+								))}
+							</Select>
+						</FormControl>
 						<div className="central-divider" />
-						<input
-							type="number"
-							placeholder="$ max"
-							min={0}
-							value={searchFilter?.search?.priceRange?.max ?? ''}
-							onChange={(e) => {
-								const v = Number(e.target.value);
-								if (!Number.isNaN(v) && v >= 0) priceRangeHandler(v, 'max');
-							}}
-						/>
+						<FormControl>
+							<InputLabel id="price-max-label">Max</InputLabel>
+							<Select
+								labelId="price-max-label"
+								id="price-max"
+								value={searchFilter?.search?.priceRange?.max ?? PRICE_MAX_WON}
+								label="Max"
+								onChange={(e) => priceRangeHandler(e, 'max')}
+								MenuProps={MenuProps}
+							>
+								{PRICE_OPTIONS_WON.map((price) => (
+									<MenuItem
+										value={price}
+										disabled={(searchFilter?.search?.priceRange?.min ?? PRICE_MIN_WON) > price}
+										key={price}
+									>
+										{formatPrice(price)}
+									</MenuItem>
+								))}
+							</Select>
+						</FormControl>
 					</Stack>
 				</Stack>
 			</Stack>

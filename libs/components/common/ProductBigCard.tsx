@@ -3,13 +3,17 @@ import { Stack, Box, Divider, Typography } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import CategoryIcon from '@mui/icons-material/Category';
+import StoreIcon from '@mui/icons-material/Store';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { Product } from '../../types/product/product';
 import { REACT_APP_API_URL, topProductRank } from '../../config';
 import { formatterStr } from '../../utils';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { useRouter } from 'next/router';
-import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 
 interface ProductBigCardProps {
 	product: Product;
@@ -51,15 +55,15 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 					<p className={'desc'}>{product?.storeAddress}</p>
 					<div className={'options'}>
 						<div>
-							<img src="/img/icons/bed.svg" alt="" />
+							<CategoryIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
 							<span>{product?.productCategory}</span>
 						</div>
 						<div>
-							<img src="/img/icons/room.svg" alt="" />
+							<StoreIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
 							<span>{product?.storeCity} store</span>
 						</div>
 						<div>
-							<img src="/img/icons/expand.svg" alt="" />
+							<VerifiedUserIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
 							<span>{product?.warrantyMonths} months warranty</span>
 						</div>
 					</div>
@@ -70,24 +74,27 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 							{product?.deliveryAvailable ? <p>Delivery</p> : <span></span>}
 						</div>
 						<div className="buttons-box">
-							<IconButton color={'default'}>
-								<RemoveRedEyeIcon />
-							</IconButton>
-							<Typography className="view-cnt">{product?.productViews}</Typography>
-							<IconButton
-								color={'default'}
-								onClick={(e: any) => {
-									e.stopPropagation();
-									likeProductHandler(user, product?._id);
-								}}
-							>
-								{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
-									<FavoriteIcon style={{ color: 'red' }} />
-								) : (
-									<FavoriteIcon />
-								)}
-							</IconButton>
-							<Typography className="view-cnt">{product?.productLikes}</Typography>
+							<span className="stat-item">
+								<RemoveRedEyeIcon sx={{ fontSize: 20, color: '#64748b' }} />
+								<Typography className="view-cnt">{product?.productViews ?? 0}</Typography>
+							</span>
+							<span className="stat-item">
+								<IconButton
+									size="small"
+									onClick={(e: any) => {
+										e.stopPropagation();
+										likeProductHandler?.(user, product?._id);
+									}}
+									sx={{ color: product?.meLiked?.[0]?.myFavorite ? '#e11d48' : '#64748b', p: 0.25 }}
+								>
+									{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
+										<FavoriteIcon sx={{ fontSize: 20 }} />
+									) : (
+										<FavoriteBorderIcon sx={{ fontSize: 20 }} />
+									)}
+								</IconButton>
+								<Typography className="view-cnt">{product?.productLikes ?? 0}</Typography>
+							</span>
 						</div>
 					</div>
 				</Box>

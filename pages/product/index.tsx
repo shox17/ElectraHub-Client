@@ -11,6 +11,7 @@ import { Product } from '../../libs/types/product/product';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { Direction, Message } from '../../libs/enums/common.enum';
+import { ProductCategory } from '../../libs/enums/product.enum';
 import { useMutation, useQuery } from '@apollo/client';
 import { GET_PRODUCTS } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
@@ -23,11 +24,32 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
+const buildFilterFromRouter = (query: Record<string, string | string[] | undefined>, fallback: ProductsInquiry): ProductsInquiry => {
+	if (query?.input && typeof query.input === 'string') {
+		try {
+			return JSON.parse(query.input) as ProductsInquiry;
+		} catch {
+			return fallback;
+		}
+	}
+	if (query?.category && typeof query.category === 'string') {
+		const cat = query.category as ProductCategory;
+		return {
+			page: 1,
+			limit: 9,
+			sort: 'createdAt',
+			direction: Direction.DESC,
+			search: { categoryList: [cat] },
+		};
+	}
+	return fallback;
+};
+
 const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const [searchFilter, setSearchFilter] = useState<ProductsInquiry>(
-		router?.query?.input ? JSON.parse(router?.query?.input as string) : initialInput,
+		buildFilterFromRouter(router?.query ?? {}, initialInput),
 	);
 	const [products, setProducts] = useState<Product[]>([]);
 	const [total, setTotal] = useState<number>(0);
@@ -56,18 +78,21 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		if (router.query.input) {
-			const inputObj = JSON.parse(router?.query?.input as string);
-			setSearchFilter(inputObj);
-		}
+		const nextFilter = buildFilterFromRouter(router.query, initialInput);
+		setSearchFilter(nextFilter);
+		setCurrentPage(nextFilter.page ?? 1);
+	}, [router.query]);
 
-		setCurrentPage(searchFilter.page === undefined ? 1 : searchFilter.page);
-	}, [router]);
-
+	// Sync sort label from current filter (e.g. from URL)
 	useEffect(() => {
-		console.log('searchFilter:', searchFilter);
-		// getPropertiesRefetch({ input: searchFilter }).then();
-	}, [searchFilter]);
+		const sort = searchFilter?.sort;
+		const dir = searchFilter?.direction as Direction | string | number | undefined;
+		const isAsc = dir === Direction.ASC || dir === 1 || dir === 'ASC';
+		const isDesc = dir === Direction.DESC || dir === -1 || dir === 'DESC';
+		if (sort === 'productPrice' && isAsc) setFilterSortName('Lowest Price');
+		else if (sort === 'productPrice' && isDesc) setFilterSortName('Highest Price');
+		else if (sort === 'createdAt') setFilterSortName('New');
+	}, [searchFilter?.sort, searchFilter?.direction]);
 
 	/** HANDLERS **/
 	const handlePaginationChange = async (event: ChangeEvent<unknown>, value: number) => {
@@ -91,7 +116,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 				variables: { input: id },
 			});
 
-			await getProductsRefetch({ input: initialInput });
+			await getProductsRefetch({ input: searchFilter });
 
 			await sweetTopSmallSuccessAlert('success', 800);
 		} catch (err: any) {
@@ -110,109 +135,102 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		setAnchorEl(null);
 	};
 
-	const sortingHandler = (e: React.MouseEvent<HTMLLIElement>) => {
-		switch (e.currentTarget.id) {
+	const sortingHandler = async (e: React.MouseEvent<HTMLLIElement>) => {
+		setSortingOpen(false);
+		setAnchorEl(null);
+		const id = e.currentTarget.id;
+		let nextFilter: ProductsInquiry;
+		switch (id) {
 			case 'new':
-				setSearchFilter({ ...searchFilter, sort: 'createdAt', direction: Direction.ASC });
+				nextFilter = { ...searchFilter, sort: 'createdAt', direction: Direction.DESC, page: 1 };
 				setFilterSortName('New');
 				break;
 			case 'lowest':
-				setSearchFilter({ ...searchFilter, sort: 'propertyPrice', direction: Direction.ASC });
+				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.ASC, page: 1 };
 				setFilterSortName('Lowest Price');
 				break;
 			case 'highest':
-				setSearchFilter({ ...searchFilter, sort: 'propertyPrice', direction: Direction.DESC });
+				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.DESC, page: 1 };
 				setFilterSortName('Highest Price');
+				break;
+			default:
+				return;
 		}
-		setSortingOpen(false);
-		setAnchorEl(null);
+		setSearchFilter(nextFilter);
+		setCurrentPage(1);
+		await router.push(
+			`/product?input=${JSON.stringify(nextFilter)}`,
+			`/product?input=${JSON.stringify(nextFilter)}`,
+			{ scroll: false },
+		);
 	};
 
 	if (device === 'mobile') {
 		return <h1>PRODUCTS MOBILE</h1>;
 	} else {
 		return (
-			<div id="product-list-page" style={{ position: 'relative' }}>
-				<div className="container">
-					<Box component={'div'} className={'right'}>
-						<span>Sort by</span>
-						<div>
-							<Button onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />}>
-								{filterSortName}
-							</Button>
-							<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-								<MenuItem
-									onClick={sortingHandler}
-									id={'new'}
-									disableRipple
-									sx={{ boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px' }}
-								>
-									New
-								</MenuItem>
-								<MenuItem
-									onClick={sortingHandler}
-									id={'lowest'}
-									disableRipple
-									sx={{ boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px' }}
-								>
-									Lowest Price
-								</MenuItem>
-								<MenuItem
-									onClick={sortingHandler}
-									id={'highest'}
-									disableRipple
-									sx={{ boxShadow: 'rgba(149, 157, 165, 0.2) 0px 8px 24px' }}
-								>
-									Highest Price
-								</MenuItem>
-							</Menu>
-						</div>
+			<Stack id="product-list-page" className="product-list-page">
+				<Stack className="container">
+					<Box component="div" className="header-box">
+						<Box component="div" className="header-left">
+							<span className="page-title">Products</span>
+							<p className="page-desc">Find the best deals on electronics and gadgets</p>
+						</Box>
 					</Box>
-					<Stack className={'property-page'}>
-						<Stack className={'filter-config'}>
+
+					<Stack className="main-layout">
+						<Stack className="filter-sidebar">
 							{/* @ts-ignore */}
 							<Filter searchFilter={searchFilter} setSearchFilter={setSearchFilter} initialInput={initialInput} />
 						</Stack>
-						<Stack className="main-config" mb={'76px'}>
-							<Stack className={'list-config'}>
-								{products?.length === 0 ? (
-									<div className={'no-data'}>
-										<img src="/img/icons/icoAlert.svg" alt="" />
-										<p>No Products found!</p>
-									</div>
-								) : (
-									products.map((product: Product) => {
-										return (
-											<ProductCard product={product} likeProductHandler={likeProductHandler} key={product?._id} />
-										);
-									})
-								)}
-							</Stack>
-							<Stack className="pagination-config">
-								{products.length !== 0 && (
-									<Stack className="pagination-box">
-										<Pagination
-											page={currentPage}
-											count={Math.ceil(total / searchFilter.limit)}
-											onChange={handlePaginationChange}
-											shape="circular"
-											color="primary"
-										/>
-									</Stack>
-								)}
 
-								{products.length !== 0 && (
-									<Stack className="total-result">
-										<Typography>
-											Total {total} product{total > 1 ? 's' : ''} available
-										</Typography>
-									</Stack>
+						<Stack className="content-main">
+							<Box component="div" className="filter-bar">
+								<span className="filter-bar-label">Sort by</span>
+								<Box component="div" className="sort-wrap">
+									<Button onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />} className="sort-btn">
+										{filterSortName}
+									</Button>
+									<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
+										<MenuItem onClick={sortingHandler} id="new" disableRipple>New</MenuItem>
+										<MenuItem onClick={sortingHandler} id="lowest" disableRipple>Lowest Price</MenuItem>
+										<MenuItem onClick={sortingHandler} id="highest" disableRipple>Highest Price</MenuItem>
+									</Menu>
+								</Box>
+							</Box>
+
+							<Stack className="products-grid">
+								{products?.length === 0 ? (
+									<Box component="div" className="no-data">
+										<img src="/img/icons/icoAlert.svg" alt="" />
+										<p>No products found!</p>
+										<span className="no-data-hint">Try adjusting your filters or search terms</span>
+									</Box>
+								) : (
+									products.map((product: Product) => (
+										<ProductCard product={product} likeProductHandler={likeProductHandler} key={product?._id} />
+									))
 								)}
 							</Stack>
+
+							{products.length > 0 && (
+								<Stack className="pagination-row">
+									<Pagination
+										page={currentPage}
+										count={Math.ceil(total / searchFilter.limit)}
+										onChange={handlePaginationChange}
+										shape="circular"
+										color="primary"
+									/>
+									<span className="pagination-label">
+										Total {total} product{total > 1 ? 's' : ''} available
+									</span>
+								</Stack>
+							)}
 						</Stack>
 					</Stack>
-				</div>
-			</div>
+				</Stack>
+			</Stack>
 		);
 	}
 };
@@ -223,16 +241,7 @@ ProductList.defaultProps = {
 		limit: 9,
 		sort: 'createdAt',
 		direction: 'DESC',
-		search: {
-			squaresRange: {
-				start: 0,
-				end: 500,
-			},
-			pricesRange: {
-				start: 0,
-				end: 2000000,
-			},
-		},
+		search: {},
 	},
 };
 

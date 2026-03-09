@@ -11,6 +11,7 @@ import MonitorOutlinedIcon from '@mui/icons-material/MonitorOutlined';
 import CableOutlinedIcon from '@mui/icons-material/CableOutlined';
 import MenuIcon from '@mui/icons-material/Menu';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import PercentOutlinedIcon from '@mui/icons-material/PercentOutlined';
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
@@ -81,15 +82,16 @@ const HomeHero = () => {
 								className="home-hero__categories-item"
 							>
 								<span className="home-hero__categories-icon">{CATEGORY_ICONS[category]}</span>
-								<span>{getCategoryLabel(category, t)}</span>
+								<span className="home-hero__categories-label">{getCategoryLabel(category, t)}</span>
+								<ChevronRightIcon className="home-hero__categories-chevron" />
 							</Link>
 						))}
 						<Link href="/product" className="home-hero__categories-item home-hero__categories-item--discount">
 							<span className="home-hero__categories-icon">
 								<PercentOutlinedIcon />
 							</span>
-							<span>{t('Discount Product')}</span>
-							<ExpandMoreIcon className="home-hero__categories-item-arrow" />
+							<span className="home-hero__categories-label">{t('Discount Product')}</span>
+							<ChevronRightIcon className="home-hero__categories-chevron" />
 						</Link>
 					</Box>
 				</Box>
