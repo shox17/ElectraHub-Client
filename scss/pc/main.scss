@@ -100,9 +100,9 @@ body::-webkit-scrollbar {
 			line-height: 0;
 		}
 		img.header-premium__logo-img {
-			height: 100px;
+			height: 37px;
 			width: auto;
-			max-width: 320px;
+			max-width: 170px;
 			object-fit: contain;
 			display: block;
 			vertical-align: middle;
@@ -428,6 +428,7 @@ body::-webkit-scrollbar {
 		min-width: 0;
 		position: relative;
 		overflow: hidden;
+		border-radius: 18px;
 		background: linear-gradient(135deg, #e8eef4 0%, #f0f4f8 50%, #ffffff 100%);
 		display: flex;
 		align-items: center;
@@ -750,7 +751,7 @@ body::-webkit-scrollbar {
 					justify-content: space-between;
 					.logo-box {
 						img {
-							width: 150px;
+							width: 100px;
 							cursor: pointer;
 						}
 					}
@@ -1340,22 +1341,25 @@ body::-webkit-scrollbar {
 
 	#footer {
 		position: relative;
-		padding: 60px 0px 18px 0px;
+		padding: 36px 0px 18px 0px;
 		width: 100%;
 		height: auto;
 		display: flex;
 		flex-direction: row;
-		background: #181a20;
+		background: linear-gradient(180deg, #243d5c 0%, #1e3a5f 100%);
 		.footer-container {
-			width: 1300px;
+			width: 100%;
+			max-width: 1280px;
 			height: auto;
 			margin: 0 auto;
-			.main {
-				display: flex;
-				flex-direction: row;
-				justify-content: space-between;
+			padding: 0 40px;
+				.main {
+					display: flex;
+					flex-direction: row;
+					justify-content: space-between;
+					gap: 40px;
 				.left {
-					height: 360px;
+					min-height: 260px;
 					display: flex;
 					flex-direction: column;
 					justify-content: space-between;
@@ -1363,20 +1367,20 @@ body::-webkit-scrollbar {
 						display: flex;
 						flex-direction: column;
 						.logo {
-							width: 128px;
-							height: 52px;
+							width: 160px;
+							height: 64px;
 							cursor: pointer;
 						}
-						span {
-							color: #bebdbd;
+							span {
+								color: #e2e8f0;
 							font-family: $font;
 							font-size: 14px;
 							font-style: normal;
 							font-weight: 400;
 							text-transform: capitalize;
 						}
-						p {
-							color: #fff;
+							p {
+								color: #f9fafb;
 							font-family: $font;
 							font-size: 15px;
 							font-style: normal;
@@ -1384,15 +1388,24 @@ body::-webkit-scrollbar {
 							line-height: normal;
 							text-transform: capitalize;
 						}
-						.media-box {
-							margin-top: 12px;
-							color: #929495;
-							svg {
-								font-size: 32px;
-								margin-right: 22px;
-								cursor: pointer;
+							.media-box {
+								margin-top: 12px;
+								color: #cbd5f5;
+								display: flex;
+								flex-direction: row;
+								gap: 18px;
+								svg {
+									font-size: 28px;
+									cursor: pointer;
+									transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+									opacity: 0.85;
+									&:hover {
+										transform: translateY(-2px);
+										color: #ffffff;
+										opacity: 1;
+									}
+								}
 							}
-						}
 					}
 				}
 				.right {
@@ -1411,16 +1424,18 @@ body::-webkit-scrollbar {
 							text-transform: capitalize;
 						}
 						div {
-							padding: 20px 30px;
+							padding: 18px 24px;
 							margin-top: 20px;
-							width: 667px;
-							height: 70px;
+							width: 100%;
+							max-width: 640px;
+							height: 64px;
 							display: flex;
 							flex-direction: row;
 							align-items: center;
 							box-sizing: border-box;
-							border-radius: 12px;
-							background: #212329;
+							border-radius: 999px;
+							background: rgba(15, 23, 42, 0.85);
+							box-shadow: 0 8px 24px rgba(15, 23, 42, 0.4);
 							input {
 								margin-right: 10px;
 								width: 85%;
@@ -1435,9 +1450,9 @@ body::-webkit-scrollbar {
 								background: none;
 							}
 							span {
-								color: #fff;
+								color: #0f172a;
 								font-family: $font;
-								font-size: 15px;
+								font-size: 14px;
 								font-style: normal;
 								font-weight: 600;
 								line-height: normal;
@@ -1446,16 +1461,17 @@ body::-webkit-scrollbar {
 						}
 					}
 					.bottom {
-						margin-top: 60px;
+						margin-top: 48px;
 						display: flex;
 						flex-direction: row;
 						justify-content: space-between;
+						gap: 40px;
 						div {
 							display: flex;
 							flex-direction: column;
 							strong {
-								margin-bottom: 3px;
-								color: #fff;
+								margin-bottom: 6px;
+								color: #f9fafb;
 								font-family: $font;
 								font-size: 15px;
 								font-style: normal;
@@ -1464,8 +1480,8 @@ body::-webkit-scrollbar {
 								text-transform: capitalize;
 							}
 							span {
-								margin-top: 25px;
-								color: #bebdbd;
+								margin-top: 18px;
+								color: #e2e8f0;
 								font-family: $font;
 								font-size: 14px;
 								font-style: normal;
@@ -1481,13 +1497,13 @@ body::-webkit-scrollbar {
 				}
 			}
 			.second {
-				margin-top: 60px;
-				height: 45px;
-				border-top: 1px solid #212329;
+				margin-top: 40px;
+				height: 52px;
+				border-top: 1px solid rgba(148, 163, 184, 0.4);
 				display: flex;
 				flex-direction: row;
 				justify-content: space-between;
-				align-items: flex-end;
+				align-items: center;
 				span {
 					color: #bebdbd;
 					font-family: $font;

@@ -142,15 +142,15 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		let nextFilter: ProductsInquiry;
 		switch (id) {
 			case 'new':
-				nextFilter = { ...searchFilter, sort: 'createdAt', direction: Direction.DESC, page: 1 };
+				nextFilter = { ...searchFilter, sort: 'createdAt', direction: Direction.DESC};
 				setFilterSortName('New');
 				break;
 			case 'lowest':
-				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.ASC, page: 1 };
+				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.ASC};
 				setFilterSortName('Lowest Price');
 				break;
 			case 'highest':
-				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.DESC, page: 1 };
+				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.DESC};
 				setFilterSortName('Highest Price');
 				break;
 			default:

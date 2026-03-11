@@ -222,7 +222,7 @@ const Top = () => {
 					<Box className="header-premium__main-inner">
 						<Box className="header-premium__logo">
 							<Link href="/">
-								<img src="/img/logo/logoWhite.png" alt="ElectraHub" className="header-premium__logo-img" />
+								<img src="/img/logo/logoBlue.png" alt="ElectraHub" className="header-premium__logo-img" />
 							</Link>
 						</Box>
 

@@ -7,6 +7,7 @@ import EastIcon from '@mui/icons-material/East';
 import HeadsetMicIcon from '@mui/icons-material/HeadsetMic';
 import PaymentIcon from '@mui/icons-material/Payment';
 import LocalShippingIcon from '@mui/icons-material/LocalShipping';
+import PhoneInTalkIcon from '@mui/icons-material/PhoneInTalk';
 import StarIcon from '@mui/icons-material/Star';
 import { Product } from '../../types/product/product';
 import { ProductsInquiry } from '../../types/product/product.input';
@@ -19,6 +20,15 @@ import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAler
 import { Message } from '../../enums/common.enum';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import TopCategoriesLatest from './TopCategoriesLatest';
+import PromoBanner from './PromoBanner';
+import CategoryProducts from './CategoryProducts';
+import DiscountBanner from './DiscountBanner';
+import NewsletterBanner from './NewsletterBanner';
+import OurBlog from './OurBlog';
+import AppleWatchSeriesCard from './AppleWatchSeriesCard';
+import FeaturedProductSidebar from './FeaturedProductSidebar';
+import LatestProductsSidebar from './LatestProductsSidebar';
 import { REACT_APP_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 
@@ -267,6 +277,28 @@ const TrendProducts = () => {
 							</div>
 						</Link>
 					</Stack>
+
+					<Box className="trend-products__top-categories-wrap">
+						<TopCategoriesLatest />
+					</Box>
+
+					<Box className="trend-products__promo-wrap">
+						<PromoBanner />
+					</Box>
+
+					<Box className="trend-products__category-wrap">
+						<CategoryProducts />
+					</Box>
+
+					<Box className="trend-products__discount-banner-wrap">
+						<DiscountBanner />
+					</Box>
+
+					<Box className="trend-products__newsletter-wrap">
+						<NewsletterBanner />
+					</Box>
+
+					<OurBlog />
 				</Stack>
 
 				<Stack className="trend-products__sidebar">
@@ -332,6 +364,8 @@ const TrendProducts = () => {
 						</Stack>
 					</Box>
 
+					<LatestProductsSidebar />
+
 					<Box className="trend-products__sidebar-section trend-products__sidebar-section--testimonials">
 						<h3 className="trend-products__sidebar-title">Our Testimonials</h3>
 						<Box className="trend-products__testimonials">
@@ -363,6 +397,25 @@ const TrendProducts = () => {
 								</Stack>
 							</Box>
 						</Box>
+					</Box>
+
+					<Box className="trend-products__sidebar-section trend-products__sidebar-section--apple-watch">
+						<AppleWatchSeriesCard />
+					</Box>
+
+					<FeaturedProductSidebar />
+
+					<Box className="trend-products__sidebar-section trend-products__sidebar-section--inquiry">
+						<h3 className="trend-products__sidebar-title">Inquiry Number</h3>
+						<Stack className="trend-products__inquiry-card" gap={1.25} alignItems="center">
+							<Box className="trend-products__inquiry-divider" />
+							<Typography className="trend-products__inquiry-label">Call Us:</Typography>
+							<Typography className="trend-products__inquiry-number">+82 10 5698 0844</Typography>
+							<Typography className="trend-products__inquiry-or">Or</Typography>
+							<Box component="button" type="button" className="trend-products__inquiry-btn">
+								Inquiry Now
+							</Box>
+						</Stack>
 					</Box>
 				</Stack>
 			</Stack>

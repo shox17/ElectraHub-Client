@@ -54,7 +54,7 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 	const token = getJwtToken();
 	const user = useReactiveVar(userVar);
 
-	const productId = (router.query.productId ?? router.query.propertyId) as string | undefined;
+	const productId = (router.query.productId ?? router.query.propertyId);
 	const isEditMode = Boolean(productId);
 
 	/** APOLLO REQUESTS **/
@@ -91,54 +91,88 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 	}, [getProductData, isEditMode]);
 
 	/** HANDLERS **/
-	const uploadImages = useCallback(async () => {
-		const files = inputRef.current?.files;
-		if (!files?.length) return;
-		try {
-			if (files.length > MAX_IMAGES) throw new Error(`Cannot upload more than ${MAX_IMAGES} images!`);
-			const formData = new FormData();
-			const selectedFiles = files;
+	const uploadImages = useCallback(
+		async (filesOverride?: FileList | File[] | null) => {
+			const files = filesOverride ?? inputRef.current?.files;
+			if (!files?.length) return;
+			if (!token) {
+				await sweetMixinErrorAlert('Please log in to upload images.');
+				return;
+			}
+			const graphqlUrl =
+				typeof process.env.REACT_APP_API_GRAPHQL_URL !== 'undefined' && process.env.REACT_APP_API_GRAPHQL_URL
+					? process.env.REACT_APP_API_GRAPHQL_URL
+					: `${process.env.REACT_APP_API_URL || ''}/graphql`;
+			if (!graphqlUrl || graphqlUrl === '/graphql') {
+				await sweetMixinErrorAlert('Upload endpoint is not configured. Check REACT_APP_API_GRAPHQL_URL.');
+				return;
+			}
+			const fileList = Array.from(files);
+			if (fileList.length > MAX_IMAGES) {
+				await sweetMixinErrorAlert(`Cannot upload more than ${MAX_IMAGES} images!`);
+				return;
+			}
+			try {
+				const formData = new FormData();
+				const numFiles = fileList.length;
+				const filesMap: Record<string, string[]> = {};
+				for (let i = 0; i < numFiles; i++) filesMap[String(i)] = [`variables.files.${i}`];
 
-			formData.append(
-				'operations',
-				JSON.stringify({
-					query: `mutation ImagesUploader($files: [Upload!]!, $target: String!) { 
+				formData.append(
+					'operations',
+					JSON.stringify({
+						query: `mutation ImagesUploader($files: [Upload!]!, $target: String!) { 
 						imagesUploader(files: $files, target: $target)
 				  }`,
-					variables: {
-						files: Array.from({ length: MAX_IMAGES }, () => null),
-						target: UPLOAD_TARGET,
+						variables: {
+							files: Array.from({ length: numFiles }, () => null),
+							target: UPLOAD_TARGET,
+						},
+					}),
+				);
+				formData.append('map', JSON.stringify(filesMap));
+				fileList.forEach((file, i) => formData.append(String(i), file));
 
+				const response = await axios.post(graphqlUrl, formData, {
+					headers: {
+						'apollo-require-preflight': 'true',
+						Authorization: `Bearer ${token}`,
 					},
-				}),
-			);
-			formData.append(
-				'map',
-				JSON.stringify({
-					'0': ['variables.files.0'],
-					'1': ['variables.files.1'],
-					'2': ['variables.files.2'],
-					'3': ['variables.files.3'],
-					'4': ['variables.files.4'],
-				}),
-			);
-			for (const key in selectedFiles) {
-				if (/^\d+$/.test(key)) formData.append(`${key}`, selectedFiles[key]);
-			}
+				});
 
-			const response = await axios.post(`${process.env.REACT_APP_API_GRAPHQL_URL}`, formData, {
-				headers: {
-					'Content-Type': 'multipart/form-data',
-					'apollo-require-preflight': true,
-					Authorization: `Bearer ${token}`,
-				},
-			});
-			const responseImages: string[] = response.data?.data?.imagesUploader ?? [];
-			setInsertProductData((prev) => ({ ...prev, productImages: responseImages }));
-		} catch (err: any) {
-			await sweetMixinErrorAlert(err?.message ?? 'Upload failed');
-		}
-	}, [token]);
+				if (response.data?.errors?.length) {
+					const msg = response.data.errors[0]?.message ?? response.data.errors[0];
+					throw new Error(typeof msg === 'string' ? msg : 'Upload failed');
+				}
+				const responseImages: string[] = response.data?.data?.imagesUploader ?? [];
+				setInsertProductData((prev) => ({ ...prev, productImages: responseImages }));
+				if (inputRef.current) inputRef.current.value = '';
+			} catch (err: any) {
+				const message =
+					err?.response?.data?.errors?.[0]?.message ??
+					err?.response?.data?.message ??
+					err?.message ??
+					'Upload failed';
+				await sweetMixinErrorAlert(message);
+			}
+		},
+		[token],
+	);
+
+	const handleDragOver = useCallback((e: React.DragEvent) => {
+		e.preventDefault();
+		e.stopPropagation();
+	}, []);
+
+	const handleDrop = useCallback(
+		(e: React.DragEvent) => {
+			e.preventDefault();
+			e.stopPropagation();
+			const files = e.dataTransfer?.files;
+			if (files?.length) uploadImages(files);
+		},
+		[uploadImages],
+	);
 
 	const doDisabledCheck = useCallback((): boolean => {
 		const d = insertProductData;
@@ -508,9 +542,14 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 						/>
 					</Stack>
 				</Stack>
-				<Typography className="upload-title">Upload product photos</Typography>
+				<Typography className="upload-title">Upload photos of your product</Typography>
 				<Stack className="images-box">
-					<Stack className="upload-box">
+					<Stack
+						className="upload-box"
+						onDragOver={handleDragOver}
+						onDrop={handleDrop}
+						sx={{ cursor: 'pointer' }}
+					>
 						<svg xmlns="http://www.w3.org/2000/svg" width="121" height="120" viewBox="0 0 121 120" fill="none">
 							<g clipPath="url(#clip0_7037_5336)">
 								<path
@@ -558,17 +597,12 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 						</Stack>
 						<Button
 							className="browse-button"
-							onClick={() => inputRef.current?.click()}
+							onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+								e.stopPropagation();
+								inputRef.current?.click();
+							}}
 						>
 							<Typography className="browse-button-text">Browse Files</Typography>
-							<input
-								ref={inputRef}
-								type="file"
-								hidden
-								onChange={uploadImages}
-								multiple
-								accept="image/jpg, image/jpeg, image/png"
-							/>
 							<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
 								<g clipPath="url(#clip0_7309_3249)">
 									<path
@@ -583,15 +617,24 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 								</defs>
 							</svg>
 						</Button>
-						{(insertProductData?.productImages ?? []).length > 0 && (
-							<Stack className="gallery-box" direction="row" flexWrap="wrap" gap={1.5}>
-								{(insertProductData?.productImages ?? []).map((image: string, index: number) => (
-									<Stack className="image-box" key={index}>
-										<img src={`${REACT_APP_API_URL}/${image}`} alt="" />
-									</Stack>
-								))}
+						<input
+							ref={inputRef}
+							type="file"
+							hidden
+							onChange={(e) => {
+								const f = e.target.files;
+								if (f?.length) uploadImages(f);
+							}}
+							multiple
+							accept="image/jpg, image/jpeg, image/png"
+						/>
+					</Stack>
+					<Stack className="gallery-box" direction="row" flexWrap="wrap" gap={1.5}>
+						{(insertProductData?.productImages ?? []).map((image: string, index: number) => (
+							<Stack className="image-box" key={`${image}-${index}`}>
+								<img src={`${REACT_APP_API_URL}/${image}`} alt="" />
 							</Stack>
-						)}
+						))}
 					</Stack>
 				</Stack>
 
