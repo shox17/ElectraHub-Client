@@ -4,6 +4,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Head from 'next/head';
 import Top from '../Top';
 import Footer from '../Footer';
+import TrustBar from './TrustBar';
 import { Stack } from '@mui/material';
 import { getJwtToken, updateUserInfo } from '../../auth';
 import Chat from '../Chat';
@@ -29,9 +30,9 @@ const withLayoutBasic = (Component: any) => {
 
 			switch (router.pathname) {
 				case '/product':
-					title = 'Property Search';
-					desc = 'We are glad to see you again!';
-					bgImage = '/img/banner/properties.png';
+					title = 'Products';
+					desc = 'Explore our curated collection';
+					bgImage = '/img/banner/producttopbanner.jpg';
 					break;
 				case '/agent':
 					title = 'Shops';
@@ -126,9 +127,10 @@ const withLayoutBasic = (Component: any) => {
 						<Stack
 							className={`header-basic ${authHeader && 'auth'}`}
 							style={{
-								backgroundImage: `url(${memoizedValues.bgImage})`,
+								backgroundImage: memoizedValues.bgImage ? `url(${memoizedValues.bgImage})` : undefined,
 								backgroundSize: 'cover',
-								boxShadow: 'inset 10px 40px 150px 40px rgb(24 22 36)',
+								backgroundPosition: 'center',
+								backgroundRepeat: 'no-repeat',
 							}}
 						>
 							<Stack className={'container'}>
@@ -136,6 +138,8 @@ const withLayoutBasic = (Component: any) => {
 								<span>{t(memoizedValues.desc)}</span>
 							</Stack>
 						</Stack>
+
+						<TrustBar />
 
 						<Stack id={'main'}>
 							<Component {...props} />

@@ -20,6 +20,7 @@
   "Login/Signup": "로그인/가입",
   "Member Page": "멤버 페이지",
   "Products": "제품",
+  "Explore our curated collection": "엄선된 컬렉션을 둘러보세요",
   "Shops": "쇼핑몰",
   "Category": "카테고리",
   "Product Search": "제품 검색",
@@ -49,5 +50,17 @@
   "Start From": "시작가",
   "Shop Now": "쇼핑하기",
   "Our Categories": "카테고리",
-  "Discount Product": "할인 상품"
+  "Discount Product": "할인 상품",
+  "24/7 Support": "24/7 고객 지원",
+  "Round-the-clock customer assistance": "언제나 고객 지원",
+  "Secure Payment": "안전 결제",
+  "Safe and encrypted transactions": "안전하고 암호화된 결제",
+  "Free Shipping": "무료 배송",
+  "Fast delivery on eligible orders": "조건 충족 시 빠른 배송",
+  "Easy Returns": "쉬운 반품",
+  "Hassle-free return policy": "간편한 반품 정책",
+  "Quality Guarantee": "품질 보증",
+  "Premium verified products": "검증된 프리미엄 상품",
+  "Trusted Sellers": "검증된 셀러",
+  "Verified shop partners": "검증된 쇼핑몰 파트너"
 }

@@ -20,6 +20,7 @@
   "Login/Signup": "Вход / Регистрация",
   "Member Page": "Страница участника",
   "Products": "Товары",
+  "Explore our curated collection": "Изучите нашу подборку",
   "Shops": "Магазины",
   "Category": "Категория",
   "Product Search": "Поиск товаров",
@@ -49,5 +50,17 @@
   "Start From": "От",
   "Shop Now": "В каталог",
   "Our Categories": "Категории",
-  "Discount Product": "Товары со скидкой"
+  "Discount Product": "Товары со скидкой",
+  "24/7 Support": "Поддержка 24/7",
+  "Round-the-clock customer assistance": "Круглосуточная поддержка",
+  "Secure Payment": "Безопасная оплата",
+  "Safe and encrypted transactions": "Безопасные транзакции",
+  "Free Shipping": "Бесплатная доставка",
+  "Fast delivery on eligible orders": "Быстрая доставка по условиям",
+  "Easy Returns": "Лёгкий возврат",
+  "Hassle-free return policy": "Удобная политика возврата",
+  "Quality Guarantee": "Гарантия качества",
+  "Premium verified products": "Проверенные товары",
+  "Trusted Sellers": "Проверенные продавцы",
+  "Verified shop partners": "Проверенные магазины"
 }

@@ -1,17 +1,18 @@
-import React, { ChangeEvent, MouseEvent, useEffect, useState } from 'react';
+import React, { ChangeEvent, MouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { NextPage } from 'next';
-import { Box, Button, Menu, MenuItem, Pagination, Stack, Typography } from '@mui/material';
+import { Box, Button, Chip, Menu, MenuItem, Pagination, Stack, Typography } from '@mui/material';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ProductCard from '../../libs/components/product/ProductCard';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import Filter from '../../libs/components/product/Filter';
 import { useRouter } from 'next/router';
-import { ProductsInquiry } from '../../libs/types/product/product.input';
+import { ProductSearchInput, ProductsInquiry } from '../../libs/types/product/product.input';
 import { Product } from '../../libs/types/product/product';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded';
 import { Direction, Message } from '../../libs/enums/common.enum';
-import { ProductCategory } from '../../libs/enums/product.enum';
+import { ProductCategory, StoreCity } from '../../libs/enums/product.enum';
 import { useMutation, useQuery } from '@apollo/client';
 import { GET_PRODUCTS } from '../../apollo/user/query';
 import { T } from '../../libs/types/common';
@@ -165,6 +166,62 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		);
 	};
 
+	// Applied filters: list of { id, label } for chips with X to remove
+	const appliedFilters = useMemo(() => {
+		const list: { id: string; label: string }[] = [];
+		const search = searchFilter?.search ?? {};
+		(search.categoryList ?? []).forEach((c: ProductCategory) => list.push({ id: `category-${c}`, label: c }));
+		(search.storeCityList ?? []).forEach((s: StoreCity) => list.push({ id: `location-${s}`, label: s }));
+		if (search.pickupAvailable) list.push({ id: 'pickup', label: 'In-store pickup' });
+		if (search.deliveryAvailable) list.push({ id: 'delivery', label: 'Shipped to you' });
+		if (search.inStockOnly) list.push({ id: 'inStock', label: 'In stock only' });
+		const wr = search.warrantyRange;
+		if (wr != null && (wr.min != null || wr.max != null)) {
+			const min = wr.min ?? 0;
+			const max = wr.max ?? 60;
+			list.push({ id: 'warranty', label: `Warranty ${min}–${max} mo` });
+		}
+		const pr = search.priceRange;
+		if (pr != null && (pr.min != null || pr.max != null)) {
+			const min = pr.min != null ? `₩${pr.min.toLocaleString()}` : '—';
+			const max = pr.max != null ? `₩${pr.max.toLocaleString()}` : '—';
+			list.push({ id: 'price', label: `Price ${min} – ${max}` });
+		}
+		if (search.text && String(search.text).trim()) list.push({ id: 'text', label: `"${String(search.text).trim()}"` });
+		return list;
+	}, [searchFilter?.search]);
+
+	const removeAppliedFilter = useCallback(
+		async (id: string) => {
+			const nextSearch: ProductSearchInput = { ...searchFilter?.search };
+			if (id.startsWith('category-')) {
+				const value = id.replace('category-', '') as ProductCategory;
+				const nextList = (nextSearch.categoryList ?? []).filter((c) => c !== value);
+				if (nextList.length) nextSearch.categoryList = nextList;
+				else delete nextSearch.categoryList;
+			} else if (id.startsWith('location-')) {
+				const value = id.replace('location-', '') as StoreCity;
+				const nextList = (nextSearch.storeCityList ?? []).filter((s) => s !== value);
+				if (nextList.length) nextSearch.storeCityList = nextList;
+				else delete nextSearch.storeCityList;
+			} else if (id === 'pickup') delete nextSearch.pickupAvailable;
+			else if (id === 'delivery') delete nextSearch.deliveryAvailable;
+			else if (id === 'inStock') delete nextSearch.inStockOnly;
+			else if (id === 'warranty') delete nextSearch.warrantyRange;
+			else if (id === 'price') delete nextSearch.priceRange;
+			else if (id === 'text') delete nextSearch.text;
+			const nextFilter: ProductsInquiry = { ...searchFilter, search: nextSearch, page: 1 };
+			setSearchFilter(nextFilter);
+			setCurrentPage(1);
+			await router.push(
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				{ scroll: false },
+			);
+		},
+		[searchFilter, router, setSearchFilter],
+	);
+
 	if (device === 'mobile') {
 		return <h1>PRODUCTS MOBILE</h1>;
 	} else {
@@ -174,7 +231,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 					<Box component="div" className="header-box">
 						<Box component="div" className="header-left">
 							<span className="page-title">Products</span>
-							<p className="page-desc">Find the best deals on electronics and gadgets</p>
+							<p className="page-desc">Discover curated electronics and premium gadgets</p>
 						</Box>
 					</Box>
 
@@ -197,6 +254,20 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 										<MenuItem onClick={sortingHandler} id="highest" disableRipple>Highest Price</MenuItem>
 									</Menu>
 								</Box>
+								{appliedFilters.length > 0 && (
+									<Box component="div" className="applied-filters">
+										{appliedFilters.map(({ id, label }) => (
+											<Chip
+												key={id}
+												label={label}
+												onDelete={() => removeAppliedFilter(id)}
+												deleteIcon={<CloseRoundedIcon sx={{ fontSize: 18 }} />}
+												className="applied-filter-chip"
+												size="small"
+											/>
+										))}
+									</Box>
+								)}
 							</Box>
 
 							<Stack className="products-grid">

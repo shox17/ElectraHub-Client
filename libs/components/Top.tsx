@@ -183,7 +183,7 @@ const Top = () => {
 			page: 1,
 			limit: 9,
 			sort: 'createdAt',
-			direction: Direction.DESC,
+			direction: ('DESC' as unknown) as Direction,
 			search: {
 				...(trimmed && { text: trimmed }),
 				...(headerCategory !== 'All' && { categoryList: [headerCategory as ProductCategory] }),
@@ -384,114 +384,146 @@ const Top = () => {
 			</Stack>
 		);
 	} else {
+		// Compact premium nav for all non-home pages (e.g. products)
 		return (
-			<Stack className={'navbar'}>
-				<Stack className={`navbar-main ${colorChange ? 'transparent' : ''} ${bgColor ? 'transparent' : ''}`}>
-					<Stack className={'container'}>
-						<Box component={'div'} className={'logo-box'}>
-							<Link href={'/'}>
-								<img src="/img/logo/logoWhite.png" alt="Logo" />
-							</Link>
-						</Box>
-						<Box component={'div'} className={'router-box'}>
-							<Link href={'/'}>
-								<div>{t('Home')}</div>
-							</Link>
-							<Link href={'/product'}>
-								<div>{t('Products')}</div>
-							</Link>
-							<Link href={'/agent'}>
-								<div>{t('Shops')}</div>
-							</Link>
-							<Link href={'/community?articleCategory=FREE'}>
-								<div> {t('Community')} </div>
-							</Link>
-							{user?._id && (
-								<Link href={'/mypage'}>
-									<div> {t('My Page')} </div>
-								</Link>
-							)}
-							<Link href={'/cs'}>
-								<div> {t('CS')} </div>
-							</Link>
-						</Box>
-						<Box component={'div'} className={'user-box'}>
-							{/* Language left of account on non-home too for consistency */}
-							<div className={'lan-box'}>
-								<Button
-									disableRipple
-									className="btn-lang"
-									onClick={langClick}
-									endIcon={<CaretDown size={14} color="#616161" weight="fill" />}
-								>
-									<Box component={'div'} className={'flag'}>
-										<img src={`/img/flag/lang${lang || 'en'}.png`} alt={'flag'} />
-									</Box>
-								</Button>
-								<StyledMenu anchorEl={anchorEl2} open={drop} onClose={langClose} sx={{ position: 'absolute' }}>
-									<MenuItem disableRipple onClick={langChoice} id="en">
-										<img className="img-flag" src={'/img/flag/langen.png'} alt={'en_flag'} />
-										{t('English')}
-									</MenuItem>
-									<MenuItem disableRipple onClick={langChoice} id="kr">
-										<img className="img-flag" src={'/img/flag/langkr.png'} alt={'kr_flag'} />
-										{t('Korean')}
-									</MenuItem>
-									<MenuItem disableRipple onClick={langChoice} id="ru">
-										<img className="img-flag" src={'/img/flag/langru.png'} alt={'ru_flag'} />
-										{t('Russian')}
-									</MenuItem>
-								</StyledMenu>
-							</div>
-							{user?._id ? (
-								<>
-									<div className={'login-user'} onClick={(event: any) => setLogoutAnchor(event.currentTarget)}>
-										<img
-											src={
-												user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'
-											}
-											alt=""
-										/>
-									</div>
-									<Menu
-										id="basic-menu"
-										anchorEl={logoutAnchor}
-										open={logoutOpen}
-										onClose={() => setLogoutAnchor(null)}
-										sx={{ mt: '5px' }}
-									>
-										<MenuItem onClick={() => logOut()}>
-											<Logout fontSize="small" style={{ color: 'blue', marginRight: '10px' }} />
-											Logout
-										</MenuItem>
-									</Menu>
-								</>
-							) : (
-								<Link href={'/account/join'}>
-									<div className={'join-box'}>
-										<AccountCircleOutlinedIcon />
-										<span>
-											{t('Login')} / {t('Register')}
-										</span>
-									</div>
-								</Link>
-							)}
-							<button
-								type="button"
-								className="theme-toggle-btn"
-								onClick={toggleThemeMode}
-								aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+			<Box className="header-premium__nav-bar">
+				<Box className="header-premium__nav-inner header-premium__nav-inner--compact">
+					<Box className="header-premium__logo header-premium__logo--compact">
+						<Link href="/">
+							<img src="/img/logo/logoWhite.png" alt="ElectraHub" />
+						</Link>
+					</Box>
+
+					<Box className="header-premium__nav-links">
+						<Link href="/">{t('Home')}</Link>
+						<Link href="/product">{t('Products')}</Link>
+						<Link href="/agent">{t('Shops')}</Link>
+						<Link href="/community?articleCategory=FREE">{t('Community')}</Link>
+						<Link href="/about">{t('About')}</Link>
+						{user?._id && <Link href="/mypage">{t('My Page')}</Link>}
+						<Link href="/cs">{t('CS')}</Link>
+					</Box>
+
+					<Box className="header-premium__actions header-premium__actions--compact">
+						{/* Language switcher */}
+						<Box className="header-premium__lang-wrap">
+							<Button
+								disableRipple
+								className="header-premium__btn-lang"
+								onClick={langClick}
+								endIcon={<CaretDown size={14} weight="fill" />}
 							>
-								{themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
-							</button>
-							<Link href="/cart" className="theme-toggle-btn" style={{ textDecoration: 'none' }} aria-label="Shopping cart">
-								<ShoppingCartOutlinedIcon />
-							</Link>
-							{user?._id && <NotificationsOutlinedIcon className={'notification-icon'} />}
+								<Box component="span" className="header-premium__flag">
+									<img src={`/img/flag/lang${lang || 'en'}.png`} alt="" />
+								</Box>
+							</Button>
+							<Menu
+								anchorEl={anchorEl2}
+								open={drop}
+								onClose={langClose}
+								anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+								transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+								PaperProps={{
+									sx: {
+										mt: 1.5,
+										borderRadius: 2,
+										boxShadow: '0 10px 40px rgba(0,0,0,0.12)',
+										minWidth: 160,
+									},
+								}}
+							>
+								<MenuItem disableRipple onClick={langChoice} id="en">
+									<img
+										className="img-flag"
+										src="/img/flag/langen.png"
+										alt="en"
+										style={{ width: 22, height: 16, marginRight: 8, borderRadius: 2 }}
+									/>
+									{t('English')}
+								</MenuItem>
+								<MenuItem disableRipple onClick={langChoice} id="kr">
+									<img
+										className="img-flag"
+										src="/img/flag/langkr.png"
+										alt="kr"
+										style={{ width: 22, height: 16, marginRight: 8, borderRadius: 2 }}
+									/>
+									{t('Korean')}
+								</MenuItem>
+								<MenuItem disableRipple onClick={langChoice} id="ru">
+									<img
+										className="img-flag"
+										src="/img/flag/langru.png"
+										alt="ru"
+										style={{ width: 22, height: 16, marginRight: 8, borderRadius: 2 }}
+									/>
+									{t('Russian')}
+								</MenuItem>
+							</Menu>
 						</Box>
-					</Stack>
-				</Stack>
-			</Stack>
+
+						{/* Account / login */}
+						{user?._id ? (
+							<>
+								<Box
+									className="header-premium__account"
+									onClick={(e: any) => setLogoutAnchor(e.currentTarget)}
+								>
+									<img
+										src={
+											user?.memberImage
+												? `${REACT_APP_API_URL}/${user?.memberImage}`
+												: '/img/profile/defaultUser.svg'
+										}
+										alt=""
+									/>
+								</Box>
+								<Menu
+									anchorEl={logoutAnchor}
+									open={logoutOpen}
+									onClose={() => setLogoutAnchor(null)}
+									anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+									transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+								>
+									<MenuItem onClick={() => logOut()}>
+										<Logout fontSize="small" style={{ marginRight: 8 }} />
+										Logout
+									</MenuItem>
+								</Menu>
+							</>
+						) : (
+							<Link href="/account/join" className="header-premium__account-link">
+								<AccountCircleOutlinedIcon />
+								<span>
+									{t('Login')} / {t('Register')}
+								</span>
+							</Link>
+						)}
+
+						{/* Theme toggle */}
+						<button
+							type="button"
+							className="header-premium__icon-btn"
+							onClick={toggleThemeMode}
+							aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+						>
+							{themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
+						</button>
+
+						{/* Cart */}
+						<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
+							<ShoppingCartOutlinedIcon />
+						</Link>
+
+						{/* Notifications */}
+						{user?._id && (
+							<Link href="/mypage" className="header-premium__icon-btn" aria-label="Notifications">
+								<NotificationsOutlinedIcon />
+							</Link>
+						)}
+					</Box>
+				</Box>
+			</Box>
 		);
 	}
 };

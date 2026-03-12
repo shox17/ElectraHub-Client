@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+	Box,
 	Stack,
 	Typography,
 	Checkbox,
@@ -23,8 +24,23 @@ import RefreshIcon from '@mui/icons-material/Refresh';
 
 const MenuProps = {
 	PaperProps: {
-		style: {
-			maxHeight: '200px',
+		style: { maxHeight: '200px' },
+		sx: {
+			backgroundColor: '#ffffff',
+			boxShadow: '0 4px 20px rgba(24, 26, 32, 0.12)',
+			'& .MuiMenuItem-root': {
+				color: '#181a20',
+			},
+			'& .MuiMenuItem-root.Mui-disabled': {
+				color: 'rgba(24, 26, 32, 0.5)',
+			},
+			'& .MuiMenuItem-root.Mui-selected': {
+				backgroundColor: 'rgba(30, 58, 95, 0.12)',
+				color: '#1e3a5f',
+			},
+			'& .MuiMenuItem-root.Mui-selected:hover': {
+				backgroundColor: 'rgba(30, 58, 95, 0.18)',
+			},
 		},
 	},
 };
@@ -42,7 +58,7 @@ const Filter = (props: FilterType) => {
 	const [storeCityList, setStoreCityList] = useState<StoreCity[]>(Object.values(StoreCity));
 	const [productCategoryList, setProductCategoryList] = useState<ProductCategory[]>(Object.values(ProductCategory));
 	const [searchText, setSearchText] = useState<string>('');
-	const [showMore, setShowMore] = useState<boolean>(false);
+	const [locationHover, setLocationHover] = useState<boolean>(false);
 
 	/** LIFECYCLES **/
 	// Sync URL when empty filter keys should be removed (immutable update)
@@ -52,7 +68,6 @@ const Filter = (props: FilterType) => {
 		let changed = false;
 		if (Array.isArray(nextSearch.storeCityList) && nextSearch.storeCityList.length === 0) {
 			delete nextSearch.storeCityList;
-			setShowMore(false);
 			changed = true;
 		}
 		if (Array.isArray(nextSearch.categoryList) && nextSearch.categoryList.length === 0) {
@@ -75,7 +90,6 @@ const Filter = (props: FilterType) => {
 				)
 				.then();
 		}
-		if (searchFilter?.search?.storeCityList?.length) setShowMore(true);
 	}, [searchFilter]);
 
 	// Sync local search text from URL/filter when they change (e.g. back navigation or refresh)
@@ -262,13 +276,13 @@ const Filter = (props: FilterType) => {
 		return (
 			<Stack className={'filter-main'}>
 				<Stack className={'filter-search-block'} mb={'40px'}>
-					<Typography className={'title-main'}>Find your product</Typography>
+					<Typography className={'title-main'}>Refine your search</Typography>
 					<Stack className={'search-field-wrap'}>
 						<OutlinedInput
 							value={searchText}
 							type="text"
 							className="search-input"
-							placeholder="Brand, model, or keyword..."
+							placeholder="Brand, model, or keyword"
 							onChange={(e) => setSearchText(e.target.value)}
 							onKeyDown={(e) => {
 								if (e.key === 'Enter') {
@@ -335,108 +349,109 @@ const Filter = (props: FilterType) => {
 								'& .MuiButton-startIcon': { color: '#fff' },
 							}}
 						>
-							Search
+							Apply search
 						</Button>
 					</Stack>
 				</Stack>
-				<Stack className={'find-your-home'} mb={'30px'}>
-					<p className={'title'} style={{ textShadow: '0px 3px 4px #b9b9b9' }}>
-						Location
-					</p>
+				<Stack
+					className={'find-your-home'}
+					mb={'30px'}
+					onMouseEnter={() => setLocationHover(true)}
+					onMouseLeave={() => setLocationHover(false)}
+				>
+					<Typography className={'title'}>Store location</Typography>
 					<Stack
 						className={'filter-location'}
-						style={{ height: showMore ? '253px' : '115px' }}
-						onMouseEnter={() => setShowMore(true)}
-						onMouseLeave={() => {
-							if (!searchFilter?.search?.storeCityList?.length) {
-								setShowMore(false);
-							}
+						style={{
+							height: locationHover ? 'auto' : '140px',
+							overflow: 'hidden',
+							transition: 'height 0.3s ease',
 						}}
 					>
 						{storeCityList.map((city: StoreCity) => (
-							<Stack className={'input-box'} key={city}>
-								<Checkbox
-									id={city}
-									className="filter-checkbox"
-									color="default"
-									size="small"
-									value={city}
-									checked={(searchFilter?.search?.storeCityList || []).includes(city)}
-									onChange={storeCitySelectHandler}
-								/>
-								<label htmlFor={city} style={{ cursor: 'pointer' }}>
-									<Typography className="filter-label">{city}</Typography>
-								</label>
+							<Stack className={'input-box'} key={city} component="label" htmlFor={city}>
+								<Box className="filter-checkbox-wrap">
+									<Checkbox
+										id={city}
+										className="filter-checkbox"
+										color="default"
+										size="small"
+										value={city}
+										checked={(searchFilter?.search?.storeCityList || []).includes(city)}
+										onChange={storeCitySelectHandler}
+									/>
+								</Box>
+								<Typography className="filter-label" component="span">{city}</Typography>
 							</Stack>
 						))}
 					</Stack>
 				</Stack>
 				<Stack className={'find-your-home'} mb={'30px'}>
-					<Typography className={'title'}>Category</Typography>
+					<Typography className={'title'}>Product category</Typography>
 					{productCategoryList.map((category: ProductCategory) => (
-						<Stack className={'input-box'} key={category}>
-							<Checkbox
-								id={category}
-								className="filter-checkbox"
-								color="default"
-								size="small"
-								value={category}
-								onChange={categorySelectHandler}
-								checked={(searchFilter?.search?.categoryList || []).includes(category)}
-							/>
-							<label htmlFor={category} style={{ cursor: 'pointer' }}>
-								<Typography className="filter-label">{category}</Typography>
-							</label>
+						<Stack className={'input-box'} key={category} component="label" htmlFor={category}>
+							<Box className="filter-checkbox-wrap">
+								<Checkbox
+									id={category}
+									className="filter-checkbox"
+									color="default"
+									size="small"
+									value={category}
+									onChange={categorySelectHandler}
+									checked={(searchFilter?.search?.categoryList || []).includes(category)}
+								/>
+							</Box>
+							<Typography className="filter-label" component="span">{category}</Typography>
 						</Stack>
 					))}
 				</Stack>
 				<Stack className={'find-your-home'} mb={'30px'}>
-					<Typography className={'title'}>Delivery & Pickup</Typography>
-					<Stack className={'input-box'}>
-						<Checkbox
-							id="pickup"
-							className="filter-checkbox"
-							color="default"
-							size="small"
-							checked={!!searchFilter?.search?.pickupAvailable}
-							onChange={(e) => deliveryPickupSelectHandler(e, 'pickup')}
-						/>
-						<label htmlFor="pickup" style={{ cursor: 'pointer' }}>
-							<Typography className="filter-label">Pickup available</Typography>
-						</label>
+					<Typography className={'title'}>Delivery options</Typography>
+					<Stack className={'input-box'} component="label" htmlFor="pickup">
+						<Box className="filter-checkbox-wrap">
+							<Checkbox
+								id="pickup"
+								className="filter-checkbox"
+								color="default"
+								size="small"
+								checked={!!searchFilter?.search?.pickupAvailable}
+								onChange={(e) => deliveryPickupSelectHandler(e, 'pickup')}
+							/>
+						</Box>
+						<Typography className="filter-label" component="span">In-store pickup</Typography>
 					</Stack>
-					<Stack className={'input-box'}>
-						<Checkbox
-							id="delivery"
-							className="filter-checkbox"
-							color="default"
-							size="small"
-							checked={!!searchFilter?.search?.deliveryAvailable}
-							onChange={(e) => deliveryPickupSelectHandler(e, 'delivery')}
-						/>
-						<label htmlFor="delivery" style={{ cursor: 'pointer' }}>
-							<Typography className="filter-label">Delivery available</Typography>
-						</label>
-					</Stack>
-				</Stack>
-				<Stack className={'find-your-home'} mb={'30px'}>
-					<Typography className={'title'}>Availability</Typography>
-					<Stack className={'input-box'}>
-						<Checkbox
-							id="inStockOnly"
-							className="filter-checkbox"
-							color="default"
-							size="small"
-							checked={!!searchFilter?.search?.inStockOnly}
-							onChange={inStockOnlySelectHandler}
-						/>
-						<label htmlFor="inStockOnly" style={{ cursor: 'pointer' }}>
-							<Typography className="filter-label">In stock only</Typography>
-						</label>
+					<Stack className={'input-box'} component="label" htmlFor="delivery">
+						<Box className="filter-checkbox-wrap">
+							<Checkbox
+								id="delivery"
+								className="filter-checkbox"
+								color="default"
+								size="small"
+								checked={!!searchFilter?.search?.deliveryAvailable}
+								onChange={(e) => deliveryPickupSelectHandler(e, 'delivery')}
+							/>
+						</Box>
+						<Typography className="filter-label" component="span">Shipped to you</Typography>
 					</Stack>
 				</Stack>
 				<Stack className={'find-your-home'} mb={'30px'}>
-					<Typography className={'title'}>Warranty (months)</Typography>
+					<Typography className={'title'}>Stock</Typography>
+					<Stack className={'input-box'} component="label" htmlFor="inStockOnly">
+						<Box className="filter-checkbox-wrap">
+							<Checkbox
+								id="inStockOnly"
+								className="filter-checkbox"
+								color="default"
+								size="small"
+								checked={!!searchFilter?.search?.inStockOnly}
+								onChange={inStockOnlySelectHandler}
+							/>
+						</Box>
+						<Typography className="filter-label" component="span">In stock only</Typography>
+					</Stack>
+				</Stack>
+				<Stack className={'find-your-home'} mb={'30px'}>
+					<Typography className={'title'}>Warranty</Typography>
 					<Stack className="square-year-input">
 						<FormControl>
 							<InputLabel id="warranty-min-label">Min</InputLabel>
@@ -484,7 +499,7 @@ const Filter = (props: FilterType) => {
 					</Stack>
 				</Stack>
 				<Stack className={'find-your-home'}>
-					<Typography className={'title'}>Price Range (₩)</Typography>
+					<Typography className={'title'}>Price range</Typography>
 					<Stack className="square-year-input">
 						<FormControl>
 							<InputLabel id="price-min-label">Min</InputLabel>
