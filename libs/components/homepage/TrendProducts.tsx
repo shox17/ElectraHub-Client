@@ -31,6 +31,7 @@ import FeaturedProductSidebar from './FeaturedProductSidebar';
 import LatestProductsSidebar from './LatestProductsSidebar';
 import { REACT_APP_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
+import useBasket from '../../hooks/useBasket';
 
 type TabKey = 'best-seller' | 'featured' | 'new';
 
@@ -124,6 +125,20 @@ const TrendProducts = () => {
 	const canGoPrev = currentPage > 1;
 	const canGoNext = currentPage < totalPages;
 
+	/** CART **/
+	const { onAdd } = useBasket();
+	const handleAddToCart = (product: Product) => {
+		const image = product?.productImages?.[0] ?? '';
+		onAdd({
+			_id: product._id,
+			quantity: 1,
+			productTitle: product.productTitle ?? '',
+			productPrice: product.productPrice ?? 0,
+			image,
+		});
+		sweetTopSmallSuccessAlert('Added to cart', 1500).then();
+	};
+
 	/** Reset page when tab changes */
 	useEffect(() => {
 		setCurrentPage(1);
@@ -188,7 +203,12 @@ const TrendProducts = () => {
 							<Box className="trend-products__empty">No products yet</Box>
 						) : (
 							trendProducts.map((product) => (
-								<TrendProductCard product={product} likeProductHandler={likeProductHandler} key={product._id} />
+								<TrendProductCard
+									product={product}
+									likeProductHandler={likeProductHandler}
+									onAddToCart={handleAddToCart}
+									key={product._id}
+								/>
 							))
 						)}
 					</Stack>
@@ -246,7 +266,12 @@ const TrendProducts = () => {
 							<Box className="trend-products__empty">No products yet</Box>
 						) : (
 							trendProducts.map((product) => (
-								<TrendProductCard product={product} likeProductHandler={likeProductHandler} key={product._id} />
+								<TrendProductCard
+									product={product}
+									likeProductHandler={likeProductHandler}
+									onAddToCart={handleAddToCart}
+									key={product._id}
+								/>
 							))
 						)}
 					</Stack>

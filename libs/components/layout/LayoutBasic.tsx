@@ -75,6 +75,11 @@ const withLayoutBasic = (Component: any) => {
 					desc = 'Home / For Rent';
 					bgImage = '/img/banner/header1.png';
 					break;
+				case '/cart':
+					title = 'Shopping Cart';
+					desc = 'Review your selections';
+					bgImage = '/img/banner/producttopbanner.jpg';
+					break;
 				default:
 					break;
 			}

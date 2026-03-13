@@ -13,6 +13,7 @@ import { LIKE_TARGET_PRODUCT } from '../../../apollo/user/mutation';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
 import { Message } from '../../enums/common.enum';
 import { ProductCategory } from '../../enums/product.enum';
+import useBasket from '../../hooks/useBasket';
 
 const PRODUCTS_PER_PAGE = 3;
 
@@ -64,6 +65,20 @@ const CategoryProducts = () => {
 	const totalPages = Math.ceil(totalProducts / PRODUCTS_PER_PAGE);
 	const canGoPrev = currentPage > 1;
 	const canGoNext = currentPage < totalPages;
+
+	/** CART **/
+	const { onAdd } = useBasket();
+	const handleAddToCart = (product: Product) => {
+		const image = product?.productImages?.[0] ?? '';
+		onAdd({
+			_id: product._id,
+			quantity: 1,
+			productTitle: product.productTitle ?? '',
+			productPrice: product.productPrice ?? 0,
+			image,
+		});
+		sweetTopSmallSuccessAlert('Added to cart', 1500).then();
+	};
 
 	useEffect(() => {
 		setCurrentPage(1);
@@ -138,6 +153,7 @@ const CategoryProducts = () => {
 								<TrendProductCard
 									product={product}
 									likeProductHandler={likeProductHandler}
+									onAddToCart={handleAddToCart}
 									key={product._id}
 								/>
 							))

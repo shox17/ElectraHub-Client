@@ -4,7 +4,7 @@ import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, logOut, updateUserInfo } from '../auth';
-import { userVar } from '../../apollo/store';
+import { userVar, cartVar, getCartFromStorage } from '../../apollo/store';
 import { REACT_APP_API_URL } from '../config';
 import useDeviceDetect from '../hooks/useDeviceDetect';
 import { ProductCategory } from '../enums/product.enum';
@@ -83,6 +83,8 @@ const StyledMenu = styled((props: MenuProps) => (
 const Top = () => {
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
+	const cartItems = useReactiveVar(cartVar);
+	const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 	const { t } = useTranslation('common');
 	const router = useRouter();
 
@@ -104,6 +106,14 @@ const Top = () => {
 	const headerCategoryRef = React.useRef<HTMLDivElement>(null);
 
 	const isHomePage = router.pathname === '/';
+
+	/** Hydrate cart from localStorage on mount so header count is correct */
+	useEffect(() => {
+		if (cartVar().length === 0) {
+			const stored = getCartFromStorage();
+			if (stored.length > 0) cartVar(stored);
+		}
+	}, []);
 
 	/** LIFECYCLES **/
 	useEffect(() => {
@@ -356,9 +366,34 @@ const Top = () => {
 								{themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
 							</button>
 
-							<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
-								<ShoppingCartOutlinedIcon />
-							</Link>
+							<Box component="span" sx={{ position: 'relative', display: 'inline-flex' }}>
+								<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
+									<ShoppingCartOutlinedIcon />
+								</Link>
+								{cartCount > 0 && (
+									<Box
+										component="span"
+										sx={{
+											position: 'absolute',
+											top: -4,
+											right: -4,
+											minWidth: 18,
+											height: 18,
+											px: 0.5,
+											fontSize: 11,
+											fontWeight: 700,
+											color: 'white',
+											bgcolor: 'error.main',
+											borderRadius: '50%',
+											display: 'flex',
+											alignItems: 'center',
+											justifyContent: 'center',
+										}}
+									>
+										{cartCount > 99 ? '99+' : cartCount}
+									</Box>
+								)}
+							</Box>
 
 							{user?._id && (
 								<Link href="/mypage" className="header-premium__icon-btn" aria-label="Notifications">
@@ -511,9 +546,34 @@ const Top = () => {
 						</button>
 
 						{/* Cart */}
-						<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
-							<ShoppingCartOutlinedIcon />
-						</Link>
+						<Box component="span" sx={{ position: 'relative', display: 'inline-flex' }}>
+							<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
+								<ShoppingCartOutlinedIcon />
+							</Link>
+							{cartCount > 0 && (
+								<Box
+									component="span"
+									sx={{
+										position: 'absolute',
+										top: -4,
+										right: -4,
+										minWidth: 18,
+										height: 18,
+										px: 0.5,
+										fontSize: 11,
+										fontWeight: 700,
+										color: 'white',
+										bgcolor: 'error.main',
+										borderRadius: '50%',
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+									}}
+								>
+									{cartCount > 99 ? '99+' : cartCount}
+								</Box>
+							)}
+						</Box>
 
 						{/* Notifications */}
 						{user?._id && (

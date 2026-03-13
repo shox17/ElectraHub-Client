@@ -15,10 +15,11 @@ import { formatterStr } from '../../utils';
 interface TrendProductCardProps {
 	product: Product;
 	likeProductHandler: (user: any, id: string) => Promise<void>;
+	onAddToCart?: (product: Product) => void;
 }
 
 const TrendProductCard = (props: TrendProductCardProps) => {
-	const { product, likeProductHandler } = props;
+	const { product, likeProductHandler, onAddToCart } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
@@ -74,7 +75,15 @@ const TrendProductCard = (props: TrendProductCardProps) => {
 							<Typography className="trend-card__price-old">₩{formatterStr(oldPrice)}</Typography>
 						)}
 					</Stack>
-					<Box component="button" className="trend-card__btn" onClick={(e: React.MouseEvent) => { e.stopPropagation(); goToDetail(); }}>
+					<Box
+						component="button"
+						className="trend-card__btn"
+						onClick={(e: React.MouseEvent) => {
+							e.stopPropagation();
+							if (onAddToCart) onAddToCart(product);
+							else goToDetail();
+						}}
+					>
 						ADD TO CART
 					</Box>
 				</Box>
@@ -136,7 +145,8 @@ const TrendProductCard = (props: TrendProductCardProps) => {
 					className="trend-card__btn"
 					onClick={(e: React.MouseEvent) => {
 						e.stopPropagation();
-						goToDetail();
+						if (onAddToCart) onAddToCart(product);
+						else goToDetail();
 					}}
 				>
 					ADD TO CART

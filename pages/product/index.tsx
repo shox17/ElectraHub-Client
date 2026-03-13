@@ -4,6 +4,7 @@ import { Box, Button, Chip, Menu, MenuItem, Pagination, Stack, Typography } from
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ProductCard from '../../libs/components/product/ProductCard';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
+import useBasket from '../../libs/hooks/useBasket';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import Filter from '../../libs/components/product/Filter';
 import { useRouter } from 'next/router';
@@ -58,6 +59,23 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [sortingOpen, setSortingOpen] = useState(false);
 	const [filterSortName, setFilterSortName] = useState('New');
+
+	/** CART **/
+	const { onAdd } = useBasket();
+	const handleAddToCart = useCallback(
+		(product: Product, imagePath: string) => {
+			const image = product?.productImages?.[0] ?? '';
+			onAdd({
+				_id: product._id,
+				quantity: 1,
+				productTitle: product.productTitle ?? '',
+				productPrice: product.productPrice ?? 0,
+				image,
+			});
+			sweetTopSmallSuccessAlert('Added to cart', 1500).then();
+		},
+		[onAdd]
+	);
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);
@@ -279,7 +297,12 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 									</Box>
 								) : (
 									products.map((product: Product) => (
-										<ProductCard product={product} likeProductHandler={likeProductHandler} key={product?._id} />
+										<ProductCard
+											product={product}
+											likeProductHandler={likeProductHandler}
+											onAddToCart={handleAddToCart}
+											key={product?._id}
+										/>
 									))
 								)}
 							</Stack>
