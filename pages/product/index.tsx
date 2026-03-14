@@ -27,24 +27,33 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const buildFilterFromRouter = (query: Record<string, string | string[] | undefined>, fallback: ProductsInquiry): ProductsInquiry => {
+	let result: ProductsInquiry;
 	if (query?.input && typeof query.input === 'string') {
 		try {
-			return JSON.parse(query.input) as ProductsInquiry;
+			const parsed = JSON.parse(query.input) as ProductsInquiry;
+			result = {
+				page: typeof parsed.page === 'number' ? parsed.page : fallback.page,
+				limit: typeof parsed.limit === 'number' ? parsed.limit : fallback.limit,
+				sort: parsed.sort ?? fallback.sort,
+				direction: parsed.direction ?? fallback.direction,
+				search: parsed.search && typeof parsed.search === 'object' ? parsed.search : {},
+			};
 		} catch {
-			return fallback;
+			result = fallback;
 		}
-	}
-	if (query?.category && typeof query.category === 'string') {
+	} else if (query?.category && typeof query.category === 'string') {
 		const cat = query.category as ProductCategory;
-		return {
+		result = {
 			page: 1,
 			limit: 9,
 			sort: 'createdAt',
 			direction: Direction.DESC,
 			search: { categoryList: [cat] },
 		};
+	} else {
+		result = fallback;
 	}
-	return fallback;
+	return result;
 };
 
 const ProductList: NextPage = ({ initialInput, ...props }: any) => {
@@ -115,15 +124,14 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 
 	/** HANDLERS **/
 	const handlePaginationChange = async (event: ChangeEvent<unknown>, value: number) => {
-		searchFilter.page = value;
-		await router.push(
-			`/product?input=${JSON.stringify(searchFilter)}`,
-			`/product?input=${JSON.stringify(searchFilter)}`,
-			{
-				scroll: false,
-			},
-		);
+		const nextFilter: ProductsInquiry = { ...searchFilter, page: value };
+		setSearchFilter(nextFilter);
 		setCurrentPage(value);
+		await router.push(
+			`/product?input=${JSON.stringify(nextFilter)}`,
+			`/product?input=${JSON.stringify(nextFilter)}`,
+			{ scroll: false },
+		);
 	};
 
 	const likeProductHandler = async (user: T, id: string) => {
@@ -154,35 +162,39 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		setAnchorEl(null);
 	};
 
-	const sortingHandler = async (e: React.MouseEvent<HTMLLIElement>) => {
-		setSortingOpen(false);
-		setAnchorEl(null);
-		const id = e.currentTarget.id;
-		let nextFilter: ProductsInquiry;
-		switch (id) {
-			case 'new':
-				nextFilter = { ...searchFilter, sort: 'createdAt', direction: Direction.DESC};
-				setFilterSortName('New');
-				break;
-			case 'lowest':
-				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.ASC};
-				setFilterSortName('Lowest Price');
-				break;
-			case 'highest':
-				nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.DESC};
-				setFilterSortName('Highest Price');
-				break;
-			default:
-				return;
-		}
-		setSearchFilter(nextFilter);
-		setCurrentPage(1);
-		await router.push(
-			`/product?input=${JSON.stringify(nextFilter)}`,
-			`/product?input=${JSON.stringify(nextFilter)}`,
-			{ scroll: false },
-		);
-	};
+	const sortingHandler = useCallback(
+		async (e: React.MouseEvent<HTMLLIElement>) => {
+			setSortingOpen(false);
+			setAnchorEl(null);
+			const id = e?.currentTarget?.id;
+			if (!id) return;
+			let nextFilter: ProductsInquiry;
+			switch (id) {
+				case 'new':
+					nextFilter = { ...searchFilter, sort: 'createdAt', direction: Direction.DESC, page: 1 };
+					setFilterSortName('New');
+					break;
+				case 'lowest':
+					nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.ASC, page: 1 };
+					setFilterSortName('Lowest Price');
+					break;
+				case 'highest':
+					nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.DESC, page: 1 };
+					setFilterSortName('Highest Price');
+					break;
+				default:
+					return;
+			}
+			setSearchFilter(nextFilter);
+			setCurrentPage(1);
+			await router.push(
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				`/product?input=${JSON.stringify(nextFilter)}`,
+				{ scroll: false },
+			);
+		},
+		[searchFilter, router],
+	);
 
 	// Applied filters: list of { id, label } for chips with X to remove
 	const appliedFilters = useMemo(() => {
@@ -266,10 +278,34 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 									<Button onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />} className="sort-btn">
 										{filterSortName}
 									</Button>
-									<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
-										<MenuItem onClick={sortingHandler} id="new" disableRipple>New</MenuItem>
-										<MenuItem onClick={sortingHandler} id="lowest" disableRipple>Lowest Price</MenuItem>
-										<MenuItem onClick={sortingHandler} id="highest" disableRipple>Highest Price</MenuItem>
+									<Menu
+										anchorEl={anchorEl}
+										open={sortingOpen}
+										onClose={sortingCloseHandler}
+										PaperProps={{
+											sx: {
+												backgroundColor: '#fff',
+												boxShadow: '0 4px 20px rgba(24, 26, 32, 0.1), 0 1px 3px rgba(24, 26, 32, 0.08)',
+												borderRadius: '10px',
+												mt: 1.5,
+												'& .MuiMenuItem-root': {
+													color: '#000',
+												},
+												'& .MuiMenuItem-root:hover': {
+													backgroundColor: 'rgba(30, 58, 95, 0.06)',
+												},
+												'& .MuiMenuItem-root.Mui-selected': {
+													backgroundColor: 'rgba(30, 58, 95, 0.12)',
+												},
+												'& .MuiMenuItem-root.Mui-selected:hover': {
+													backgroundColor: 'rgba(30, 58, 95, 0.18)',
+												},
+											},
+										}}
+									>
+										<MenuItem onClick={sortingHandler} id="new" disableRipple selected={filterSortName === 'New'}>New</MenuItem>
+										<MenuItem onClick={sortingHandler} id="lowest" disableRipple selected={filterSortName === 'Lowest Price'}>Lowest Price</MenuItem>
+										<MenuItem onClick={sortingHandler} id="highest" disableRipple selected={filterSortName === 'Highest Price'}>Highest Price</MenuItem>
 									</Menu>
 								</Box>
 								{appliedFilters.length > 0 && (
@@ -313,8 +349,14 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 										page={currentPage}
 										count={Math.ceil(total / searchFilter.limit)}
 										onChange={handlePaginationChange}
-										shape="circular"
-										color="primary"
+										shape="rounded"
+										showFirstButton
+										showLastButton
+										sx={{
+											'& .MuiPaginationItem-icon': {
+												color: '#1e3a5f',
+											},
+										}}
 									/>
 									<span className="pagination-label">
 										Total {total} product{total > 1 ? 's' : ''} available

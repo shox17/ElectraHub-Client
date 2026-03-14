@@ -130,7 +130,7 @@ export function ProductCardContent(props: ProductCardContentProps) {
 						</Stack>
 					)}
 				</Stack>
-				<Box sx={{ marginTop: 12 }}>
+				<Box sx={{ mt: 1 }}>
 					{onAddToCart ? (
 						<Button
 							className="product-card-add-cart"
@@ -144,7 +144,7 @@ export function ProductCardContent(props: ProductCardContentProps) {
 								textTransform: 'none',
 								fontWeight: 600,
 								fontSize: 14,
-								py: 1,
+								py: 0.75,
 								borderRadius: '10px',
 								backgroundColor: '#1e3a5f',
 								color: '#fff',
@@ -176,7 +176,7 @@ export function ProductCardContent(props: ProductCardContentProps) {
 									textTransform: 'none',
 									fontWeight: 600,
 									fontSize: 14,
-									py: 1,
+									py: 0.75,
 									borderRadius: '10px',
 									backgroundColor: '#1e3a5f',
 									color: '#fff',

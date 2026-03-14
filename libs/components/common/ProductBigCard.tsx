@@ -18,10 +18,12 @@ import { useRouter } from 'next/router';
 interface ProductBigCardProps {
 	product: Product;
 	likeProductHandler?: any;
+	variant?: 'default' | 'similar';
 }
 
 const ProductBigCard = (props: ProductBigCardProps) => {
-	const { product, likeProductHandler } = props;
+	const { product, likeProductHandler, variant = 'default' } = props;
+	const isSimilar = variant === 'similar';
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const router = useRouter();
@@ -35,7 +37,7 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 		return <div>PRODUCT BIG CARD</div>;
 	} else {
 		return (
-			<Stack className="product-big-card-box" onClick={() => goProductDetatilPage(product?._id)}>
+			<Stack className={`product-big-card-box${isSimilar ? ' product-big-card-box--similar' : ''}`} onClick={() => goProductDetatilPage(product?._id)}>
 				<Box
 					component={'div'}
 					className={'card-img'}
@@ -52,30 +54,56 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 				</Box>
 				<Box component={'div'} className={'info'}>
 					<strong className={'title'}>{product?.productTitle}</strong>
-					<p className={'desc'}>{product?.storeAddress}</p>
+					{!isSimilar && <p className={'desc'}>{product?.storeAddress}</p>}
+					{isSimilar && <p className={'desc desc--meta'}>{product?.productCategory} · {product?.storeCity}</p>}
 					<div className={'options'}>
-						<div>
-							<CategoryIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
-							<span>{product?.productCategory}</span>
-						</div>
-						<div>
-							<StoreIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
-							<span>{product?.storeCity} store</span>
-						</div>
-						<div>
-							<VerifiedUserIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
-							<span>{product?.warrantyMonths} months warranty</span>
-						</div>
+						{!isSimilar && (
+							<>
+								<div>
+									<CategoryIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
+									<span>{product?.productCategory}</span>
+								</div>
+								<div>
+									<StoreIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
+									<span>{product?.storeCity} store</span>
+								</div>
+								<div>
+									<VerifiedUserIcon sx={{ fontSize: 18, color: '#64748b', mr: 0.5 }} />
+									<span>{product?.warrantyMonths} months warranty</span>
+								</div>
+							</>
+						)}
+						{isSimilar && (
+							<div className={'options-row'}>
+								<CategoryIcon sx={{ fontSize: 16, color: '#64748b', mr: 0.5 }} />
+								<span>{product?.productCategory}</span>
+								<StoreIcon sx={{ fontSize: 16, color: '#64748b', ml: 1, mr: 0.5 }} />
+								<span>{product?.storeCity}</span>
+								{product?.warrantyMonths != null && (
+									<>
+										<VerifiedUserIcon sx={{ fontSize: 16, color: '#64748b', ml: 1, mr: 0.5 }} />
+										<span>{product.warrantyMonths} mo</span>
+									</>
+								)}
+							</div>
+						)}
 					</div>
-					<Divider sx={{ mt: '15px', mb: '17px' }} />
+					{!isSimilar && <Divider sx={{ mt: '15px', mb: '17px' }} />}
 					<div className={'bott'}>
-						<div>
-							{product?.pickupAvailable ? <p>Pickup</p> : <span></span>}
-							{product?.deliveryAvailable ? <p>Delivery</p> : <span></span>}
-						</div>
+						{isSimilar ? (
+							<div className={'bott-delivery'}>
+								{product?.pickupAvailable && <span className={'pill'}>Pickup</span>}
+								{product?.deliveryAvailable && <span className={'pill'}>Delivery</span>}
+							</div>
+						) : (
+							<div>
+								{product?.pickupAvailable ? <p>Pickup</p> : <span></span>}
+								{product?.deliveryAvailable ? <p>Delivery</p> : <span></span>}
+							</div>
+						)}
 						<div className="buttons-box">
 							<span className="stat-item">
-								<RemoveRedEyeIcon sx={{ fontSize: 20, color: '#64748b' }} />
+								<RemoveRedEyeIcon sx={{ fontSize: 18, color: '#64748b' }} />
 								<Typography className="view-cnt">{product?.productViews ?? 0}</Typography>
 							</span>
 							<span className="stat-item">
@@ -88,9 +116,9 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 									sx={{ color: product?.meLiked?.[0]?.myFavorite ? '#e11d48' : '#64748b', p: 0.25 }}
 								>
 									{product?.meLiked && product?.meLiked[0]?.myFavorite ? (
-										<FavoriteIcon sx={{ fontSize: 20 }} />
+										<FavoriteIcon sx={{ fontSize: 18 }} />
 									) : (
-										<FavoriteBorderIcon sx={{ fontSize: 20 }} />
+										<FavoriteBorderIcon sx={{ fontSize: 18 }} />
 									)}
 								</IconButton>
 								<Typography className="view-cnt">{product?.productLikes ?? 0}</Typography>

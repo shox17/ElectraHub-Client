@@ -12,6 +12,7 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import WestIcon from '@mui/icons-material/West';
 import EastIcon from '@mui/icons-material/East';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import moment from 'moment';
 import { formatterStr } from '../../libs/utils';
@@ -30,8 +31,9 @@ import CategoryIcon from '@mui/icons-material/Category';
 import SecurityIcon from '@mui/icons-material/Security';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import StarIcon from '@mui/icons-material/Star';
-import SendIcon from '@mui/icons-material/Send';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import HomeIcon from '@mui/icons-material/Home';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import 'swiper/css';
 import 'swiper/css/pagination';
@@ -97,18 +99,22 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 		variables: {
 			input: {
 				page: 1,
-				limit: 4,
+				limit: 5,
 				sort: 'createdAt',
 				direction: ('DESC' as unknown) as Direction,
 				search: {
-					storeCityList: product?.storeCity ? [product.storeCity] : [],
+					categoryList: product?.productCategory ? [product.productCategory] : [],
 				},
 			},
 		},
 		skip: !productId || !product,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
-			if (data?.getProducts?.list) setSimilarProducts(data.getProducts.list);
+			if (data?.getProducts?.list) {
+				const list = data.getProducts.list as Product[];
+				const filtered = productId ? list.filter((p: Product) => p._id !== productId) : list;
+				setSimilarProducts(filtered.slice(0, 4));
+			}
 		},
 	});
 
@@ -166,11 +172,11 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 				variables: {
 					input: {
 						page: 1,
-						limit: 4,
+						limit: 5,
 						sort: 'createdAt',
 						direction: ('DESC' as unknown) as Direction,
 						search: {
-							storeCityList: product?.storeCity ? [product.storeCity] : [],
+							categoryList: product?.productCategory ? [product.productCategory] : [],
 						},
 					},
 				},
@@ -219,6 +225,31 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 				<div className={'container'}>
 					<Stack className={'property-detail-config'}>
 						<Stack className={'property-info-config'}>
+							<Stack className={'detail-header'}>
+								<Stack className={'detail-breadcrumb'} direction="row" alignItems="center" flexWrap="wrap">
+									<Link href="/" className={'breadcrumb-link'}>
+										<HomeIcon sx={{ fontSize: 16 }} /> Home
+									</Link>
+									<ChevronRightIcon className={'breadcrumb-sep'} sx={{ fontSize: 18 }} />
+									<Link href="/product" className={'breadcrumb-link'}>
+										Products
+									</Link>
+									{product?.productCategory && (
+										<>
+											<ChevronRightIcon className={'breadcrumb-sep'} sx={{ fontSize: 18 }} />
+											<Link href={`/product?category=${encodeURIComponent(product.productCategory)}`} className={'breadcrumb-link'}>
+												{product.productCategory}
+											</Link>
+										</>
+									)}
+									<ChevronRightIcon className={'breadcrumb-sep'} sx={{ fontSize: 18 }} />
+									<Typography component="span" className={'breadcrumb-current'}>
+										{product?.productTitle ?? 'Product Detail'}
+									</Typography>
+								</Stack>
+								<Typography className={'detail-title'}>Product Detail</Typography>
+								<Typography className={'detail-tagline'}>View details and specifications</Typography>
+							</Stack>
 							<Stack className={'images-and-card'}>
 								<Stack className={'images'}>
 									<Stack className={'main-image'}>
@@ -243,6 +274,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										})}
 									</Stack>
 								</Stack>
+								<Stack className={'product-purchase-card-wrap'}>
 								<Stack className={'product-purchase-card'}>
 									<Typography className={'card-title'}>{product?.productTitle}</Typography>
 									<Stack className={'card-top-row'}>
@@ -317,6 +349,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										</Button>
 									</Stack>
 								</Stack>
+								</Stack>
 							</Stack>
 						</Stack>
 						<Stack className={'property-desc-config'}>
@@ -376,43 +409,39 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 									<Stack className={'bottom'}>
 										<Typography className={'title'}>Product Details</Typography>
 										<Stack className={'info-box'}>
-											<Stack className={'left'}>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Category</Typography>
-													<Typography className={'data'}>{product?.productCategory ?? '—'}</Typography>
-												</Box>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Brand</Typography>
-													<Typography className={'data'}>{product?.brand ?? '—'}</Typography>
-												</Box>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Model</Typography>
-													<Typography className={'data'}>{product?.model ?? '—'}</Typography>
-												</Box>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Price</Typography>
-													<Typography className={'data'}>${formatterStr(product?.productPrice ?? 0)}</Typography>
-												</Box>
-											</Stack>
-											<Stack className={'right'}>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Delivery & Pickup</Typography>
-													<Typography className={'data'}>
-														{product?.pickupAvailable && 'Pickup'}
-														{product?.pickupAvailable && product?.deliveryAvailable && ', '}
-														{product?.deliveryAvailable && 'Delivery'}
-														{!product?.pickupAvailable && !product?.deliveryAvailable && '—'}
-													</Typography>
-												</Box>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Warranty</Typography>
-													<Typography className={'data'}>{product?.warrantyMonths != null ? `${product.warrantyMonths} months` : '—'}</Typography>
-												</Box>
-												<Box component={'div'} className={'info'}>
-													<Typography className={'title'}>Listed</Typography>
-													<Typography className={'data'}>{product?.createdAt ? moment(product.createdAt).format('YYYY-MM-DD') : '—'}</Typography>
-												</Box>
-											</Stack>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Category</Typography>
+												<Typography className={'data'}>{product?.productCategory ?? '—'}</Typography>
+											</Box>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Brand</Typography>
+												<Typography className={'data'}>{product?.brand ?? '—'}</Typography>
+											</Box>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Model</Typography>
+												<Typography className={'data'}>{product?.model ?? '—'}</Typography>
+											</Box>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Price</Typography>
+												<Typography className={'data'}>${formatterStr(product?.productPrice ?? 0)}</Typography>
+											</Box>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Delivery & Pickup</Typography>
+												<Typography className={'data'}>
+													{product?.pickupAvailable && 'Pickup'}
+													{product?.pickupAvailable && product?.deliveryAvailable && ', '}
+													{product?.deliveryAvailable && 'Delivery'}
+													{!product?.pickupAvailable && !product?.deliveryAvailable && '—'}
+												</Typography>
+											</Box>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Warranty</Typography>
+												<Typography className={'data'}>{product?.warrantyMonths != null ? `${product.warrantyMonths} months` : '—'}</Typography>
+											</Box>
+											<Box component={'div'} className={'info'}>
+												<Typography className={'title'}>Listed</Typography>
+												<Typography className={'data'}>{product?.createdAt ? moment(product.createdAt).format('YYYY-MM-DD') : '—'}</Typography>
+											</Box>
 										</Stack>
 										{product?.specs && typeof product.specs === 'object' && Object.keys(product.specs).length > 0 && (
 											<Stack className={'specs-box'}>
@@ -487,8 +516,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 											disabled={insertCommentData.commentContent === '' || user?._id === ''}
 											onClick={createCommentHandler}
 										>
-											<Typography className={'title'}>Submit Review</Typography>
-											<SendIcon sx={{ fontSize: 18, color: '#181A20' }} />
+											<Typography className={'title'}>Submit</Typography>
 										</Button>
 									</Box>
 								</Stack>
@@ -498,8 +526,8 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 							<Stack className={'similar-properties-config'}>
 								<Stack className={'title-pagination-box'}>
 									<Stack className={'title-box'}>
-										<Typography className={'main-title'}>Similar Products</Typography>
-										<Typography className={'sub-title'}>More products from this store</Typography>
+										<Typography className={'main-title'}>You May Also Like</Typography>
+										<Typography className={'sub-title'}>Same category products</Typography>
 									</Stack>
 									<Stack className={'pagination-box'}>
 										<WestIcon className={'swiper-similar-prev'} />
@@ -526,6 +554,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 												<ProductBigCard
 													product={item}
 													likeProductHandler={likeProductHandler}
+													variant="similar"
 												/>
 											</SwiperSlide>
 										))}

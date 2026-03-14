@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
 	Box,
 	Stack,
@@ -102,7 +102,8 @@ const Filter = (props: FilterType) => {
 	const applySearch = useCallback(
 		async (text: string) => {
 			const trimmed = (text ?? '').trim();
-			const nextSearch = { ...searchFilter.search };
+			const currentSearch = searchFilter?.search ?? {};
+			const nextSearch: ProductSearchInput = { ...currentSearch };
 			if (trimmed) nextSearch.text = trimmed;
 			else delete nextSearch.text;
 			const nextFilter: ProductsInquiry = {
@@ -110,15 +111,15 @@ const Filter = (props: FilterType) => {
 				search: nextSearch,
 				page: 1,
 			};
+			setSearchFilter(nextFilter);
+			setSearchText(trimmed);
 			await router.push(
 				`/product?input=${JSON.stringify(nextFilter)}`,
 				`/product?input=${JSON.stringify(nextFilter)}`,
 				{ scroll: false },
 			);
-			setSearchFilter(nextFilter);
-			setSearchText(trimmed);
 		},
-		[searchFilter, router],
+		[searchFilter, router, setSearchFilter],
 	);
 
 	const searchSubmitHandler = useCallback(() => {
@@ -133,7 +134,11 @@ const Filter = (props: FilterType) => {
 	// Apply filter update: build search per ProductSearchInput, set page 1, push URL and parent state
 	const applyFilter = useCallback(
 		async (nextSearch: ProductSearchInput) => {
-			const nextFilter: ProductsInquiry = { ...searchFilter, search: nextSearch, page: 1 };
+			const nextFilter: ProductsInquiry = {
+				...searchFilter,
+				search: { ...nextSearch },
+				page: 1,
+			};
 			setSearchFilter(nextFilter);
 			await router.push(
 				`/product?input=${JSON.stringify(nextFilter)}`,
@@ -144,14 +149,16 @@ const Filter = (props: FilterType) => {
 		[searchFilter, router, setSearchFilter],
 	);
 
+	const currentSearch = useMemo(() => searchFilter?.search ?? {}, [searchFilter?.search]);
+
 	const storeCitySelectHandler = useCallback(
 		async (e: React.ChangeEvent<HTMLInputElement>) => {
 			try {
 				const isChecked = e.target.checked;
 				const value = e.target.value as StoreCity;
-				const currentList = searchFilter?.search?.storeCityList ?? [];
+				const currentList = currentSearch.storeCityList ?? [];
 				const nextList = isChecked ? [...currentList, value] : currentList.filter((item) => item !== value);
-				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				const nextSearch: ProductSearchInput = { ...currentSearch };
 				if (nextList.length) nextSearch.storeCityList = nextList;
 				else delete nextSearch.storeCityList;
 				await applyFilter(nextSearch);
@@ -159,7 +166,7 @@ const Filter = (props: FilterType) => {
 				console.error('storeCitySelectHandler:', err);
 			}
 		},
-		[searchFilter, applyFilter],
+		[currentSearch, applyFilter],
 	);
 
 	const categorySelectHandler = useCallback(
@@ -167,9 +174,9 @@ const Filter = (props: FilterType) => {
 			try {
 				const isChecked = e.target.checked;
 				const value = e.target.value as ProductCategory;
-				const currentList = searchFilter?.search?.categoryList ?? [];
+				const currentList = currentSearch.categoryList ?? [];
 				const nextList = isChecked ? [...currentList, value] : currentList.filter((item) => item !== value);
-				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				const nextSearch: ProductSearchInput = { ...currentSearch };
 				if (nextList.length) nextSearch.categoryList = nextList;
 				else delete nextSearch.categoryList;
 				await applyFilter(nextSearch);
@@ -177,14 +184,14 @@ const Filter = (props: FilterType) => {
 				console.error('categorySelectHandler:', err);
 			}
 		},
-		[searchFilter, applyFilter],
+		[currentSearch, applyFilter],
 	);
 
 	const deliveryPickupSelectHandler = useCallback(
 		async (e: React.ChangeEvent<HTMLInputElement>, option: 'pickup' | 'delivery') => {
 			try {
 				const checked = e.target.checked;
-				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				const nextSearch: ProductSearchInput = { ...currentSearch };
 				if (option === 'pickup') {
 					if (checked) nextSearch.pickupAvailable = true;
 					else delete nextSearch.pickupAvailable;
@@ -197,14 +204,14 @@ const Filter = (props: FilterType) => {
 				console.error('deliveryPickupSelectHandler:', err);
 			}
 		},
-		[searchFilter, applyFilter],
+		[currentSearch, applyFilter],
 	);
 
 	const inStockOnlySelectHandler = useCallback(
 		async (e: React.ChangeEvent<HTMLInputElement>) => {
 			try {
 				const checked = e.target.checked;
-				const nextSearch: ProductSearchInput = { ...searchFilter.search };
+				const nextSearch: ProductSearchInput = { ...currentSearch };
 				if (checked) nextSearch.inStockOnly = true;
 				else delete nextSearch.inStockOnly;
 				await applyFilter(nextSearch);
@@ -212,7 +219,7 @@ const Filter = (props: FilterType) => {
 				console.error('inStockOnlySelectHandler:', err);
 			}
 		},
-		[searchFilter, applyFilter],
+		[currentSearch, applyFilter],
 	);
 
 	const WARRANTY_MONTHS_OPTIONS = [0, 6, 12, 24, 36, 48, 60];
@@ -228,32 +235,32 @@ const Filter = (props: FilterType) => {
 	const warrantyRangeHandler = useCallback(
 		async (e: any, type: 'min' | 'max') => {
 			const value = Number(e.target.value);
-			const current = searchFilter?.search?.warrantyRange ?? {};
+			const current = currentSearch.warrantyRange ?? {};
 			const warrantyRange = { ...current, [type]: value };
-			const nextSearch: ProductSearchInput = { ...searchFilter.search, warrantyRange };
+			const nextSearch: ProductSearchInput = { ...currentSearch, warrantyRange };
 			if (warrantyRange.min == null && warrantyRange.max == null) delete nextSearch.warrantyRange;
 			await applyFilter(nextSearch);
 		},
-		[searchFilter, applyFilter],
+		[currentSearch, applyFilter],
 	);
 
 	const priceRangeHandler = useCallback(
 		async (e: { target: { value: unknown } }, type: 'min' | 'max') => {
 			const raw = e.target.value;
 			const value = raw === '' || raw === undefined ? undefined : Number(raw);
-			const current = searchFilter?.search?.priceRange ?? {};
-			let applied = value;
+			const current = currentSearch.priceRange ?? {};
+			let applied: number | undefined = value;
 			if (typeof value === 'number' && !Number.isNaN(value)) {
 				applied = Math.max(PRICE_MIN_WON, Math.min(PRICE_MAX_WON, value));
 				if (type === 'min' && current.max != null && applied > current.max) applied = current.max;
 				if (type === 'max' && current.min != null && applied < current.min) applied = current.min;
 			}
 			const priceRange = { ...current, [type]: applied };
-			const nextSearch: ProductSearchInput = { ...searchFilter.search, priceRange };
+			const nextSearch: ProductSearchInput = { ...currentSearch, priceRange };
 			if (priceRange.min == null && priceRange.max == null) delete nextSearch.priceRange;
 			await applyFilter(nextSearch);
 		},
-		[searchFilter, applyFilter],
+		[currentSearch, applyFilter],
 	);
 
 	const refreshHandler = async () => {

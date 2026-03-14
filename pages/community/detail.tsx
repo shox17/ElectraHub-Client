@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import { Button, Stack, Typography, Tab, Tabs, IconButton, Backdrop, Pagination } from '@mui/material';
+import { Button, Stack, Typography, IconButton, Backdrop, Pagination } from '@mui/material';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import Moment from 'react-moment';
@@ -11,8 +12,8 @@ import { userVar } from '../../apollo/store';
 import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
-import ChatIcon from '@mui/icons-material/Chat';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
+import ArrowBackIosNewRoundedIcon from '@mui/icons-material/ArrowBackIosNewRounded';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
 import { Comment } from '../../libs/types/comment/comment';
 import dynamic from 'next/dynamic';
@@ -23,7 +24,7 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
-import { Messages } from '../../libs/config';
+import { Messages, REACT_APP_API_URL } from '../../libs/config';
 import {
 	sweetConfirmAlert,
 	sweetMixinErrorAlert,
@@ -109,17 +110,6 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 	}, [articleId]);
 
 	/** HANDLERS **/
-	const tabChangeHandler = (event: React.SyntheticEvent, value: string) => {
-		router.replace(
-			{
-				pathname: '/community',
-				query: { articleCategory: value },
-			},
-			'/community',
-			{ shallow: true },
-		);
-	};
-
 	const likeBoardArticleHandler = async (user: any, id: any) => {
 		try {
 			if (likeLoading) return;
@@ -238,293 +228,226 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		setSearchFilter({ ...searchFilter, page: value });
 	};
 
+	const categoryLabels: Record<string, string> = {
+		FREE: 'Free Board',
+		DEALS: 'Hot Deals',
+		REVIEW: 'Product Reviews',
+		QNA: 'Q&A',
+		GUIDE: 'Buying Guides',
+		NEWS: 'Tech News',
+	};
 	if (device === 'mobile') {
 		return <div>COMMUNITY DETAIL PAGE MOBILE</div>;
-	} else {
-		return (
-			<div id="community-detail-page">
-				<div className="container">
-					<Stack className="main-box">
-						<Stack className="left-config">
-							<Stack className={'image-info'}>
-								<img src={'/img/logo/logoText.svg'} />
-								<Stack className={'community-name'}>
-									<Typography className={'name'}>Community Board Article</Typography>
-								</Stack>
-							</Stack>
-							<Tabs
-								orientation="vertical"
-								aria-label="lab API tabs example"
-								TabIndicatorProps={{
-									style: { display: 'none' },
-								}}
-								onChange={tabChangeHandler}
-								value={articleCategory}
-							>
-								<Tab
-									value={'FREE'}
-									label={'Free Board'}
-									className={`tab-button ${articleCategory === 'FREE' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'RECOMMEND'}
-									label={'Recommendation'}
-									className={`tab-button ${articleCategory === 'RECOMMEND' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'NEWS'}
-									label={'News'}
-									className={`tab-button ${articleCategory === 'NEWS' ? 'active' : ''}`}
-								/>
-								<Tab
-									value={'HUMOR'}
-									label={'Humor'}
-									className={`tab-button ${articleCategory === 'HUMOR' ? 'active' : ''}`}
-								/>
-							</Tabs>
-						</Stack>
-						<div className="community-detail-config">
-							<Stack className="title-box">
-								<Stack className="left">
-									<Typography className="title">{articleCategory} BOARD</Typography>
-									<Typography className="sub-title">
-										Express your opinions freely here without content restrictions
-									</Typography>
-								</Stack>
-								<Button
-									onClick={() =>
-										router.push({
-											pathname: '/mypage',
-											query: {
-												category: 'writeArticle',
-											},
-										})
-									}
-									className="right"
-								>
-									Write
-								</Button>
-							</Stack>
-							<div className="config">
-								<Stack className="first-box-config">
-									<Stack className="content-and-info">
-										<Stack className="content">
-											<Typography className="content-data">{boardArticle?.articleTitle}</Typography>
-											<Stack className="member-info">
-												<img
-													src={memberImage}
-													alt=""
-													className="member-img"
-													onClick={() => goMemberPage(boardArticle?.memberData?._id)}
-												/>
-												<Typography className="member-nick" onClick={() => goMemberPage(boardArticle?.memberData?._id)}>
-													{boardArticle?.memberData?.memberNick}
-												</Typography>
-												<Stack className="divider"></Stack>
-												<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
-													{boardArticle?.createdAt}
-												</Moment>
-											</Stack>
-										</Stack>
-										<Stack className="info">
-											<Stack className="icon-info">
-												{boardArticle?.meLiked ? (
-													<ThumbUpAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id)} />
-												) : (
-													<ThumbUpOffAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id)} />
-												)}
-
-												<Typography className="text">{boardArticle?.articleLikes}</Typography>
-											</Stack>
-											<Stack className="divider"></Stack>
-											<Stack className="icon-info">
-												<VisibilityIcon />
-												<Typography className="text">{boardArticle?.articleViews}</Typography>
-											</Stack>
-											<Stack className="divider"></Stack>
-											<Stack className="icon-info">
-												{total > 0 ? <ChatIcon /> : <ChatBubbleOutlineRoundedIcon />}
-
-												<Typography className="text">{total}</Typography>
-											</Stack>
-										</Stack>
-									</Stack>
-									<Stack>
-										<ToastViewerComponent markdown={boardArticle?.articleContent} className={'ytb_play'} />
-									</Stack>
-									<Stack className="like-and-dislike">
-										<Stack className="top">
-											<Button>
-												{boardArticle?.meLiked && boardArticle?.meLiked[0]?.myFavorite ? (
-													<ThumbUpAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id)} />
-												) : (
-													<ThumbUpOffAltIcon onClick={() => likeBoardArticleHandler(user, boardArticle?._id)} />
-												)}
-												<Typography className="text">{boardArticle?.articleLikes}</Typography>
-											</Button>
-										</Stack>
-									</Stack>
-								</Stack>
-								<Stack
-									className="second-box-config"
-									sx={{ borderBottom: total > 0 ? 'none' : '1px solid #eee', border: '1px solid #eee' }}
-								>
-									<Typography className="title-text">Comments ({total})</Typography>
-									<Stack className="leave-comment">
-										<input
-											type="text"
-											placeholder="Leave a comment"
-											value={comment}
-											onChange={(e) => {
-												if (e.target.value.length > 100) return;
-												setWordsCnt(e.target.value.length);
-												setComment(e.target.value);
-											}}
-										/>
-										<Stack className="button-box">
-											<Typography>{wordsCnt}/100</Typography>
-											<Button onClick={createCommentHandler}>comment</Button>
-										</Stack>
-									</Stack>
-								</Stack>
-								{total > 0 && (
-									<Stack className="comments">
-										<Typography className="comments-title">Comments</Typography>
-									</Stack>
-								)}
-								{comments?.map((commentData, index) => {
-									return (
-										<Stack className="comments-box" key={commentData?._id}>
-											<Stack className="main-comment">
-												<Stack className="member-info">
-													<Stack
-														className="name-date"
-														onClick={() => goMemberPage(commentData?.memberData?._id as string)}
-													>
-														<img src={getCommentMemberImage(commentData?.memberData?.memberImage)} alt="" />
-														<Stack className="name-date-column">
-															<Typography className="name">{commentData?.memberData?.memberNick}</Typography>
-															<Typography className="date">
-																<Moment className={'time-added'} format={'DD.MM.YY HH:mm'}>
-																	{commentData?.createdAt}
-																</Moment>
-															</Typography>
-														</Stack>
-													</Stack>
-													{commentData?.memberId === user?._id && (
-														<Stack className="buttons">
-															<IconButton
-																onClick={() => {
-																	setUpdatedCommentId(commentData?._id);
-																	updateButtonHandler(commentData?._id, CommentStatus.DELETE);
-																}}
-															>
-																<DeleteForeverIcon sx={{ color: '#757575', cursor: 'pointer' }} />
-															</IconButton>
-															<IconButton
-																onClick={(e: any) => {
-																	setUpdatedComment(commentData?.commentContent);
-																	setUpdatedCommentWordsCnt(commentData?.commentContent?.length);
-																	setUpdatedCommentId(commentData?._id);
-																	setOpenBackdrop(true);
-																}}
-															>
-																<EditIcon sx={{ color: '#757575' }} />
-															</IconButton>
-															<Backdrop
-																sx={{
-																	top: '40%',
-																	right: '25%',
-																	left: '25%',
-																	width: '1000px',
-																	height: 'fit-content',
-																	borderRadius: '10px',
-																	color: '#ffffff',
-																	zIndex: 999,
-																}}
-																open={openBackdrop}
-															>
-																<Stack
-																	sx={{
-																		width: '100%',
-																		height: '100%',
-																		background: 'white',
-																		border: '1px solid #b9b9b9',
-																		padding: '15px',
-																		gap: '10px',
-																		borderRadius: '10px',
-																		boxShadow: 'rgba(99, 99, 99, 0.2) 0px 2px 8px 0px',
-																	}}
-																>
-																	<Typography variant="h4" color={'#b9b9b9'}>
-																		Update comment
-																	</Typography>
-																	<Stack gap={'20px'}>
-																		<input
-																			autoFocus
-																			value={updatedComment}
-																			onChange={(e) => updateCommentInputHandler(e.target.value)}
-																			type="text"
-																			style={{
-																				border: '1px solid #b9b9b9',
-																				outline: 'none',
-																				height: '40px',
-																				padding: '0px 10px',
-																				borderRadius: '5px',
-																			}}
-																		/>
-																		<Stack width={'100%'} flexDirection={'row'} justifyContent={'space-between'}>
-																			<Typography variant="subtitle1" color={'#b9b9b9'}>
-																				{updatedCommentWordsCnt}/100
-																			</Typography>
-																			<Stack sx={{ flexDirection: 'row', alignSelf: 'flex-end', gap: '10px' }}>
-																				<Button
-																					variant="outlined"
-																					color="inherit"
-																					onClick={() => cancelButtonHandler()}
-																				>
-																					Cancel
-																				</Button>
-																				<Button
-																					variant="contained"
-																					color="inherit"
-																					onClick={() => updateButtonHandler(updatedCommentId, undefined)}
-																				>
-																					Update
-																				</Button>
-																			</Stack>
-																		</Stack>
-																	</Stack>
-																</Stack>
-															</Backdrop>
-														</Stack>
-													)}
-												</Stack>
-												<Stack className="content">
-													<Typography>{commentData?.commentContent}</Typography>
-												</Stack>
-											</Stack>
-										</Stack>
-									);
-								})}
-								{total > 0 && (
-									<Stack className="pagination-box">
-										<Pagination
-											count={Math.ceil(total / searchFilter.limit) || 1}
-											page={searchFilter.page}
-											shape="circular"
-											color="primary"
-											onChange={paginationHandler}
-										/>
-									</Stack>
-								)}
-							</div>
-						</div>
-					</Stack>
-				</div>
-			</div>
-		);
 	}
+
+	return (
+		<div id="community-detail-page">
+			<div className="container">
+				{/* Breadcrumb + back */}
+				<Stack className="article-breadcrumb">
+					<Link href="/community" className="breadcrumb-back">
+						<span className="breadcrumb-back-icon">
+							<ArrowBackIosNewRoundedIcon />
+						</span>
+						Community
+					</Link>
+					<span className="breadcrumb-sep">/</span>
+					<span className="breadcrumb-current">
+						{categoryLabels[articleCategory as string] || articleCategory}
+					</span>
+				</Stack>
+
+				{/* Article card */}
+				<Stack className="article-card">
+					<Stack className="article-header">
+						<span className="article-category">{categoryLabels[articleCategory as string] || articleCategory}</span>
+						<Typography className="article-title" component="h1">
+							{boardArticle?.articleTitle}
+						</Typography>
+						<Stack className="article-meta" direction="row">
+							<Stack
+								className="article-author"
+								direction="row"
+								onClick={() => goMemberPage(boardArticle?.memberData?._id)}
+							>
+								<img src={memberImage} alt="" className="article-author-avatar" />
+								<span className="article-author-name">{boardArticle?.memberData?.memberNick}</span>
+							</Stack>
+							<Moment className="article-date" format="MMMM D, YYYY">
+								{boardArticle?.createdAt}
+							</Moment>
+						</Stack>
+						<Stack className="article-stats" direction="row">
+							<span className="article-stat">
+								<VisibilityIcon className="article-stat-icon" />
+								{boardArticle?.articleViews ?? 0}
+							</span>
+							<span className="article-stat" onClick={() => likeBoardArticleHandler(user, boardArticle?._id)}>
+								{boardArticle?.meLiked?.[0]?.myFavorite ? (
+									<ThumbUpAltIcon className="article-stat-icon liked" />
+								) : (
+									<ThumbUpOffAltIcon className="article-stat-icon" />
+								)}
+								{boardArticle?.articleLikes ?? 0}
+							</span>
+							<span className="article-stat">
+								<ChatBubbleOutlineRoundedIcon className="article-stat-icon" />
+								{total}
+							</span>
+						</Stack>
+					</Stack>
+
+					<Stack className="article-body">
+						{boardArticle?.articleImage && (
+							<Stack className="article-content-image">
+								<img
+									src={`${REACT_APP_API_URL}/${boardArticle.articleImage}`}
+									alt=""
+								/>
+							</Stack>
+						)}
+						<ToastViewerComponent markdown={boardArticle?.articleContent || ''} className="article-content" />
+					</Stack>
+
+					<Stack className="article-actions">
+						<Button
+							variant="contained"
+							className="article-like-btn"
+							onClick={() => likeBoardArticleHandler(user, boardArticle?._id)}
+							startIcon={
+								boardArticle?.meLiked?.[0]?.myFavorite ? (
+									<ThumbUpAltIcon sx={{ fontSize: 20 }} />
+								) : (
+									<ThumbUpOffAltIcon sx={{ fontSize: 20 }} />
+								)
+							}
+						>
+							Like
+						</Button>
+						<Button
+							variant="outlined"
+							className="article-write-btn"
+							onClick={() => router.push({ pathname: '/mypage', query: { category: 'writeArticle' } })}
+						>
+							Write Article
+						</Button>
+					</Stack>
+				</Stack>
+
+				{/* Comments */}
+				<Stack className="comments-card">
+					<Typography className="comments-card-title">Comments ({total})</Typography>
+					<Stack className="leave-comment">
+						<input
+							type="text"
+							placeholder="Leave a comment..."
+							value={comment}
+							onChange={(e) => {
+								if (e.target.value.length > 100) return;
+								setWordsCnt(e.target.value.length);
+								setComment(e.target.value);
+							}}
+						/>
+						<Stack className="leave-comment-footer">
+							<Typography className="char-count">{wordsCnt}/100</Typography>
+							<Button className="submit-comment-btn" onClick={createCommentHandler}>
+								Submit
+							</Button>
+						</Stack>
+					</Stack>
+
+					{comments?.length > 0 && (
+						<Stack className="comments-list">
+							{comments.map((commentData) => (
+								<Stack className="comment-item" key={commentData?._id}>
+									<Stack className="comment-header">
+										<Stack
+											className="comment-author"
+											direction="row"
+											onClick={() => goMemberPage(commentData?.memberData?._id as string)}
+										>
+											<img src={getCommentMemberImage(commentData?.memberData?.memberImage)} alt="" />
+											<Stack>
+												<Typography className="comment-author-name">{commentData?.memberData?.memberNick}</Typography>
+												<Typography className="comment-date">
+													<Moment format="MMM D, YYYY · HH:mm">{commentData?.createdAt}</Moment>
+												</Typography>
+											</Stack>
+										</Stack>
+										{commentData?.memberId === user?._id && (
+											<Stack direction="row">
+												<IconButton
+													size="small"
+													onClick={() => {
+														setUpdatedCommentId(commentData?._id);
+														updateButtonHandler(commentData?._id, CommentStatus.DELETE);
+													}}
+												>
+													<DeleteForeverIcon sx={{ fontSize: 20, color: '#64748b' }} />
+												</IconButton>
+												<IconButton
+													size="small"
+													onClick={() => {
+														setUpdatedComment(commentData?.commentContent || '');
+														setUpdatedCommentWordsCnt(commentData?.commentContent?.length || 0);
+														setUpdatedCommentId(commentData?._id);
+														setOpenBackdrop(true);
+													}}
+												>
+													<EditIcon sx={{ fontSize: 20, color: '#64748b' }} />
+												</IconButton>
+											</Stack>
+										)}
+									</Stack>
+									<Typography className="comment-content">{commentData?.commentContent}</Typography>
+								</Stack>
+							))}
+						</Stack>
+					)}
+
+					<Backdrop open={openBackdrop} sx={{ zIndex: 1300 }}>
+						<Stack className="update-comment-modal">
+							<Typography className="update-comment-title">Update comment</Typography>
+							<input
+								autoFocus
+								value={updatedComment}
+								onChange={(e) => updateCommentInputHandler(e.target.value)}
+								className="update-comment-input"
+							/>
+							<Stack direction="row" justifyContent="space-between" alignItems="center">
+								<Typography className="update-char-count">{updatedCommentWordsCnt}/100</Typography>
+								<Stack direction="row" gap={1}>
+									<Button variant="outlined" onClick={cancelButtonHandler}>
+										Cancel
+									</Button>
+									<Button variant="contained" onClick={() => updateButtonHandler(updatedCommentId, undefined)}>
+										Update
+									</Button>
+								</Stack>
+							</Stack>
+						</Stack>
+					</Backdrop>
+
+					{total > 0 && (
+						<Stack className="comments-pagination">
+							<span className="comments-pagination-label">
+								Page {searchFilter.page} of {Math.ceil(total / searchFilter.limit) || 1}
+							</span>
+							<Pagination
+								count={Math.ceil(total / searchFilter.limit) || 1}
+								page={searchFilter.page}
+								shape="rounded"
+								color="primary"
+								onChange={paginationHandler}
+								showFirstButton
+								showLastButton
+							/>
+						</Stack>
+					)}
+				</Stack>
+			</div>
+		</div>
+	);
 };
 CommunityDetail.defaultProps = {
 	initialInput: {

@@ -36,13 +36,13 @@ const withLayoutBasic = (Component: any) => {
 					break;
 				case '/agent':
 					title = 'Shops';
-					desc = 'Home / For Rent';
-					bgImage = '/img/banner/agents.webp';
+					desc = 'Home / Shops';
+					bgImage = '/img/banner/shopsbanner.jpg';
 					break;
 				case '/agent/detail':
-					title = 'Shop Page';
-					desc = 'Home / For Rent';
-					bgImage = '/img/banner/header2.svg';
+					title = 'Shop Detail';
+					desc = 'Home / Shops';
+					bgImage = '/img/banner/shopdetail.jpg';
 					break;
 				case '/mypage':
 					title = 'my page';
@@ -52,12 +52,12 @@ const withLayoutBasic = (Component: any) => {
 				case '/community':
 					title = 'Community';
 					desc = 'Home / For Rent';
-					bgImage = '/img/banner/header2.svg';
+					bgImage = '/img/banner/community.jpg';
 					break;
 				case '/community/detail':
 					title = 'Community Detail';
 					desc = 'Home / For Rent';
-					bgImage = '/img/banner/header2.svg';
+					bgImage = '/img/banner/community.jpg';
 					break;
 				case '/cs':
 					title = 'CS';
@@ -138,13 +138,15 @@ const withLayoutBasic = (Component: any) => {
 								backgroundRepeat: 'no-repeat',
 							}}
 						>
-							<Stack className={'container'}>
-								<strong>{t(memoizedValues.title)}</strong>
-								<span>{t(memoizedValues.desc)}</span>
-							</Stack>
+							{(router.pathname !== '/community' && router.pathname !== '/community/detail') && (
+								<Stack className={'container'}>
+									<strong>{t(memoizedValues.title)}</strong>
+									<span>{t(memoizedValues.desc)}</span>
+								</Stack>
+							)}
 						</Stack>
 
-						<TrustBar />
+						{router.pathname === '/product' && <TrustBar />}
 
 						<Stack id={'main'}>
 							<Component {...props} />

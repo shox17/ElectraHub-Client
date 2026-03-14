@@ -128,15 +128,17 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 		return (
 			<Stack id="community-list-page" className="community-page">
 				<Stack className="container">
+					<Box component="div" className="header-box">
+						<Box component="div" className="header-left">
+							<span className="page-title">Community</span>
+							<p className="page-desc">Share your thoughts and connect with others</p>
+						</Box>
+					</Box>
 					<TabContext value={searchCommunity.search.articleCategory as string}>
 						<Stack className="main-layout">
-							<Stack className="sidebar">
-								<Box component="div" className="sidebar-header">
-									<img src="/img/logo/logoText.svg" alt="Community" />
-									<span>Community</span>
-								</Box>
+							<Box component="div" className="tabs-row">
 								<TabList
-									orientation="vertical"
+									orientation="horizontal"
 									aria-label="Community categories"
 									TabIndicatorProps={{ style: { display: 'none' } }}
 									onChange={tabChangeHandler}
@@ -146,7 +148,7 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 										<Tab key={cat} value={cat} label={categoryLabels[cat]} className="category-tab" />
 									))}
 								</TabList>
-							</Stack>
+							</Box>
 
 							<Stack className="content-area">
 								<Box component="div" className="content-header">

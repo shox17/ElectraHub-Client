@@ -1258,6 +1258,38 @@ body::-webkit-scrollbar {
 		}
 	}
 
+	.header-page-title {
+		width: 100%;
+		background: linear-gradient(180deg, #fafbfc 0%, #ffffff 50%, #f8f9fb 100%);
+		padding: 28px 40px 24px;
+		border-bottom: 1px solid rgba(24, 26, 32, 0.06);
+		margin-bottom: 4px;
+		.header-page-title__inner {
+			max-width: 1280px;
+			margin: 0 auto;
+			padding: 0;
+			text-align: left;
+		}
+		.header-page-title__heading {
+			display: block;
+			font-family: $font;
+			font-size: 44px;
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			line-height: 1.2;
+			color: #000;
+		}
+		.header-page-title__subtitle {
+			display: block;
+			font-family: $font;
+			font-size: 20px;
+			font-weight: 600;
+			line-height: 1.5;
+			color: #000;
+			margin-top: 12px;
+		}
+	}
+
 	// Trust bar: 6 items in a row — icon 1st line, title 2nd, description 3rd; separated by border
 	.trust-bar {
 		width: 100%;
@@ -1290,15 +1322,15 @@ body::-webkit-scrollbar {
 	}
 	.trust-bar__icon {
 		flex-shrink: 0;
-		width: 56px;
-		height: 56px;
+		width: 72px;
+		height: 72px;
 		margin-bottom: 12px;
 		color: #1e3a5f;
 		display: flex;
 		align-items: center;
 		justify-content: center;
 		svg {
-			font-size: 36px;
+			font-size: 48px;
 		}
 	}
 	.trust-bar__content {

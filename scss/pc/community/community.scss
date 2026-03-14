@@ -1,7 +1,7 @@
 #pc-wrap {
 	.community-page {
 		position: relative;
-		padding: 147px 0 88px;
+		padding: 60px 0 88px;
 		width: 100%;
 		min-height: 60vh;
 		display: flex;
@@ -27,49 +27,52 @@
 			box-sizing: border-box;
 		}
 
-		.main-layout {
-			display: flex;
-			flex-direction: row;
-			gap: 32px;
-			align-items: flex-start;
+		.header-box {
+			padding-bottom: 24px;
+			border-bottom: 1px solid rgba(24, 26, 32, 0.06);
+			margin-bottom: 4px;
+			.header-left {
+				.page-title {
+					color: #000;
+					font-family: $font;
+					font-size: 44px;
+					font-weight: 700;
+					letter-spacing: -0.02em;
+					line-height: 1.2;
+					display: block;
+				}
+				.page-desc {
+					color: #000;
+					font-family: $font;
+					font-size: 20px;
+					font-weight: 600;
+					line-height: 1.5;
+					margin-top: 12px;
+				}
+			}
 		}
 
-		/* Sidebar */
-		.sidebar {
-			width: 260px;
-			flex-shrink: 0;
-			padding: 28px 24px;
-			background: #fff;
-			border-radius: 16px;
-			border: 1px solid rgba(24, 26, 32, 0.06);
-			box-shadow: 0 4px 20px rgba(24, 26, 32, 0.06), 0 1px 3px rgba(24, 26, 32, 0.04);
-			position: sticky;
-			top: 120px;
-		}
-		.sidebar-header {
+		.main-layout {
 			display: flex;
-			align-items: center;
-			gap: 12px;
+			flex-direction: column;
+			gap: 0;
+			align-items: stretch;
+		}
+
+		.tabs-row {
+			width: 100%;
 			margin-bottom: 24px;
-			padding-bottom: 20px;
 			border-bottom: 1px solid rgba(24, 26, 32, 0.06);
-			img {
-				width: 48px;
-				height: 48px;
-				border-radius: 12px;
-				object-fit: contain;
-			}
-			span {
-				font-family: $font;
-				font-size: 16px;
-				font-weight: 600;
-				color: #181a20;
-			}
 		}
 		.category-tabs {
 			display: flex;
-			flex-direction: column;
-			gap: 6px;
+			flex-direction: row;
+			gap: 12px;
+			min-height: auto;
+			.MuiTabs-flexContainer {
+				flex-wrap: wrap;
+				gap: 12px;
+			}
 			.MuiTab-root {
 				text-transform: none;
 				font-family: $font;
@@ -77,25 +80,31 @@
 				font-weight: 500;
 				color: #64748b;
 				min-height: 44px;
+				min-width: auto;
+				padding: 10px 20px;
 				border-radius: 10px;
 				align-items: center;
-				justify-content: flex-start;
-				padding-left: 16px;
+				justify-content: center;
 				transition: background 0.2s, color 0.2s;
+				background: rgba(24, 26, 32, 0.06);
 				&:hover {
-					background: rgba(24, 26, 32, 0.04);
+					background: rgba(24, 26, 32, 0.1);
 					color: #181a20;
 				}
 				&.Mui-selected {
 					background: linear-gradient(180deg, #243d5c 0%, #1e3a5f 100%);
 					color: #fff;
 					font-weight: 600;
+					&:hover {
+						background: linear-gradient(180deg, #2d4a6f 0%, #243d5c 100%);
+					}
 				}
 			}
 		}
 
-		/* Content area */
+		/* Content area — full width below tabs */
 		.content-area {
+			width: 100%;
 			flex: 1;
 			min-width: 0;
 		}
@@ -177,28 +186,49 @@
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			gap: 16px;
+			gap: 20px;
 			margin-top: 48px;
 			padding-top: 24px;
 			border-top: 1px solid rgba(24, 26, 32, 0.06);
 			.pagination-label {
 				font-family: $font;
-				font-size: 13px;
-				font-weight: 500;
-				color: #64748b;
+				font-size: 18px;
+				font-weight: 600;
+				color: #0f172a;
+				letter-spacing: -0.01em;
 			}
 			.MuiPagination-root {
 				.MuiPagination-ul {
-					gap: 4px;
+					gap: 8px;
 				}
 				.MuiPaginationItem-root {
+					min-width: 40px;
+					height: 40px;
 					border-radius: 10px;
 					font-family: $font;
+					font-size: 15px;
 					font-weight: 600;
-					&.Mui-selected {
-						background: #181a20;
-						color: #fff;
+					color: #1e3a5f;
+					border: 1px solid rgba(30, 58, 95, 0.25);
+					transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+					&:hover {
+						background: rgba(30, 58, 95, 0.08);
+						border-color: #1e3a5f;
+						color: #1e3a5f;
 					}
+					&.Mui-selected {
+						background: #1e3a5f;
+						color: #fff;
+						border-color: #1e3a5f;
+						&:hover {
+							background: #16324d;
+							border-color: #16324d;
+						}
+					}
+				}
+				.MuiPaginationItem-icon {
+					color: #1e3a5f;
+					font-size: 24px;
 				}
 			}
 		}
@@ -209,16 +239,12 @@
 			}
 		}
 		@media (max-width: 900px) {
-			.main-layout {
-				flex-direction: column;
-			}
-			.sidebar {
-				width: 100%;
-				position: static;
-			}
 			.category-tabs {
-				flex-direction: row;
-				flex-wrap: wrap;
+				.MuiTab-root {
+					min-width: auto;
+					padding: 8px 14px;
+					font-size: 13px;
+				}
 			}
 			.articles-grid {
 				grid-template-columns: 1fr;
@@ -227,7 +253,7 @@
 	}
 }
 
-/* Community card - professional styling */
+/* Community card - redesigned with necessary info */
 #pc-wrap .community-page {
 	.community-general-card-config {
 		width: 100% !important;
@@ -238,96 +264,148 @@
 		box-shadow: 0 4px 20px rgba(24, 26, 32, 0.06), 0 1px 3px rgba(24, 26, 32, 0.04);
 		overflow: hidden;
 		transition: transform 0.3s ease, box-shadow 0.3s ease;
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
 		&:hover {
 			transform: translateY(-4px);
 			box-shadow: 0 12px 32px rgba(24, 26, 32, 0.1), 0 4px 12px rgba(24, 26, 32, 0.06);
 		}
-		.image-box {
-			height: 200px;
-			overflow: hidden;
-			.card-img {
-				width: 100%;
-				height: 100%;
-				object-fit: cover;
-				border-radius: 16px 16px 0 0;
-				transition: transform 0.3s ease;
-			}
-		}
-		&:hover .image-box .card-img {
+		&:hover .card-img {
 			transform: scale(1.03);
 		}
-		.desc-box {
-			padding: 20px;
-			margin-top: 0 !important;
-			height: auto;
-			flex-direction: column;
-			align-items: flex-start;
-			gap: 12px;
-			> div:first-of-type {
-				width: 100%;
-			}
-			.desc {
-				font-size: 13px;
-				font-weight: 500;
-				color: #64748b;
-				cursor: pointer;
-				&:hover {
-					color: #1e3a5f;
-				}
-			}
-			.title {
-				font-size: 15px;
-				font-weight: 600;
-				color: #181a20;
-				line-height: 1.4;
-				margin-top: 4px;
-				display: -webkit-box;
-				-webkit-line-clamp: 2;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-			}
-			.buttons {
-				display: flex;
-				align-items: center;
-				gap: 16px;
-				width: 100%;
-				.stat-item {
-					display: flex;
-					align-items: center;
-					gap: 4px;
-				}
-				.view-cnt {
-					font-size: 13px;
-					font-weight: 500;
-					color: #64748b;
-				}
-				.MuiIconButton-root {
-					color: #64748b;
-					&:hover {
-						background: rgba(24, 26, 32, 0.06);
-					}
-				}
-			}
+	}
+	.card-image-wrap {
+		position: relative;
+		height: 200px;
+		overflow: hidden;
+		background: #f1f5f9;
+		.card-img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform 0.3s ease;
 		}
-		.date-box {
-			top: 160px;
-			right: 16px;
-			width: 56px;
-			height: 56px;
-			padding: 8px;
-			border-radius: 12px;
-			background: rgba(255, 255, 255, 0.96);
+		.card-date {
+			position: absolute;
+			top: 12px;
+			right: 12px;
+			width: 48px;
+			padding: 6px 8px;
+			border-radius: 10px;
+			background: rgba(255, 255, 255, 0.95);
 			backdrop-filter: blur(8px);
-			box-shadow: 0 2px 12px rgba(24, 26, 32, 0.1);
-			.month {
-				font-size: 11px;
-				font-weight: 500;
+			box-shadow: 0 2px 8px rgba(24, 26, 32, 0.08);
+			text-align: center;
+			font-family: $font;
+			line-height: 1.2;
+			:first-child {
+				font-size: 10px;
+				font-weight: 600;
+				text-transform: uppercase;
+				letter-spacing: 0.02em;
 				color: #64748b;
 			}
-			.day {
+			:last-child {
 				font-size: 18px;
 				font-weight: 700;
 				color: #181a20;
+			}
+		}
+		.card-category {
+			position: absolute;
+			bottom: 12px;
+			left: 12px;
+			padding: 4px 10px;
+			border-radius: 8px;
+			background: rgba(30, 58, 95, 0.9);
+			color: #fff;
+			font-family: $font;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: 0.02em;
+		}
+	}
+	.card-body {
+		padding: 6px 20px 20px;
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+	.card-author {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 10px;
+		cursor: pointer;
+		align-self: flex-start;
+		&:hover .card-author-name {
+			color: #1e3a5f;
+		}
+		.card-avatar {
+			width: 32px;
+			height: 32px;
+			border-radius: 50%;
+			object-fit: cover;
+			background: #e2e8f0;
+			flex-shrink: 0;
+		}
+		.card-author-name {
+			font-family: $font;
+			font-size: 14px;
+			font-weight: 600;
+			color: #475569;
+			transition: color 0.2s ease;
+		}
+	}
+	.card-title {
+		font-family: $font;
+		font-size: 16px;
+		font-weight: 600;
+		color: #181a20;
+		line-height: 1.35;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		margin: 0;
+	}
+	.card-excerpt {
+		font-family: $font;
+		font-size: 13px;
+		font-weight: 400;
+		color: #64748b;
+		line-height: 1.5;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.card-meta {
+		margin-top: auto;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 16px;
+		flex-wrap: wrap;
+		.card-meta-item {
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			font-family: $font;
+			font-size: 13px;
+			font-weight: 500;
+			color: #64748b;
+		}
+		.card-meta-icon {
+			font-size: 18px !important;
+			color: #94a3b8;
+		}
+		.card-like-btn {
+			padding: 2px;
+			&:hover {
+				background: rgba(225, 29, 72, 0.08);
 			}
 		}
 	}

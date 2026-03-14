@@ -276,6 +276,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 									<ProductBigCard
 										product={product}
 										likeProductHandler={likeProductHandler}
+										variant="similar"
 									/>
 								</Box>
 							))}
@@ -348,7 +349,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 								onClick={createCommentHandler}
 								variant="contained"
 							>
-								Submit Review
+								Submit
 							</Button>
 						</Box>
 					</Stack>
@@ -361,7 +362,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 AgentDetail.defaultProps = {
 	initialInput: {
 		page: 1,
-		limit: 9,
+		limit: 3,
 		search: {
 			memberId: '',
 		},
