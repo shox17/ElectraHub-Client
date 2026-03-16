@@ -139,10 +139,8 @@ export const updateUserInfo = (jwtToken: string) => {
 		memberNick: claims.memberNick ?? '',
 		memberFullName: claims.memberFullName ?? '',
 		memberImage:
-			claims.memberImage === null ||
-			claims.memberImage === undefined ||
-			claims.memberImage === ''
-				? ''
+			claims.memberImage === null || claims.memberImage === undefined
+				? '/img/profile/defaultUser.svg'
 				: `${claims.memberImage}`,
 		memberAddress: claims.memberAddress ?? '',
 		memberDesc: claims.memberDesc ?? '',

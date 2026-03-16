@@ -5,9 +5,10 @@ import { WebSocketLink } from '@apollo/client/link/ws';
 import { getMainDefinition } from '@apollo/client/utilities';
 import { onError } from '@apollo/client/link/error';
 import { TokenRefreshLink } from 'apollo-link-token-refresh';
-import { getJwtToken } from '../libs/auth';
+import { getJwtToken, setJwtToken } from '../libs/auth';
 import { sweetErrorAlert } from '../libs/sweetAlert';
 import { socketVar } from './store';
+
 
 let apolloClient: ApolloClient<NormalizedCacheObject>;
 
@@ -20,19 +21,52 @@ function getHeaders(): Record<string, string> {
 
 const tokenRefreshLink = new TokenRefreshLink({
 	accessTokenField: 'accessToken',
+
 	isTokenValidOrUndefined: () => {
-		return true;
+		const token = getJwtToken();
+		if (!token) return true;
+
+		try {
+			const base64Url = token.split('.')[1];
+			const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+			const payload = JSON.parse(atob(base64));
+
+			// Check if it is 10 seconds before the token expires.
+			return payload.exp * 1000 > Date.now() + 10000;
+		} catch (e) {
+			return false;
+		}
 	},
+
 	fetchAccessToken: () => {
-		// execute refresh token
-		return new Promise(() => null);
+		return fetch(process.env.REACT_APP_API_GRAPHQL_URL as string, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			credentials: 'include',
+			body: JSON.stringify({
+				query: `mutation { refreshToken }`,
+			}),
+		});
 	},
-	handleFetch: async (accessToken) => {
-		return accessToken;
+
+	handleFetch: async (response: Response) => {
+		const result = await response.json();
+		const newAccessToken = result?.data?.refreshToken;
+
+		if (newAccessToken) {
+			setJwtToken(newAccessToken);
+			return newAccessToken;
+		}
+
+		throw new Error('No refresh token returned from server');
 	},
-	handleError: async (err) => {
-		console.error('Token refresh error:', err);
-		return err;
+
+	handleError: (err) => {
+		console.warn('Session expired. Please log in again.', err);
+		localStorage.removeItem('accessToken');
+		window.location.href = '/login';
 	},
 });
 
@@ -85,6 +119,7 @@ function createIsomorphicLink() {
 
 		const uploadLink = createUploadLink({
 			uri: process.env.REACT_APP_API_GRAPHQL_URL,
+			credentials: 'include',
 		}) as unknown as ApolloLink;
 
 		/* WEBSOCKET SUBSCRIPTION LINK */
