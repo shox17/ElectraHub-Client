@@ -10,6 +10,7 @@ import useDeviceDetect from '../hooks/useDeviceDetect';
 import { ProductCategory } from '../enums/product.enum';
 import { ProductsInquiry } from '../types/product/product.input';
 import { Direction } from '../enums/common.enum';
+import NotificationDropdown from './common/NotificationDropdown';
 
 // MUI Components
 import { Stack, Box, MenuItem, Button, Menu, MenuProps } from '@mui/material';
@@ -395,11 +396,7 @@ const Top = () => {
 								)}
 							</Box>
 
-							{user?._id && (
-								<Link href="/mypage" className="header-premium__icon-btn" aria-label="Notifications">
-									<NotificationsOutlinedIcon />
-								</Link>
-							)}
+							{user?._id && <NotificationDropdown />}
 						</Box>
 					</Box>
 				</Box>
@@ -576,11 +573,7 @@ const Top = () => {
 						</Box>
 
 						{/* Notifications */}
-						{user?._id && (
-							<Link href="/mypage" className="header-premium__icon-btn" aria-label="Notifications">
-								<NotificationsOutlinedIcon />
-							</Link>
-						)}
+						{user?._id && <NotificationDropdown />}
 					</Box>
 				</Box>
 			</Box>

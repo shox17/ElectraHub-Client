@@ -55,7 +55,7 @@ const MyMenu = () => {
 					</Stack>
 				</Stack>
 				<Stack className={'sections'}>
-					<Stack className={'section'} style={{ height: user?.memberType === 'AGENT' ? '228px' : '153px' }}>
+					<Stack className={'section'} style={{ height: user?.memberType === 'AGENT' ? '268px' : '188px' }}>
 						<Typography className="title" variant={'h5'}>
 							MANAGE LISTINGS
 						</Typography>
@@ -131,6 +131,28 @@ const MyMenu = () => {
 									</div>
 								</Link>
 							</ListItem>
+							{user?.memberType === 'AGENT' && (
+								<ListItem className={pathname === 'myShopProfile' ? 'focus' : ''}>
+									<Link
+										href={{
+											pathname: '/mypage',
+											query: { category: 'myShopProfile' },
+										}}
+										scroll={false}
+									>
+										<div className={'flex-box'}>
+											{category === 'myShopProfile' ? (
+												<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt={'com-icon'} />
+											) : (
+												<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
+											)}
+											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+												My Shop Profile
+											</Typography>
+										</div>
+									</Link>
+								</ListItem>
+							)}
 							<ListItem className={pathname === 'recentlyVisited' ? 'focus' : ''}>
 								<Link
 									href={{
@@ -148,6 +170,32 @@ const MyMenu = () => {
 
 										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
 											Recently Visited
+										</Typography>
+									</div>
+								</Link>
+							</ListItem>
+							<ListItem className={pathname === 'notifications' ? 'focus' : ''}>
+								<Link
+									href={{
+										pathname: '/mypage',
+										query: { category: 'notifications' },
+									}}
+									scroll={false}
+								>
+									<div className={'flex-box'}>
+										<svg
+											className={'com-icon'}
+											fill={category === 'notifications' ? 'white' : 'black'}
+											height="16px"
+											width="16px"
+											viewBox="0 0 24 24"
+											xmlns="http://www.w3.org/2000/svg"
+										>
+											<path d="M12 2a6 6 0 0 0-6 6v3.586l-1.707 1.707A1 1 0 0 0 5 15h14a1 1 0 0 0 .707-1.707L18 11.586V8a6 6 0 0 0-6-6z" />
+											<path d="M9.25 18a2.75 2.75 0 0 0 5.5 0z" />
+										</svg>
+										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
+											Notifications
 										</Typography>
 									</div>
 								</Link>

@@ -4,11 +4,10 @@ import { NextPage } from 'next';
 import { Stack } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import MyProperties from '../../libs/components/mypage/MyProducts';
 import MyFavorites from '../../libs/components/mypage/MyFavorites';
 import RecentlyVisited from '../../libs/components/mypage/RecentlyVisited';
-import AddProperty from '../../libs/components/mypage/AddNewProducts';
 import MyProfile from '../../libs/components/mypage/MyProfile';
+import MyShopProfile from '../../libs/components/mypage/MyShopProfile';
 import MyArticles from '../../libs/components/mypage/MyArticles';
 import { useMutation, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../apollo/store';
@@ -22,6 +21,7 @@ import { LIKE_TARGET_MEMBER, SUBSCRIBE, UNSUBSCRIBE } from '../../apollo/user/mu
 import { Messages } from '../../libs/config';
 import MyProducts from '../../libs/components/mypage/MyProducts';
 import AddNewProducts from '../../libs/components/mypage/AddNewProducts';
+import Notifications from '../../libs/components/mypage/Notifications';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -46,15 +46,14 @@ const MyPage: NextPage = () => {
 	}, [user]);
 
 	/** HANDLERS **/
-	const subscribeHandler = async (id: string, refetch: any, query: any) => {
+		const subscribeHandler = async (id: string, refetch: any, query: any) => {
 		try {
-			console.log('id: ', id);
 			if (!id) throw new Error(Messages.error1);
 			if (!user?._id) throw new Error(Messages.error2);
 
 			await subscribe({
 				variables: {
-					input: id,
+					input: { followingId: id },
 				},
 			});
 			await sweetTopSmallSuccessAlert('Subscribed!', 800);
@@ -71,7 +70,7 @@ const MyPage: NextPage = () => {
 
 			await unsubscribe({
 				variables: {
-					input: id,
+					input: { followingId: id },
 				},
 			});
 			await sweetTopSmallSuccessAlert('Unsubscribed!', 800);
@@ -121,10 +120,12 @@ const MyPage: NextPage = () => {
 									{category === 'addProduct' && <AddNewProducts />}
 									{category === 'myProducts' && <MyProducts />}
 									{category === 'myFavorites' && <MyFavorites />}
+									{category === 'notifications' && <Notifications />}
 									{category === 'recentlyVisited' && <RecentlyVisited />}
 									{category === 'myArticles' && <MyArticles />}
 									{category === 'writeArticle' && <WriteArticle />}
 									{category === 'myProfile' && <MyProfile />}
+									{category === 'myShopProfile' && user?.memberType === 'AGENT' && <MyShopProfile />}
 									{category === 'followers' && (
 										<MemberFollowers
 											subscribeHandler={subscribeHandler}

@@ -19,27 +19,41 @@ function getHeaders(): Record<string, string> {
 	return headers;
 }
 
+// Server returns { data: { refreshToken: "jwt..." } }; accessTokenField must match that key
+const getGraphqlUri = () => process.env.REACT_APP_API_GRAPHQL_URL ?? '';
+
 const tokenRefreshLink = new TokenRefreshLink({
-	accessTokenField: 'accessToken',
+	accessTokenField: 'refreshToken',
 
 	isTokenValidOrUndefined: () => {
 		const token = getJwtToken();
 		if (!token) return true;
 
 		try {
-			const base64Url = token.split('.')[1];
-			const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-			const payload = JSON.parse(atob(base64));
+			const parts = token.split('.');
+			if (parts.length !== 3) return false;
 
-			// Check if it is 10 seconds before the token expires.
+			const base64Url = parts[1];
+			const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+
+			// Safely fill empty spaces with padding ('=') so the atob function doesn't throw an error.
+			const pad = base64.length % 4 === 0 ? '' : '='.repeat(4 - (base64.length % 4));
+			const payload = JSON.parse(atob(base64 + pad));
+
+			// Check if it is 10 seconds before expiration.
 			return payload.exp * 1000 > Date.now() + 10000;
 		} catch (e) {
+			console.error('Token decoding failed:', e);
 			return false;
 		}
 	},
 
 	fetchAccessToken: () => {
-		return fetch(process.env.REACT_APP_API_GRAPHQL_URL as string, {
+		const uri = getGraphqlUri();
+		if (!uri) {
+			return Promise.reject(new Error('GraphQL URL not configured; cannot refresh token'));
+		}
+		return fetch(uri, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',
@@ -55,18 +69,22 @@ const tokenRefreshLink = new TokenRefreshLink({
 		const result = await response.json();
 		const newAccessToken = result?.data?.refreshToken;
 
-		if (newAccessToken) {
+		if (newAccessToken && typeof newAccessToken === 'string') {
 			setJwtToken(newAccessToken);
 			return newAccessToken;
 		}
 
-		throw new Error('No refresh token returned from server');
+		// GraphQL errors (e.g. refresh token invalid/expired) are in result.errors
+		const errMsg = result?.errors?.[0]?.message ?? 'No refresh token returned from server';
+		throw new Error(errMsg);
 	},
 
 	handleError: (err) => {
 		console.warn('Session expired. Please log in again.', err);
-		localStorage.removeItem('accessToken');
-		window.location.href = '/login';
+		if (typeof window !== 'undefined') {
+			localStorage.removeItem('accessToken');
+			window.location.href = '/account/join';
+		}
 	},
 });
 
@@ -159,7 +177,8 @@ function createIsomorphicLink() {
 			authLink.concat(uploadLink),
 		);
 
-		return from([errorLink, tokenRefreshLink, splitLink]);
+		// Run token refresh first so expired tokens are refreshed before the request is sent
+		return from([tokenRefreshLink, errorLink, splitLink]);
 	}
 
 	return from([]);

@@ -4,23 +4,26 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import IconButton from '@mui/material/IconButton';
 import ModeIcon from '@mui/icons-material/Mode';
 import DeleteIcon from '@mui/icons-material/Delete';
+import FavoriteIcon from '@mui/icons-material/Favorite';
 import { Product } from '../../types/product/product';
 import { formatterStr } from '../../utils';
 import Moment from 'react-moment';
 import { useRouter } from 'next/router';
 import { ProductStatus } from '../../enums/product.enum';
+import { REACT_APP_API_URL } from '../../config';
 
 interface ProductCardProps {
 	product: Product;
 	deleteProductHandler?: any;
 	memberPage?: boolean;
-	likeProductHandler?: any;
+	likeProductHandler?: (user: any, productId: string) => void;
 	updateProductHandler?: any;
 	myFavorites?: boolean;
+	user?: any;
 }
 
 export const ProductCard = (props: ProductCardProps) => {
-	const { product, deleteProductHandler, memberPage, updateProductHandler, myFavorites } = props;
+	const { product, deleteProductHandler, memberPage, updateProductHandler, myFavorites, likeProductHandler, user } = props;
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -35,10 +38,10 @@ export const ProductCard = (props: ProductCardProps) => {
 	};
 
 	const pushProductDetail = async (id: string) => {
-		if (memberPage)
+		if (memberPage || myFavorites)
 			await router.push({
 				pathname: '/product/detail',
-				query: { id: id },
+				query: { id },
 			});
 		else return;
 	};
@@ -57,7 +60,7 @@ export const ProductCard = (props: ProductCardProps) => {
 		return (
 			<Stack className="property-card-box">
 				<Stack className="image-box" onClick={() => pushProductDetail(product?._id)}>
-					<img src={product?.productImages?.[0] ? `${process.env.REACT_APP_API_URL}/${product.productImages[0]}` : ''} alt="" />
+					<img src={product?.productImages?.[0] ? `${REACT_APP_API_URL}/${product.productImages[0]}` : ''} alt="" />
 				</Stack>
 				<Stack className="information-box" onClick={() => pushProductDetail(product?._id)}>
 					<Typography className="name">{product.productTitle}</Typography>
@@ -72,13 +75,27 @@ export const ProductCard = (props: ProductCardProps) => {
 					</Typography>
 				</Stack>
 				<Stack className="status-box">
-					<Stack className="coloured-box" sx={{ background: '#E5F0FD' }} onClick={handleClick}>
-						<Typography className="status" sx={{ color: '#3554d1' }}>
-							{product.productStatus}
-						</Typography>
-					</Stack>
+					{myFavorites && likeProductHandler && user ? (
+						<IconButton
+							size="small"
+							onClick={(e) => {
+								e.stopPropagation();
+								likeProductHandler(user, product._id);
+							}}
+							sx={{ color: '#e11d48', '&:hover': { color: '#be123c' } }}
+							title="Remove from favorites"
+						>
+							<FavoriteIcon sx={{ fontSize: 22 }} />
+						</IconButton>
+					) : (
+						<Stack className="coloured-box" sx={{ background: '#E5F0FD' }} onClick={handleClick}>
+							<Typography className="status" sx={{ color: '#3554d1' }}>
+								{product.productStatus}
+							</Typography>
+						</Stack>
+					)}
 				</Stack>
-				{!memberPage && product.productStatus !== ProductStatus.OUT_OF_STOCK && (
+				{!memberPage && !myFavorites && product.productStatus !== ProductStatus.OUT_OF_STOCK && (
 					<Menu
 						anchorEl={anchorEl}
 						open={open}
@@ -118,7 +135,7 @@ export const ProductCard = (props: ProductCardProps) => {
 				<Stack className="views-box">
 					<Typography className="views">{product.productViews?.toLocaleString() ?? '0'}</Typography>
 				</Stack>
-				{!memberPage && product.productStatus === ProductStatus.ACTIVE && deleteProductHandler && (
+				{!memberPage && !myFavorites && product.productStatus === ProductStatus.ACTIVE && deleteProductHandler && (
 					<Stack className="action-box">
 						<IconButton className="icon-button" onClick={() => pushEditProduct(product._id)}>
 							<ModeIcon className="buttons" />
