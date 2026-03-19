@@ -128,12 +128,6 @@ const Community: NextPage = ({ initialInput, ...props }: T) => {
 		return (
 			<Stack id="community-list-page" className="community-page">
 				<Stack className="container">
-					<Box component="div" className="header-box">
-						<Box component="div" className="header-left">
-							<span className="page-title">Community</span>
-							<p className="page-desc">Share your thoughts and connect with others</p>
-						</Box>
-					</Box>
 					<TabContext value={searchCommunity.search.articleCategory as string}>
 						<Stack className="main-layout">
 							<Box component="div" className="tabs-row">

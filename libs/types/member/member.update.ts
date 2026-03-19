@@ -6,6 +6,7 @@ import { StoreCity } from '../../enums/product.enum';
 ========================================================= */
 
 export interface UpdateMyProfileInput {
+	_id: string;
 	memberFullName?: string;
 	memberImage?: string;
 	memberAddress?: string;
@@ -21,6 +22,7 @@ export interface UpdateMyProfileInput {
 ========================================================= */
 
 export interface ShopProfileUpdateInput {
+	_id: string;
 	shopName?: string;
 	shopCity?: StoreCity;
 	shopAddress?: string;

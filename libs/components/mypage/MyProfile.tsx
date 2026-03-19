@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { Button, Stack, Typography, TextField } from '@mui/material';
+import { Box, Button, Stack, Typography, TextField } from '@mui/material';
 import axios from 'axios';
 import { Messages, REACT_APP_API_URL } from '../../config';
 import { getJwtToken, updateStorage, updateUserInfo } from '../../auth';
@@ -9,84 +9,181 @@ import { useMutation, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { UpdateMyProfileInput } from '../../types/member/member.update';
 import { UPDATE_MY_PROFILE } from '../../../apollo/user/mutation';
-import { sweetErrorHandling, sweetMixinSuccessAlert } from '../../sweetAlert';
+import { sweetConfirmAlert, sweetErrorHandling, sweetMixinErrorAlert, sweetMixinSuccessAlert } from '../../sweetAlert';
+import { MemberStatus } from '../../enums/member.enum';
 
 const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const device = useDeviceDetect();
 	const token = getJwtToken();
 	const user = useReactiveVar(userVar);
+	const NAVY = '#1e3a5f';
+	const NAVY_HOVER = '#16324d';
+	const NAVY_BORDER = 'rgba(30, 58, 95, 0.18)';
+	const NAVY_LIGHT = 'rgba(30, 58, 95, 0.08)';
+	const RED_DELETE = '#c62828';
+	const RED_DELETE_HOVER = '#b71c1c';
+
+	/** Normal outlined inputs: reset theme fixed height/notch so labels sit in border; navy border + focus ring */
+	const fieldSx = {
+		bgcolor: '#fff',
+		'& .MuiInputLabel-root': { color: NAVY },
+		'& .MuiInputLabel-root.Mui-focused': { color: NAVY },
+		'& .MuiInputBase-input': { color: NAVY },
+		'& .MuiInputBase-input::placeholder': { color: NAVY, opacity: 0.85 },
+		'& .MuiOutlinedInput-root': {
+			height: 'auto',
+			minHeight: 48,
+			'& .MuiOutlinedInput-notchedOutline': {
+				borderColor: NAVY_BORDER,
+				top: 0,
+			},
+			'&:hover .MuiOutlinedInput-notchedOutline': { borderColor: NAVY },
+			'&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderColor: NAVY },
+			'&.Mui-focused': { boxShadow: `0 0 0 3px ${NAVY_LIGHT}` },
+		},
+	};
+
 	const [updateData, setUpdateData] = useState<UpdateMyProfileInput>(initialValues);
+	const [newPassword, setNewPassword] = useState<string>('');
+	const [repeatPassword, setRepeatPassword] = useState<string>('');
 
 	/** APOLLO REQUESTS **/
 	const [updateMyProfile] = useMutation(UPDATE_MY_PROFILE);
 
-	/** LIFECYCLES **/
-	useEffect(() => {
-		setUpdateData({
-			...updateData,
-			memberNick: user?.memberNick,
-			memberPhone: user?.memberPhone,
-			memberAddress: user?.memberAddress,
-			memberImage: user?.memberImage,
-			memberFullName: user?.memberFullName,
-			memberDesc: user?.memberDesc,
-		});
+	const [isFormDirty, setIsFormDirty] = useState<boolean>(false);
+
+	const fillFormFromUser = useCallback(() => {
+		if (!user?._id) return;
+		setUpdateData((prev) => ({
+			...prev,
+			_id: user._id,
+			memberNick: user.memberNick ?? '',
+			memberPhone: user.memberPhone ?? '',
+			memberAddress: user.memberAddress ?? '',
+			memberImage: user.memberImage ?? '',
+			memberFullName: user.memberFullName ?? '',
+			memberDesc: user.memberDesc ?? '',
+			memberStatus: user.memberStatus ?? prev.memberStatus,
+		}));
 	}, [user]);
+
+	useEffect(() => {
+		if (!user?._id || isFormDirty) return;
+		fillFormFromUser();
+	}, [user, isFormDirty, fillFormFromUser]);
+
+	const updateProfileField = useCallback((patch: Partial<UpdateMyProfileInput>) => {
+		setIsFormDirty(true);
+		setUpdateData((prev) => ({ ...prev, ...patch }));
+	}, []);
 
 	/** HANDLERS **/
 	const uploadImage = async (e: any) => {
 		try {
-			const image = e.target.files[0];
-			console.log('+image:', image);
-
+			const image = e?.target?.files?.[0];
+			if (!image) return;
+			if (!token) {
+				await sweetMixinErrorAlert('Please log in to upload images.');
+				return;
+			}
+	
+			const graphqlUrl = process.env.REACT_APP_API_GRAPHQL_URL;
 			const formData = new FormData();
+		
 			formData.append(
 				'operations',
 				JSON.stringify({
 					query: `mutation ImageUploader($file: Upload!, $target: String!) {
-						imageUploader(file: $file, target: $target) 
-				  }`,
+						imageUploader(file: $file, target: $target)
+					}`,
 					variables: {
-						file: null,
-						target: 'member',
+						file: null, 
+						target: 'members',
 					},
 				}),
 			);
-			formData.append(
-				'map',
-				JSON.stringify({
-					'0': ['variables.file'],
-				}),
-			);
+	
+			formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
+	
 			formData.append('0', image);
-
-			const response = await axios.post(`${process.env.REACT_APP_API_GRAPHQL_URL}`, formData, {
+	
+			const response = await axios.post(graphqlUrl ?? '', formData, {
 				headers: {
 					'Content-Type': 'multipart/form-data',
 					'apollo-require-preflight': true,
 					Authorization: `Bearer ${token}`,
 				},
 			});
-
-			const responseImage = response.data.data.imageUploader;
-			console.log('+responseImage: ', responseImage);
-			updateData.memberImage = responseImage;
-			setUpdateData({ ...updateData });
-
+	
+			const responseImage = response.data.data?.imageUploader;
+			if (!responseImage) {
+				throw new Error('No image path returned from server');
+			}
+			setIsFormDirty(true);
+			setUpdateData((prev) => ({ ...prev, memberImage: responseImage }));
+			await sweetMixinSuccessAlert('Image uploaded successfully');
 			return `${REACT_APP_API_URL}/${responseImage}`;
-		} catch (err) {
-			console.log('Error, uploadImage:', err);
+		} catch (err: any) {
+			console.error('Error, uploadImage:', err);
+			const errorMsg = err.response?.data?.errors?.[0]?.message || 'Upload failed';
+			await sweetMixinErrorAlert(errorMsg);
 		}
 	};
 
 	const updateProfileHandler = useCallback(async () => {
 		try {
 			if (!user?._id) throw new Error(Messages.error2);
-			//@ts-ignore
-			updateData._id = user?._id;
+
+			if (newPassword || repeatPassword) {
+				if (!newPassword || !repeatPassword) {
+					throw new Error('Please fill both password fields.');
+				}
+				if (newPassword !== repeatPassword) {
+					throw new Error('Passwords do not match.');
+				}
+			}
+
+			const input: UpdateMyProfileInput & { _id: string } = { _id: user._id };
+			const changedFields: (keyof UpdateMyProfileInput)[] = [
+				'memberFullName',
+				'memberNick',
+				'memberPhone',
+				'memberAddress',
+				'memberDesc',
+				'memberImage',
+			];
+
+			changedFields.forEach((field) => {
+				const nextValue = updateData[field];
+				const currentUserValue = (user as any)?.[field];
+
+				if (typeof nextValue === 'string') {
+					const normalizedNext = nextValue.trim();
+					const normalizedCurrent = typeof currentUserValue === 'string' ? currentUserValue.trim() : '';
+					// Only send filled values that were changed from current user data.
+					if (normalizedNext !== '' && normalizedNext !== normalizedCurrent) {
+						(input as any)[field] = normalizedNext;
+					}
+					return;
+				}
+
+				if (nextValue !== undefined && nextValue !== currentUserValue) {
+					(input as any)[field] = nextValue;
+				}
+			});
+
+			if (newPassword && repeatPassword) {
+				input.memberPassword = newPassword;
+			}
+
+			if (Object.keys(input).length === 1) {
+				await sweetMixinErrorAlert('No changed filled fields to update.');
+				return;
+			}
+
 			const result = await updateMyProfile({
 				variables: {
-					input: updateData,
+					input,
 				},
 			});
 
@@ -95,116 +192,264 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 			await updateStorage({ jwtToken });
 			updateUserInfo(result.data.updateMyProfile?.accessToken);
 			await sweetMixinSuccessAlert('Information updated successfully');
+			setNewPassword('');
+			setRepeatPassword('');
+			setIsFormDirty(false);
 		} catch (err: any) {
-			sweetErrorHandling(err).then();
+			await sweetErrorHandling(err);
 		}
-	}, [updateData]);
+	}, [updateData, newPassword, repeatPassword, user, updateMyProfile]);
 
-	const doDisabledCheck = () => {
-		if (
-			(updateData.memberNick ?? '') === '' ||
-			(updateData.memberPhone ?? '') === '' ||
-			(updateData.memberAddress ?? '') === '' ||
-			(updateData.memberImage ?? '') === ''
-		) {
-			return true;
+	const deleteProfileHandler = useCallback(async () => {
+		try {
+			if (!user?._id) throw new Error(Messages.error2);
+			const ok = await sweetConfirmAlert('Do you want to delete your profile?');
+			if (!ok) return;
+
+			const result = await updateMyProfile({
+				variables: {
+					input: {
+						_id: user?._id,
+						memberStatus: MemberStatus.DELETE,
+					},
+				},
+			});
+
+			//@ts-ignore
+			const jwtToken = result.data.updateMyProfile?.accessToken;
+			await updateStorage({ jwtToken });
+			updateUserInfo(result.data.updateMyProfile?.accessToken);
+			await sweetMixinSuccessAlert('Profile deleted successfully');
+		} catch (err: any) {
+			await sweetMixinErrorAlert(err?.message ?? 'Delete failed');
 		}
-	};
+	}, [updateMyProfile, user]);
 
-	console.log('+updateData', updateData);
+	/** All fields optional; only disable when user not loaded */
+	const doDisabledCheck = () => !user?._id;
 
 	if (device === 'mobile') {
 		return <>MY PROFILE PAGE MOBILE</>;
 	} else
 		return (
-			<div id="my-profile-page">
-				<Stack className="main-title-box">
-					<Stack className="right-box">
-						<Typography className="main-title">My Profile</Typography>
-						<Typography className="sub-title">We are glad to see you again!</Typography>
-					</Stack>
-				</Stack>
-				<Stack className="top-box" sx={{ maxWidth: 900, p: 3, borderRadius: 2, border: '1px solid rgba(30, 58, 95, 0.12)', bgcolor: '#fff', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)', gap: 3 }}>
+			<Box
+				id="my-profile-page"
+				sx={{
+					p: 4,
+					maxWidth: 900,
+					width: '100%',
+					alignSelf: 'flex-start',
+				}}
+			>
+				<Box mb={3}>
+					<Typography
+						variant="h5"
+						fontWeight={700}
+						sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
+					>
+						My Profile
+					</Typography>
+					<Typography variant="body2" color="text.secondary" mt={0.5}>
+						We are glad to see you again!
+					</Typography>
+				</Box>
+
+				<Box
+					sx={{
+						p: 3,
+						borderRadius: 2,
+						border: `1px solid rgba(30, 58, 95, 0.12)`,
+						bgcolor: '#fff',
+						boxShadow: '0 1px 3px rgba(15, 23, 42, 0.06)',
+					}}
+				>
 					<Stack direction={{ xs: 'column', md: 'row' }} spacing={3} alignItems="flex-start">
-						<Stack className="photo-box" sx={{ alignItems: 'center', minWidth: 180 }}>
-							<Typography className="title" sx={{ mb: 1 }}>
+						<Stack sx={{ alignItems: 'center', minWidth: 180 }}>
+							<Typography sx={{ mb: 1, color: NAVY, fontWeight: 700 }} variant="body2">
 								Photo
 							</Typography>
-							<Stack className="image-big-box" alignItems="center" spacing={1.5}>
-								<Stack className="image-box" sx={{ width: 128, height: 128, borderRadius: '50%', overflow: 'hidden', border: '2px solid rgba(30, 58, 95, 0.15)' }}>
-									<img
-										src={
-											updateData?.memberImage
-												? `${REACT_APP_API_URL}/${updateData?.memberImage}`
-												: `/img/profile/defaultUser.svg`
-										}
-										alt=""
-										style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-									/>
-								</Stack>
-								<>
-									<input
-										type="file"
-										hidden
-										id="hidden-input"
-										onChange={uploadImage}
-										accept="image/jpg, image/jpeg, image/png"
-									/>
-									<label htmlFor="hidden-input" className="labeler">
-										<Typography>Upload Profile Image</Typography>
-									</label>
-									<Typography className="upload-text" variant="caption">
-										JPG, JPEG or PNG format.
-									</Typography>
-								</>
+							<Stack
+								sx={{
+									width: 128,
+									height: 128,
+									borderRadius: '50%',
+									overflow: 'hidden',
+									border: `2px solid rgba(30, 58, 95, 0.15)`,
+								}}
+								alignItems="center"
+								justifyContent="center"
+							>
+								<img
+									src={
+										updateData?.memberImage ? `${REACT_APP_API_URL}/${updateData?.memberImage}` : '/img/profile/defaultUser.svg'
+									}
+									alt=""
+									style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+								/>
 							</Stack>
+
+							<Box mt={2} textAlign="center">
+								<input
+									type="file"
+									hidden
+									id="hidden-input"
+									onChange={uploadImage}
+									accept="image/jpg, image/jpeg, image/png"
+								/>
+								<label
+									htmlFor="hidden-input"
+									style={{
+										display: 'flex',
+										width: 210,
+										height: 40,
+										justifyContent: 'center',
+										alignItems: 'center',
+										cursor: 'pointer',
+										borderRadius: 12,
+										border: `1px solid ${NAVY}`,
+										color: NAVY,
+										fontWeight: 700,
+										fontSize: 13,
+										margin: '0 auto',
+									}}
+								>
+									Upload Profile Image
+								</label>
+								<Typography variant="caption" sx={{ display: 'block', mt: 1, color: NAVY }}>
+									JPG, JPEG or PNG format.
+								</Typography>
+							</Box>
 						</Stack>
+
 						<Stack flex={1} spacing={2}>
 							<Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
 								<TextField
+									variant="outlined"
 									label="Full name"
 									fullWidth
 									value={updateData.memberFullName ?? ''}
-									onChange={(e) => setUpdateData({ ...updateData, memberFullName: e.target.value })}
+									onChange={(e) => updateProfileField({ memberFullName: e.target.value })}
+									sx={fieldSx}
 								/>
 								<TextField
+									variant="outlined"
 									label="Username"
 									fullWidth
 									value={updateData.memberNick ?? ''}
-									onChange={(e) => setUpdateData({ ...updateData, memberNick: e.target.value })}
+									onChange={(e) => updateProfileField({ memberNick: e.target.value })}
+									sx={fieldSx}
 								/>
 							</Stack>
+
 							<Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
 								<TextField
+									variant="outlined"
 									label="Phone"
 									fullWidth
 									value={updateData.memberPhone ?? ''}
-									onChange={(e) => setUpdateData({ ...updateData, memberPhone: e.target.value })}
+									onChange={(e) => updateProfileField({ memberPhone: e.target.value })}
+									sx={fieldSx}
 								/>
 								<TextField
+									variant="outlined"
 									label="Address"
 									fullWidth
 									value={updateData.memberAddress ?? ''}
-									onChange={(e) => setUpdateData({ ...updateData, memberAddress: e.target.value })}
+									onChange={(e) => updateProfileField({ memberAddress: e.target.value })}
+									sx={fieldSx}
 								/>
 							</Stack>
+
 							<TextField
 								label="About me"
 								fullWidth
 								multiline
 								minRows={3}
 								value={updateData.memberDesc ?? ''}
-								onChange={(e) => setUpdateData({ ...updateData, memberDesc: e.target.value })}
+								onChange={(e) => updateProfileField({ memberDesc: e.target.value })}
+								variant="outlined"
+								sx={{
+									...fieldSx,
+									'& .MuiOutlinedInput-root': {
+										...fieldSx['& .MuiOutlinedInput-root'],
+										minHeight: 80,
+										alignItems: 'flex-start',
+									},
+									'& .MuiInputBase-input': { color: NAVY, paddingTop: '14px !important' },
+								}}
 							/>
-							<Stack alignItems="flex-end" mt={1}>
-								<Button className="update-button" onClick={updateProfileHandler} disabled={doDisabledCheck()}>
-									<Typography>Update Profile</Typography>
+
+							<Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+								<TextField
+									variant="outlined"
+									type="password"
+									label="New password"
+									fullWidth
+									value={newPassword}
+									onChange={(e) => {
+										setIsFormDirty(true);
+										setNewPassword(e.target.value);
+									}}
+									sx={fieldSx}
+								/>
+								<TextField
+									variant="outlined"
+									type="password"
+									label="Repeat password"
+									fullWidth
+									value={repeatPassword}
+									onChange={(e) => {
+										setIsFormDirty(true);
+										setRepeatPassword(e.target.value);
+									}}
+									sx={fieldSx}
+								/>
+							</Stack>
+
+							<Stack direction="row" spacing={2} justifyContent="flex-end" mt={1}>
+								<Button
+									variant="contained"
+									onClick={deleteProfileHandler}
+									sx={{
+										bgcolor: RED_DELETE,
+										color: '#fff',
+										width: 180,
+										height: 40,
+										borderRadius: 2,
+										fontWeight: 700,
+										textTransform: 'none',
+										boxShadow: 'none',
+										'&:hover': { bgcolor: RED_DELETE_HOVER, boxShadow: 'none' },
+									}}
+								>
+									Delete Profile
+								</Button>
+								<Button
+									variant="contained"
+									onClick={updateProfileHandler}
+									disabled={doDisabledCheck()}
+									sx={{
+										bgcolor: NAVY,
+										color: '#fff',
+										width: 180,
+										height: 40,
+										borderRadius: 2,
+										fontWeight: 700,
+										textTransform: 'none',
+										'&:hover': { bgcolor: NAVY_HOVER },
+										'&:disabled': {
+											bgcolor: 'rgba(30, 58, 95, 0.25)',
+											color: '#fff',
+										},
+									}}
+								>
+									Update Profile
 								</Button>
 							</Stack>
 						</Stack>
 					</Stack>
-				</Stack>
-			</div>
+				</Box>
+			</Box>
 		);
 };
 

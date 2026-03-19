@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Stack, Box } from '@mui/material';
+import React, { useMemo, useState } from 'react';
+import { Stack, Box, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay, Navigation, Pagination } from 'swiper';
@@ -21,6 +21,7 @@ const PopularProducts = (props: PopularProductsProps) => {
 	const { initialInput } = props;
 	const device = useDeviceDetect();
 	const [popularProducts, setPopularProducts] = useState<Product[]>([]);
+	const NAVY = '#1e3a5f';
 
 	/** APOLLO REQUESTS **/
 	const {
@@ -38,15 +39,21 @@ const PopularProducts = (props: PopularProductsProps) => {
 	});
 	/** HANDLERS **/
 
+	const hasProducts = useMemo(() => (popularProducts?.length ?? 0) > 0, [popularProducts?.length]);
 	if (!popularProducts) return null;
 
 	if (device === 'mobile') {
 		return (
 			<Stack className={'popular-properties'}>
 				<Stack className={'container'}>
-					<Stack className={'info-box'}>
-						<span>Popular products</span>
-					</Stack>
+					<Box sx={{ width: '100%', px: 1 }}>
+						<Typography variant="h6" fontWeight={800} sx={{ color: NAVY, letterSpacing: '-0.02em' }}>
+							Popular products
+						</Typography>
+						<Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+							Trending now based on views
+						</Typography>
+					</Box>
 					<Stack className={'card-box'}>
 						<Swiper
 							className={'popular-property-swiper'}
@@ -55,13 +62,11 @@ const PopularProducts = (props: PopularProductsProps) => {
 							spaceBetween={25}
 							modules={[Autoplay]}
 						>
-							{popularProducts.map((product: Product) => {
-								return (
-									<SwiperSlide key={product._id} className={'popular-property-slide'}>
-										<PopularProductCard product={product} />
-									</SwiperSlide>
-								);
-							})}
+							{popularProducts.map((product: Product) => (
+								<SwiperSlide key={product._id} className={'popular-property-slide'}>
+									<PopularProductCard product={product} />
+								</SwiperSlide>
+							))}
 						</Swiper>
 					</Stack>
 				</Stack>
@@ -73,13 +78,17 @@ const PopularProducts = (props: PopularProductsProps) => {
 				<Stack className={'container'}>
 					<Stack className={'info-box'}>
 						<Box component={'div'} className={'left'}>
-							<span>Popular products</span>
-							<p>Popularity is based on views</p>
+							<Typography variant="h5" fontWeight={900} sx={{ color: NAVY, letterSpacing: '-0.02em' }}>
+								Popular products
+							</Typography>
+							<Typography variant="body2" sx={{ color: '#64748b', mt: 0.5 }}>
+								Trending now based on views
+							</Typography>
 						</Box>
 						<Box component={'div'} className={'right'}>
 							<div className={'more-box'}>
 								<Link href={'/product'}>
-									<span>See All Categories</span>
+									<span>Browse all products</span>
 								</Link>
 								<img src="/img/icons/rightup.svg" alt="" />
 							</div>
@@ -99,20 +108,20 @@ const PopularProducts = (props: PopularProductsProps) => {
 								el: '.swiper-popular-pagination',
 							}}
 						>
-							{popularProducts.map((product: Product) => {
-								return (
-									<SwiperSlide key={product._id} className={'popular-property-slide'}>
-										<PopularProductCard product={product} />
-									</SwiperSlide>
-								);
-							})}
+							{popularProducts.map((product: Product) => (
+								<SwiperSlide key={product._id} className={'popular-property-slide'}>
+									<PopularProductCard product={product} />
+								</SwiperSlide>
+							))}
 						</Swiper>
 					</Stack>
-					<Stack className={'pagination-box'}>
-						<WestIcon className={'swiper-popular-prev'} />
-						<div className={'swiper-popular-pagination'}></div>
-						<EastIcon className={'swiper-popular-next'} />
-					</Stack>
+					{hasProducts && (
+						<Stack className={'pagination-box'}>
+							<WestIcon className={'swiper-popular-prev'} />
+							<div className={'swiper-popular-pagination'}></div>
+							<EastIcon className={'swiper-popular-next'} />
+						</Stack>
+					)}
 				</Stack>
 			</Stack>
 		);

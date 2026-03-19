@@ -36,7 +36,7 @@ const withLayoutBasic = (Component: any) => {
 					break;
 				case '/agent':
 					title = 'Shops';
-					desc = 'Home / Shops';
+					desc = 'Find trusted shops for your next purchase';
 					bgImage = '/img/banner/shopsbanner.jpg';
 					break;
 				case '/agent/detail':
@@ -45,13 +45,13 @@ const withLayoutBasic = (Component: any) => {
 					bgImage = '/img/banner/shopdetail.jpg';
 					break;
 				case '/mypage':
-					title = 'my page';
-					desc = 'Home / For Rent';
-					bgImage = '/img/banner/header1.png';
+					title = 'My Page';
+					desc = 'Manage your profile, orders, and listings';
+					bgImage = '/img/banner/mypage.jpg';
 					break;
 				case '/community':
 					title = 'Community';
-					desc = 'Home / For Rent';
+					desc = 'Share your thoughts and connect with others';
 					bgImage = '/img/banner/community.jpg';
 					break;
 				case '/community/detail':
@@ -60,9 +60,9 @@ const withLayoutBasic = (Component: any) => {
 					bgImage = '/img/banner/community.jpg';
 					break;
 				case '/cs':
-					title = 'CS';
-					desc = 'We are glad to see you again!';
-					bgImage = '/img/banner/header2.svg';
+					title = 'Customer Support';
+					desc = 'Find answers, policies, and how to get in touch.';
+					bgImage = '/img/banner/support.jpg';
 					break;
 				case '/account/join':
 					title = 'Login/Signup';
@@ -78,6 +78,11 @@ const withLayoutBasic = (Component: any) => {
 				case '/cart':
 					title = 'Shopping Cart';
 					desc = 'Review your selections';
+					bgImage = '/img/banner/producttopbanner.jpg';
+					break;
+				case '/checkout':
+					title = 'Checkout';
+					desc = 'Enter delivery details';
 					bgImage = '/img/banner/producttopbanner.jpg';
 					break;
 				default:
@@ -130,23 +135,37 @@ const withLayoutBasic = (Component: any) => {
 						</Stack>
 
 						<Stack
-							className={`header-basic ${authHeader && 'auth'}`}
-							style={{
-								backgroundImage: memoizedValues.bgImage ? `url(${memoizedValues.bgImage})` : undefined,
-								backgroundSize: 'cover',
-								backgroundPosition: 'center',
-								backgroundRepeat: 'no-repeat',
-							}}
-						>
-							{(router.pathname !== '/community' && router.pathname !== '/community/detail') && (
-								<Stack className={'container'}>
-									<strong>{t(memoizedValues.title)}</strong>
-									<span>{t(memoizedValues.desc)}</span>
-								</Stack>
-							)}
+							className={`header-basic ${authHeader && 'auth'} ${
+								router.pathname === '/agent' ? 'header-basic--shops' : ''
+							} ${
+								router.pathname === '/community' || router.pathname === '/community/detail'
+									? 'header-basic--community'
+									: ''
+							} ${router.pathname === '/mypage' ? 'header-basic--mypage' : ''} ${
+								router.pathname === '/cs' ? 'header-basic--support' : ''
+							}`}
+								style={{
+									backgroundImage: memoizedValues.bgImage ? `url(${memoizedValues.bgImage})` : undefined,
+									backgroundSize: 'cover',
+									backgroundPosition: 'center',
+									backgroundRepeat: 'no-repeat',
+								}}
+							>
+								{router.pathname !== '/community/detail' && (
+									<Stack className={'container'}>
+										<strong>{t(memoizedValues.title)}</strong>
+										<span>{t(memoizedValues.desc)}</span>
+									</Stack>
+								)}
 						</Stack>
 
-						{router.pathname === '/product' && <TrustBar />}
+						{(
+							router.pathname === '/product' ||
+							router.pathname === '/agent' ||
+							router.pathname === '/community' ||
+							router.pathname === '/mypage' ||
+							router.pathname === '/cs'
+						) && <TrustBar />}
 
 						<Stack id={'main'}>
 							<Component {...props} />

@@ -89,7 +89,13 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 	if (device === 'mobile') {
 		return (
 			<Box sx={{ p: 2 }}>
-				<Typography variant="h6" sx={{ color: NAVY }}>My Followers</Typography>
+				<Typography
+					variant="h5"
+					fontWeight={700}
+					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
+				>
+					My Followers
+				</Typography>
 				<Typography variant="body2" color="text.secondary">Mobile view coming soon.</Typography>
 			</Box>
 		);
@@ -105,7 +111,11 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 			}}
 		>
 			<Box mb={3}>
-				<Typography variant="h5" fontWeight={700} sx={{ color: NAVY, letterSpacing: '-0.02em' }}>
+				<Typography
+					variant="h5"
+					fontWeight={700}
+					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
+				>
 					My Followers
 				</Typography>
 				<Typography variant="body2" color="text.secondary" mt={0.5}>

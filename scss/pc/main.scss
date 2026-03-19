@@ -1229,21 +1229,46 @@ body::-webkit-scrollbar {
 		justify-content: center;
 		align-items: center;
 		background: transparent;
+		&::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: rgba(15, 23, 42, 0.35);
+			pointer-events: none;
+		}
+		&.header-basic--shops::before {
+			background: rgba(15, 23, 42, 0.42);
+		}
+		&.header-basic--community::before {
+			background: rgba(15, 23, 42, 0.48);
+		}
+		&.header-basic--mypage::before {
+			background: rgba(15, 23, 42, 0.42);
+		}
+		&.header-basic--support::before {
+			background: rgba(15, 23, 42, 0.45);
+		}
 		&.auth {
 			height: 260px;
 		}
 		.container {
 			margin-top: 0;
 			text-align: left;
+			position: relative;
+			z-index: 1;
 			strong {
 				color: #ffffff;
 				font-family: $font;
-				font-size: 48px;
+				font-size: 54px;
 				font-style: normal;
 				font-weight: 600;
 				line-height: 1.3;
 				letter-spacing: 0.04em;
 				text-transform: capitalize;
+			}
+			// Slightly bigger title just for shops page hero
+			.header-basic--shops & strong {
+				font-size: 58px;
 			}
 			span {
 				color: #e5e7eb;

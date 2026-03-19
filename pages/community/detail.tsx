@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import { Button, Stack, Typography, IconButton, Backdrop, Pagination } from '@mui/material';
+import { Button, Chip, Stack, Typography, IconButton, Backdrop, Pagination } from '@mui/material';
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import Moment from 'react-moment';
@@ -298,15 +298,24 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 					</Stack>
 
 					<Stack className="article-body">
-						{boardArticle?.articleImage && (
-							<Stack className="article-content-image">
-								<img
-									src={`${REACT_APP_API_URL}/${boardArticle.articleImage}`}
-									alt=""
-								/>
-							</Stack>
-						)}
 						<ToastViewerComponent markdown={boardArticle?.articleContent || ''} className="article-content" />
+						{boardArticle?.articleTags?.length ? (
+							<Stack direction="row" flexWrap="wrap" gap={1} sx={{ mt: 2 }}>
+								{boardArticle.articleTags.map((tag: string) => (
+									<Chip
+										key={tag}
+										label={tag.startsWith('#') ? tag : `#${tag}`}
+										size="small"
+										sx={{
+											bgcolor: 'rgba(30, 58, 95, 0.08)',
+											color: '#1e3a5f',
+											fontWeight: 700,
+											border: '1px solid rgba(30, 58, 95, 0.12)',
+										}}
+									/>
+								))}
+							</Stack>
+						) : null}
 					</Stack>
 
 					<Stack className="article-actions">

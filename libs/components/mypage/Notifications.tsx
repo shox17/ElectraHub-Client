@@ -67,7 +67,7 @@ const Notifications: React.FC = () => {
 				<Typography
 					variant="h5"
 					fontWeight={700}
-					sx={{ color: NAVY, letterSpacing: '-0.02em' }}
+					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
 				>
 					Notifications
 				</Typography>

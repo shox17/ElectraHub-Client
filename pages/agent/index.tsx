@@ -101,8 +101,9 @@ const AgentList: NextPage = ({ initialInput, ...props }: any) => {
 	};
 
 	const paginationChangeHandler = async (event: ChangeEvent<unknown>, value: number) => {
-		searchFilter.page = value;
-		await router.push(`/agent?input=${JSON.stringify(searchFilter)}`, `/agent?input=${JSON.stringify(searchFilter)}`, {
+		const nextFilter = { ...searchFilter, page: value };
+		setSearchFilter(nextFilter);
+		await router.push(`/agent?input=${JSON.stringify(nextFilter)}`, `/agent?input=${JSON.stringify(nextFilter)}`, {
 			scroll: false,
 		});
 		setCurrentPage(value);
@@ -132,12 +133,6 @@ const AgentList: NextPage = ({ initialInput, ...props }: any) => {
 		return (
 			<Stack className={'agent-list-page'}>
 				<Stack className={'container'}>
-					<Stack className={'header-box'}>
-						<Box component={'div'} className={'left'}>
-							<span>Our Shops</span>
-							<p>Find trusted shops for your next purchase</p>
-						</Box>
-					</Stack>
 					<Stack className={'filter'}>
 						<Box component={'div'} className={'left'}>
 							<input
@@ -161,7 +156,27 @@ const AgentList: NextPage = ({ initialInput, ...props }: any) => {
 								<Button onClick={sortingClickHandler} endIcon={<KeyboardArrowDownRoundedIcon />}>
 									{filterSortName}
 								</Button>
-								<Menu anchorEl={anchorEl} open={sortingOpen} onClose={sortingCloseHandler} sx={{ paddingTop: '5px' }}>
+								<Menu
+									anchorEl={anchorEl}
+									open={sortingOpen}
+									onClose={sortingCloseHandler}
+									sx={{ paddingTop: '5px' }}
+									PaperProps={{
+										sx: {
+											bgcolor: '#ffffff',
+											borderRadius: 2,
+											border: '1px solid rgba(148,163,184,0.35)',
+											boxShadow: '0 18px 45px rgba(15,23,42,0.18)',
+											mt: 1,
+											'& .MuiMenuItem-root': {
+												color: '#0f172a',
+											},
+											'& .MuiMenuItem-root:hover': {
+												backgroundColor: 'rgba(30, 58, 95, 0.06)',
+											},
+										},
+									}}
+								>
 									<MenuItem onClick={sortingHandler} id={'recent'} disableRipple>
 										Recent
 									</MenuItem>
@@ -190,27 +205,20 @@ const AgentList: NextPage = ({ initialInput, ...props }: any) => {
 							})
 						)}
 					</Stack>
-					<Stack className={'pagination'}>
-						<Stack className="pagination-box">
-							{agents.length !== 0 && Math.ceil(total / searchFilter.limit) > 1 && (
-								<Stack className="pagination-box">
-									<Pagination
-										page={currentPage}
-										count={Math.ceil(total / searchFilter.limit)}
-										onChange={paginationChangeHandler}
-										shape="circular"
-										color="primary"
-									/>
-								</Stack>
-							)}
-						</Stack>
-
-						{agents.length !== 0 && (
-							<span>
-								Total {total} agent{total > 1 ? 's' : ''} available
+					{total > 0 && (
+						<Stack className="pagination-row">
+							<Pagination
+								page={currentPage}
+								count={Math.ceil(total / searchFilter.limit)}
+								onChange={paginationChangeHandler}
+								shape="circular"
+								color="primary"
+							/>
+							<span className="pagination-label">
+								Total {total} shop{total > 1 ? 's' : ''} available
 							</span>
-						)}
-					</Stack>
+						</Stack>
+					)}
 				</Stack>
 			</Stack>
 		);

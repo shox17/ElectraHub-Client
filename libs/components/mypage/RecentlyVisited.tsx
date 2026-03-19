@@ -70,7 +70,11 @@ const RecentlyVisited: NextPage = () => {
 			}}
 		>
 			<Box mb={3}>
-				<Typography variant="h5" fontWeight={700} sx={{ color: NAVY, letterSpacing: '-0.02em' }}>
+				<Typography
+					variant="h5"
+					fontWeight={700}
+					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
+				>
 					Recently Visited
 				</Typography>
 				<Typography variant="body2" color="text.secondary" mt={0.5}>

@@ -7,27 +7,29 @@
 				width: 100%;
 				flex-direction: row;
 				gap: 25px;
-				padding-top: 96px;
+				padding-top: 0;
 				.back-frame {
 					width: 1260px;
 					height: auto;
 					display: flex;
 					flex-direction: row;
-					margin: 100px 0 200px 0;
+					margin: 20px 0 200px 0;
 					border-radius: 12px;
-					border: 1px solid #c4c4c4;
-					background: #fff;
-					box-shadow: 0px 1px 4px 0px rgba(24, 26, 32, 0.07);
+					border: none;
+					background: transparent;
+					box-shadow: none;
+					padding: 0;
 					.left-config {
 						position: relative;
 						padding: 0 0 0 0;
 						width: 266px;
-						height: 700px;
+						min-height: 700px;
+						height: fit-content;
 						border-radius: 12px;
 						background: #fff;
-						border: 1px solid rgba(196, 196, 196, 0.79);
-						box-shadow: 0px 1px 4px 0px rgba(24, 26, 32, 0.07);
-						margin: 180px 20px 40px 20px;
+						border: 1px solid rgba(30, 58, 95, 0.18);
+						box-shadow: 0 2px 8px rgba(30, 58, 95, 0.06);
+						margin: 24px 20px 40px 20px;
 						.profile {
 							margin-top: 5px;
 							position: relative;
@@ -79,10 +81,10 @@
 								height: auto;
 								.title {
 									font-family: $font;
-									font-size: 15px;
+									font-size: 16px;
 									font-style: normal;
 									font-weight: 400;
-									line-height: 28px;
+									line-height: 30px;
 								}
 								.sub-section {
 									width: 230px;
@@ -102,7 +104,7 @@
 										background: #000000;
 										border-radius: 10px;
 										p {
-											font-size: 14px;
+											font-size: 15px;
 											color: #ffffff;
 										}
 									}
@@ -116,7 +118,7 @@
 											margin-left: 11px;
 										}
 										p {
-											font-size: 14px;
+											font-size: 15px;
 										}
 									}
 								}
@@ -128,7 +130,7 @@
 									margin-left: 12px;
 									color: #181a20;
 									font-family: $font;
-									font-size: 14px;
+									font-size: 15px;
 									font-style: normal;
 									font-weight: 600;
 									line-height: 55px;
@@ -139,9 +141,16 @@
 					.main-config {
 						position: relative;
 						width: 936px;
-						margin-top: 52px;
+						margin-top: 24px;
+						min-height: 700px;
+						margin-bottom: 40px !important;
 						align-items: center;
 						gap: 109px;
+						background: #fff;
+						border-radius: 12px;
+						border: 1px solid rgba(30, 58, 95, 0.18);
+						box-shadow: 0 2px 8px rgba(30, 58, 95, 0.06);
+						padding: 0;
 						.list-config {
 							display: flex;
 							width: 100%;
@@ -325,6 +334,17 @@
 									line-height: 26px;
 								}
 							}
+						}
+
+						/* Increase tab titles + body typography (right-side content) */
+						.main-title {
+							font-size: 34px !important;
+						}
+						.sub-title {
+							font-size: 16px !important;
+						}
+						p {
+							font-size: 15px;
 						}
 					}
 				}

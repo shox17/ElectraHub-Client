@@ -53,13 +53,6 @@ const CS: NextPage = () => {
 	return (
 		<Box id="cs-page" className="cs-page">
 			<Box className="cs-page-container">
-				<Stack className="cs-hero">
-					<Typography className="cs-hero-title">Customer Support</Typography>
-					<Typography className="cs-hero-subtitle">
-						Find answers, policies, and how to get in touch.
-					</Typography>
-				</Stack>
-
 				<Stack className="cs-tabs" direction="row" flexWrap="wrap">
 					{CATEGORY_TABS.map(({ key, label }) => (
 						<Box

@@ -14,7 +14,7 @@
         .left {
           width: 40%;
           strong {
-            color: #181A20;
+            color: #1e3a5f;
             font-family: $font;
             font-size: 30px;
             font-style: normal;
@@ -29,7 +29,7 @@
           display: flex;
           flex-direction: column;
           p {
-            color: #181A20;
+            color: #334155;
             font-family: $font;
             font-size: 14px;
             font-style: normal;
@@ -53,7 +53,7 @@
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                background: #F6F6F6;
+                background: rgba(30, 58, 95, 0.06);
                 img {
                   width: 36px;
                   height: 36px;
@@ -61,7 +61,7 @@
               }
               span {
                 margin: 20px 0px 10px;
-                color:  #181A20;
+                color:  #1e3a5f;
                 font-family: $font;
                 font-size: 20px;
                 font-style: normal;
@@ -69,7 +69,7 @@
                 line-height: normal;
               }
               p {
-                color:  #181A20;
+                color:  #64748b;
                 font-family: $font;
                 font-size: 14px;
                 font-style: normal;
@@ -106,7 +106,7 @@
             flex-direction: column;
             align-items: center;
             strong {
-              color: #181A20;
+              color: #1e3a5f;
               font-family: $font;
               font-size: 42px;
               font-style: normal;
@@ -115,7 +115,7 @@
             }
             p {
               margin-top: 4px;
-              color:  #181A20;
+              color:  #475569;
               font-family: $font;
               font-size: 14px;
               font-style: normal;
@@ -134,7 +134,7 @@
       .container {
         flex-direction: column;
         .title {
-          color: #181A20;
+          color: #1e3a5f;
           text-align: center;
           font-family: $font;
           font-size: 30px;
@@ -145,7 +145,7 @@
           text-transform: capitalize;
         }
         .desc {
-          color: #181A20;
+          color: #64748b;
           text-align: center;
           font-family: $font;
           font-size: 14px;
@@ -170,7 +170,7 @@
       justify-content: center;
       align-items: center;
       border-radius: 24px;
-      background: #FEF4F3;
+      background: rgba(30, 58, 95, 0.03);
       .about-banner {
         position: absolute;
         right: 0%;
@@ -182,7 +182,7 @@
         flex-direction: column;
         strong {
           width: 445px;
-          color:  #181A20;
+          color:  #1e3a5f;
           font-family: $font;
           font-size: 30px;
           font-style: normal;
@@ -203,14 +203,14 @@
             align-items: center;
             justify-content: center;
             border-radius: 50%;
-            background: #FDEAE8;
+            background: rgba(30, 58, 95, 0.08);
           }
           .text-box {
             margin-left: 24px;
             display: flex;
             flex-direction: column;
             span {
-              color:  #181A20;
+              color:  #0f172a;
               font-family: $font;
               font-size: 15px;
               font-style: normal;
@@ -220,7 +220,7 @@
             p {
               width: 445px;
               margin-top: 5px;
-              color: #181A20;
+              color: #475569;
               font-family: $font;
               font-size: 14px;
               font-style: normal;
@@ -239,9 +239,9 @@
           align-items: center;
           border-radius: 12px;
           box-sizing: border-box;
-          background: #181A20;
+          background: #1e3a5f;
           justify-content: center;
-          color: #FFFFFF;
+          color: #ffffff;
           font-family: $font;
           font-size: 15px;
           font-style: normal;

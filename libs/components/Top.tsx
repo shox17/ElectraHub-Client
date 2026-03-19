@@ -11,6 +11,7 @@ import { ProductCategory } from '../enums/product.enum';
 import { ProductsInquiry } from '../types/product/product.input';
 import { Direction } from '../enums/common.enum';
 import NotificationDropdown from './common/NotificationDropdown';
+import CartDropdown from './common/CartDropdown';
 
 // MUI Components
 import { Stack, Box, MenuItem, Button, Menu, MenuProps } from '@mui/material';
@@ -19,7 +20,6 @@ import { alpha, styled } from '@mui/material/styles';
 // Icons
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
-import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Logout } from '@mui/icons-material';
@@ -84,8 +84,6 @@ const StyledMenu = styled((props: MenuProps) => (
 const Top = () => {
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
-	const cartItems = useReactiveVar(cartVar);
-	const cartCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 	const { t } = useTranslation('common');
 	const router = useRouter();
 
@@ -367,34 +365,7 @@ const Top = () => {
 								{themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
 							</button>
 
-							<Box component="span" sx={{ position: 'relative', display: 'inline-flex' }}>
-								<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
-									<ShoppingCartOutlinedIcon />
-								</Link>
-								{cartCount > 0 && (
-									<Box
-										component="span"
-										sx={{
-											position: 'absolute',
-											top: -4,
-											right: -4,
-											minWidth: 18,
-											height: 18,
-											px: 0.5,
-											fontSize: 11,
-											fontWeight: 700,
-											color: 'white',
-											bgcolor: 'error.main',
-											borderRadius: '50%',
-											display: 'flex',
-											alignItems: 'center',
-											justifyContent: 'center',
-										}}
-									>
-										{cartCount > 99 ? '99+' : cartCount}
-									</Box>
-								)}
-							</Box>
+							<CartDropdown />
 
 							{user?._id && <NotificationDropdown />}
 						</Box>
@@ -408,7 +379,6 @@ const Top = () => {
 						<Link href="/product">{t('Products')}</Link>
 						<Link href="/agent">{t('Shops')}</Link>
 						<Link href="/community?articleCategory=FREE">{t('Community')}</Link>
-						<Link href="/about">{t('About')}</Link>
 						{user?._id && <Link href="/mypage">{t('My Page')}</Link>}
 						<Link href="/cs">{t('CS')}</Link>
 					</Box>
@@ -431,7 +401,6 @@ const Top = () => {
 						<Link href="/product">{t('Products')}</Link>
 						<Link href="/agent">{t('Shops')}</Link>
 						<Link href="/community?articleCategory=FREE">{t('Community')}</Link>
-						<Link href="/about">{t('About')}</Link>
 						{user?._id && <Link href="/mypage">{t('My Page')}</Link>}
 						<Link href="/cs">{t('CS')}</Link>
 					</Box>
@@ -543,34 +512,7 @@ const Top = () => {
 						</button>
 
 						{/* Cart */}
-						<Box component="span" sx={{ position: 'relative', display: 'inline-flex' }}>
-							<Link href="/cart" className="header-premium__icon-btn" aria-label="Shopping cart">
-								<ShoppingCartOutlinedIcon />
-							</Link>
-							{cartCount > 0 && (
-								<Box
-									component="span"
-									sx={{
-										position: 'absolute',
-										top: -4,
-										right: -4,
-										minWidth: 18,
-										height: 18,
-										px: 0.5,
-										fontSize: 11,
-										fontWeight: 700,
-										color: 'white',
-										bgcolor: 'error.main',
-										borderRadius: '50%',
-										display: 'flex',
-										alignItems: 'center',
-										justifyContent: 'center',
-									}}
-								>
-									{cartCount > 99 ? '99+' : cartCount}
-								</Box>
-							)}
-						</Box>
+						<CartDropdown />
 
 						{/* Notifications */}
 						{user?._id && <NotificationDropdown />}

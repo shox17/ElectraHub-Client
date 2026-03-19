@@ -9,146 +9,150 @@ const About: NextPage = () => {
 
 	if (device === 'mobile') {
 		return <div>ABOUT PAGE MOBILE</div>;
-	} else {
-		return (
-			<Stack className={'about-page'}>
-				<Stack className={'intro'}>
-					<Stack className={'container'}>
-						<Stack className={'left'}>
-							<strong>We're on a Mission to Change View of Real Estate Field.</strong>
-						</Stack>
-						<Stack className={'right'}>
-							<p>
-								It doesn’t matter how organized you are — a surplus of toys will always ensure your house is a mess
-								waiting to happen. Fortunately, getting kids on board with the idea of ditching their stuff is a lot
-								easier than it sounds.
-								<br />
-								<br />
-								Maecenas quis viverra metus, et efficitur ligula. Nam congue augue et ex congue, sed luctus lectus
-								congue. Integer convallis condimentum sem. Duis elementum tortor eget condimentum tempor. Praesent
-								sollicitudin lectus ut pharetra pulvinar.
-							</p>
-							<Stack className={'boxes'}>
-								<div className={'box'}>
-									<div>
-										<img src="/img/icons/garden.svg" alt="" />
-									</div>
-									<span>Modern Villa</span>
-									<p>Nullam sollicitudin blandit Nullam maximus.</p>
+	}
+
+	return (
+		<Stack className={'about-page'}>
+			{/* Hero / intro */}
+			<Stack className={'intro'}>
+				<Stack className={'container'}>
+					<Stack className={'left'}>
+						<strong>Powering smarter electronics shopping for everyone.</strong>
+					</Stack>
+					<Stack className={'right'}>
+						<p>
+							ElectraHub connects people with trusted electronics shops in one modern, easy-to-use marketplace.
+							From flagship phones to everyday accessories, we focus on transparent pricing, verified sellers, and
+							a smooth buying experience across web and mobile.
+							<br />
+							<br />
+							Our mission is to remove the friction from buying tech: clear product information, secure payments,
+							and reliable after‑sales support — all wrapped in a clean, professional interface.
+						</p>
+						<Stack className={'boxes'}>
+							<div className={'box'}>
+								<div>
+									<img src="/img/icons/securePayment.svg" alt="Secure payments" />
 								</div>
-								<div className={'box'}>
-									<div>
-										<img src="/img/icons/securePayment.svg" alt="" />
-									</div>
-									<span>Secure Payment</span>
-									<p>Nullam sollicitudin blandit Nullam maximus.</p>
+								<span>Secure by design</span>
+								<p>Encrypted checkout, protected accounts, and trusted payment partners.</p>
+							</div>
+							<div className={'box'}>
+								<div>
+									<img src="/img/icons/investment.svg" alt="Verified shops" />
 								</div>
-							</Stack>
+								<span>Verified shops</span>
+								<p>Only vetted agents and stores can list products on ElectraHub.</p>
+							</div>
 						</Stack>
 					</Stack>
 				</Stack>
-				<Stack className={'statistics'}>
-					<Stack className={'container'}>
-						<Stack className={'banner'}>
-							<img src="/img/banner/header1.png" alt="" />
-						</Stack>
-						<Stack className={'info'}>
-							<Box component={'div'}>
-								<strong>4M</strong>
-								<p>Award Winning</p>
-							</Box>
-							<Box component={'div'}>
-								<strong>12K</strong>
-								<p>Property Ready</p>
-							</Box>
-							<Box component={'div'}>
-								<strong>20M</strong>
-								<p>Happy Customer</p>
-							</Box>
-						</Stack>
+			</Stack>
+
+			{/* Metrics */}
+			<Stack className={'statistics'}>
+				<Stack className={'container'}>
+					<Stack className={'banner'}>
+						<img src="/img/banner/producttopbanner.jpg" alt="ElectraHub marketplace" />
 					</Stack>
-				</Stack>
-				<Stack className={'agents'}>
-					<Stack className={'container'}>
-						<span className={'title'}>Our Exclusive Agetns</span>
-						<p className={'desc'}>Aliquam lacinia diam quis lacus euismod</p>
-						<Stack className={'wrap'}>
-							{/*{[1, 2, 3, 4, 5].map(() => {*/}
-							{/*	return <AgentCard />;*/}
-							{/*})}*/}
-						</Stack>
-					</Stack>
-				</Stack>
-				<Stack className={'options'}>
-					<img src="/img/banner/aboutBanner.svg" alt="" className={'about-banner'} />
-					<Stack className={'container'}>
-						<strong>Let’s find the right selling option for you</strong>
-						<Stack>
-							<div className={'icon-box'}>
-								<img src="/img/icons/security.svg" alt="" />
-							</div>
-							<div className={'text-box'}>
-								<span>Property Management</span>
-								<p>Nullam sollicitudin blandit eros eu pretium. Nullam maximus ultricies auctor.</p>
-							</div>
-						</Stack>
-						<Stack>
-							<div className={'icon-box'}>
-								<img src="/img/icons/keywording.svg" alt="" />
-							</div>
-							<div className={'text_-box'}>
-								<span>Property Management</span>
-								<p>Nullam sollicitudin blandit eros eu pretium. Nullam maximus ultricies auctor.</p>
-							</div>
-						</Stack>
-						<Stack>
-							<div className={'icon-box'}>
-								<img src="/img/icons/investment.svg" alt="" />
-							</div>
-							<div className={'text-box'}>
-								<span>Property Management</span>
-								<p>Nullam sollicitudin blandit eros eu pretium. Nullam maximus ultricies auctor.</p>
-							</div>
-						</Stack>
-						<Stack className={'btn'}>
-							Learn More
-							<img src="/img/icons/rightup.svg" alt="" />
-						</Stack>
-					</Stack>
-				</Stack>
-				<Stack className={'partners'}>
-					<Stack className={'container'}>
-						<span>Trusted bu the world's best</span>
-						<Stack className={'wrap'}>
-							<img src="/img/icons/brands/amazon.svg" alt="" />
-							<img src="/img/icons/brands/amd.svg" alt="" />
-							<img src="/img/icons/brands/cisco.svg" alt="" />
-							<img src="/img/icons/brands/dropcam.svg" alt="" />
-							<img src="/img/icons/brands/spotify.svg" alt="" />
-						</Stack>
-					</Stack>
-				</Stack>
-				<Stack className={'help'}>
-					<Stack className={'container'}>
-						<Box component={'div'} className={'left'}>
-							<strong>Need help? Talk to our expert.</strong>
-							<p>Talk to our experts or Browse through more properties.</p>
+					<Stack className={'info'}>
+						<Box component={'div'}>
+							<strong>25K+</strong>
+							<p>Electronics listed</p>
 						</Box>
-						<Box component={'div'} className={'right'}>
-							<div className={'white'}>
-								Contact Us
-								<img src="/img/icons/rightup.svg" alt="" />
-							</div>
-							<div className={'black'}>
-								<img src="/img/icons/call.svg" alt="" />
-								920 851 9087
-							</div>
+						<Box component={'div'}>
+							<strong>800+</strong>
+							<p>Verified shops</p>
+						</Box>
+						<Box component={'div'}>
+							<strong>98%</strong>
+							<p>Customer satisfaction</p>
 						</Box>
 					</Stack>
 				</Stack>
 			</Stack>
-		);
-	}
+
+			{/* Values / how we help buyers & shops */}
+			<Stack className={'options'}>
+				<img src="/img/banner/aboutBanner.svg" alt="ElectraHub team" className={'about-banner'} />
+				<Stack className={'container'}>
+					<strong>Why shoppers and shops choose ElectraHub</strong>
+					<Stack className={'box'}>
+						<div className={'icon-box'}>
+							<img src="/img/icons/search.svg" alt="Smart search" />
+						</div>
+						<div className={'text-box'}>
+							<span>Smart product discovery</span>
+							<p>
+								Filter by category, brand, price, and availability to quickly find exactly the tech you need, from
+								phones to laptops and more.
+							</p>
+						</div>
+					</Stack>
+					<Stack className={'box'}>
+						<div className={'icon-box'}>
+							<img src="/img/icons/security.svg" alt="Secure checkout" />
+						</div>
+						<div className={'text-box'}>
+							<span>Secure checkout</span>
+							<p>
+								Protected payments, real‑time cart, and clear order tracking give both buyers and sellers confidence.
+							</p>
+						</div>
+					</Stack>
+					<Stack className={'box'}>
+						<div className={'icon-box'}>
+							<img src="/img/icons/keywording.svg" alt="Support" />
+						</div>
+						<div className={'text-box'}>
+							<span>Support that understands tech</span>
+							<p>
+								A dedicated support team and community content help you choose, compare, and care for your devices.
+							</p>
+						</div>
+					</Stack>
+					<Stack className={'btn'}>
+						Learn more about ElectraHub
+						<img src="/img/icons/rightup.svg" alt="" />
+					</Stack>
+				</Stack>
+			</Stack>
+
+			{/* Partners */}
+			<Stack className={'partners'}>
+				<Stack className={'container'}>
+					<span>Trusted by innovative electronics brands and shops</span>
+					<Stack className={'wrap'}>
+						<img src="/img/icons/brands/amazon.svg" alt="Amazon" />
+						<img src="/img/icons/brands/amd.svg" alt="AMD" />
+						<img src="/img/icons/brands/cisco.svg" alt="Cisco" />
+						<img src="/img/icons/brands/dropcam.svg" alt="Dropcam" />
+						<img src="/img/icons/brands/spotify.svg" alt="Spotify" />
+					</Stack>
+				</Stack>
+			</Stack>
+
+			{/* Help CTA */}
+			<Stack className={'help'}>
+				<Stack className={'container'}>
+					<Box component={'div'} className={'left'}>
+						<strong>Need help choosing the right device?</strong>
+						<p>Talk to our team or explore expert articles in the community section.</p>
+					</Box>
+					<Box component={'div'} className={'right'}>
+						<div className={'white'}>
+							Contact us
+							<img src="/img/icons/rightup.svg" alt="" />
+						</div>
+						<div className={'black'}>
+							<img src="/img/icons/call.svg" alt="" />
+							920 851 9087
+						</div>
+					</Box>
+				</Stack>
+			</Stack>
+		</Stack>
+	);
 };
 
 export default withLayoutBasic(About);

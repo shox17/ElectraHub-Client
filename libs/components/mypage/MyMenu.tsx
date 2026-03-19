@@ -5,20 +5,113 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import PortraitIcon from '@mui/icons-material/Portrait';
-import IconButton from '@mui/material/IconButton';
 import { REACT_APP_API_URL } from '../../config';
 import { logOut } from '../../auth';
 import { sweetConfirmAlert, sweetMixinErrorAlert } from '../../sweetAlert';
+import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
+import FavoriteIcon from '@mui/icons-material/Favorite';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import HistoryIcon from '@mui/icons-material/History';
+import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
+import NotificationsIcon from '@mui/icons-material/Notifications';
+import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
+import PeopleIcon from '@mui/icons-material/People';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import PostAddOutlinedIcon from '@mui/icons-material/PostAddOutlined';
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import PersonIcon from '@mui/icons-material/Person';
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import PhoneInTalkOutlinedIcon from '@mui/icons-material/PhoneInTalkOutlined';
+
+const NAVY = '#1e3a5f';
+const NAVY_HOVER = '#16324d';
+const NAVY_LIGHT = 'rgba(30, 58, 95, 0.08)';
+const NAVY_BORDER = 'rgba(30, 58, 95, 0.2)';
+
+const iconSx = { width: 20, height: 20, flexShrink: 0 };
+
+interface NavItemProps {
+	href: { pathname: string; query: Record<string, string> };
+	label: string;
+	isActive: boolean;
+	iconActive: React.ReactNode;
+	iconInactive: React.ReactNode;
+}
+
+const NavLink = ({ href, label, isActive, iconActive, iconInactive }: NavItemProps) => (
+	<Link href={href} scroll={false} style={{ textDecoration: 'none', width: '100%' }}>
+		<ListItem
+			disablePadding
+			sx={{
+				py: 0,
+				px: 0,
+				mb: 0.75,
+				borderRadius: 2,
+				overflow: 'hidden',
+				bgcolor: isActive ? NAVY : 'transparent',
+				color: isActive ? '#fff' : undefined,
+				'&:hover': {
+					bgcolor: isActive ? NAVY_HOVER : NAVY_LIGHT,
+					color: isActive ? '#fff' : NAVY,
+				},
+			}}
+		>
+			<Box
+				sx={{
+					display: 'flex',
+					alignItems: 'center',
+					width: '100%',
+					py: 1.25,
+					pl: 1.5,
+					pr: 1.5,
+				}}
+			>
+				<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24 }}>
+					{isActive ? iconActive : iconInactive}
+				</Box>
+				<Typography
+					variant="body2"
+					sx={{
+						ml: 1.5,
+										fontWeight: 600,
+						fontSize: '14px',
+						color: 'inherit',
+					}}
+				>
+					{label}
+				</Typography>
+			</Box>
+		</ListItem>
+	</Link>
+);
+
+const SectionTitle = ({ children }: { children: string }) => (
+	<Typography
+		variant="overline"
+		sx={{
+			display: 'block',
+			pl: 1.5,
+			mb: 1,
+			fontSize: '11px',
+			fontWeight: 700,
+			letterSpacing: '0.12em',
+			color: NAVY,
+			opacity: 0.9,
+		}}
+	>
+		{children}
+	</Typography>
+);
 
 const MyMenu = () => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const pathname = router.query.category ?? 'myProfile';
-	const category: any = router.query?.category ?? 'myProfile';
+	const category: string = (router.query?.category as string) ?? 'myProfile';
 	const user = useReactiveVar(userVar);
 
-	/** HANDLERS **/
 	const logoutHandler = async () => {
 		try {
 			if (await sweetConfirmAlert('Do you want to logout?')) logOut();
@@ -29,363 +122,230 @@ const MyMenu = () => {
 
 	if (device === 'mobile') {
 		return <div>MY MENU</div>;
-	} else {
-		return (
-			<Stack width={'100%'} padding={'30px 24px'}>
-				<Stack className={'profile'}>
-					<Box component={'div'} className={'profile-img'}>
-						<img
-							src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
-							alt={'member-photo'}
-						/>
-					</Box>
-					<Stack className={'user-info'}>
-						<Typography className={'user-name'}>{user?.memberNick}</Typography>
-						<Box component={'div'} className={'user-phone'}>
-							<img src={'/img/icons/call.svg'} alt={'icon'} />
-							<Typography className={'p-number'}>{user?.memberPhone}</Typography>
-						</Box>
-						{user?.memberType === 'ADMIN' ? (
-							<a href="/_admin/users" target={'_blank'}>
-								<Typography className={'view-list'}>{user?.memberType}</Typography>
-							</a>
-						) : (
-							<Typography className={'view-list'}>{user?.memberType}</Typography>
-						)}
-					</Stack>
-				</Stack>
-				<Stack className={'sections'}>
-					<Stack className={'section'} style={{ height: user?.memberType === 'AGENT' ? '268px' : '188px' }}>
-						<Typography className="title" variant={'h5'}>
-							MANAGE LISTINGS
+	}
+
+	return (
+		<Stack
+			width="100%"
+			sx={{
+				p: 3,
+				minHeight: 0,
+			}}
+		>
+			{/* Profile block */}
+			<Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 3 }}>
+				<Box
+					component="img"
+					src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
+					alt="member-photo"
+					sx={{
+						width: 56,
+						height: 56,
+						borderRadius: '50%',
+						objectFit: 'cover',
+						border: `2px solid ${NAVY_BORDER}`,
+					}}
+				/>
+				<Stack flex={1} minWidth={0}>
+					<Typography
+						variant="subtitle1"
+						sx={{
+							fontWeight: 700,
+							color: NAVY,
+							fontSize: '15px',
+							lineHeight: 1.3,
+						}}
+					>
+						{user?.memberNick ?? '—'}
+					</Typography>
+					<Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.25 }}>
+						<PhoneInTalkOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
+						<Typography variant="caption" color="text.secondary" sx={{ fontSize: '12px' }}>
+							{user?.memberPhone ?? '—'}
 						</Typography>
-						<List className={'sub-section'}>
-							{user?.memberType === 'AGENT' && (
-								<>
-									<ListItem className={pathname === 'addProduct' ? 'focus' : ''}>
-										<Link
-											href={{
-												pathname: '/mypage',
-												query: { category: 'addProduct' },
-											}}
-											scroll={false}
-										>
-											<div className={'flex-box'}>
-												{category === 'addProduct' ? (
-													<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt={'com-icon'} />
-												) : (
-													<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt={'com_icon'} />
-												)}
-												<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-													Add Product
-												</Typography>
-												<IconButton aria-label="delete" sx={{ ml: '40px' }}>
-													<PortraitIcon style={{ color: 'red' }} />
-												</IconButton>
-											</div>
-										</Link>
-									</ListItem>
-									<ListItem className={pathname === 'myProducts' ? 'focus' : ''}>
-										<Link
-											href={{
-												pathname: '/mypage',
-												query: { category: 'myProducts' },
-											}}
-											scroll={false}
-										>
-											<div className={'flex-box'}>
-												{category === 'myProducts' ? (
-													<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt={'com-icon'} />
-												) : (
-													<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
-												)}
-												<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-													My Products
-												</Typography>
-												<IconButton aria-label="delete" sx={{ ml: '36px' }}>
-													<PortraitIcon style={{ color: 'red' }} />
-												</IconButton>
-											</div>
-										</Link>
-									</ListItem>
-								</>
-							)}
-							<ListItem className={pathname === 'myFavorites' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'myFavorites' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										{category === 'myFavorites' ? (
-											<img className={'com-icon'} src={'/img/icons/likeWhite.svg'} alt={'com-icon'} />
-										) : (
-											<img className={'com-icon'} src={'/img/icons/like.svg'} alt={'com-icon'} />
-										)}
-
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											My Favorites
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-							{user?.memberType === 'AGENT' && (
-								<ListItem className={pathname === 'myShopProfile' ? 'focus' : ''}>
-									<Link
-										href={{
-											pathname: '/mypage',
-											query: { category: 'myShopProfile' },
-										}}
-										scroll={false}
-									>
-										<div className={'flex-box'}>
-											{category === 'myShopProfile' ? (
-												<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt={'com-icon'} />
-											) : (
-												<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
-											)}
-											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-												My Shop Profile
-											</Typography>
-										</div>
-									</Link>
-								</ListItem>
-							)}
-							<ListItem className={pathname === 'recentlyVisited' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'recentlyVisited' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										{category === 'recentlyVisited' ? (
-											<img className={'com-icon'} src={'/img/icons/searchWhite.svg'} alt={'com-icon'} />
-										) : (
-											<img className={'com-icon'} src={'/img/icons/search.svg'} alt={'com-icon'} />
-										)}
-
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Recently Visited
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-							<ListItem className={pathname === 'notifications' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'notifications' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										<svg
-											className={'com-icon'}
-											fill={category === 'notifications' ? 'white' : 'black'}
-											height="16px"
-											width="16px"
-											viewBox="0 0 24 24"
-											xmlns="http://www.w3.org/2000/svg"
-										>
-											<path d="M12 2a6 6 0 0 0-6 6v3.586l-1.707 1.707A1 1 0 0 0 5 15h14a1 1 0 0 0 .707-1.707L18 11.586V8a6 6 0 0 0-6-6z" />
-											<path d="M9.25 18a2.75 2.75 0 0 0 5.5 0z" />
-										</svg>
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											Notifications
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-							<ListItem className={pathname === 'followers' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'followers' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										<svg
-											className={'com-icon'}
-											fill={category === 'followers' ? 'white' : 'black'}
-											height="16px"
-											width="16px"
-											version="1.1"
-											id="Layer_1"
-											xmlns="http://www.w3.org/2000/svg"
-											viewBox="0 0 328 328"
-										>
-											<g id="XMLID_350_">
-												<path
-													id="XMLID_351_"
-													d="M52.25,64.001c0,34.601,28.149,62.749,62.75,62.749c34.602,0,62.751-28.148,62.751-62.749
-		S149.602,1.25,115,1.25C80.399,1.25,52.25,29.4,52.25,64.001z"
-												/>
-												<path
-													id="XMLID_352_"
-													d="M217.394,262.357c2.929,2.928,6.768,4.393,10.606,4.393c3.839,0,7.678-1.465,10.607-4.394
-		c5.857-5.858,5.857-15.356-0.001-21.214l-19.393-19.391l19.395-19.396c5.857-5.858,5.857-15.356-0.001-21.214
-		c-5.858-5.857-15.356-5.856-21.214,0.001l-30,30.002c-2.813,2.814-4.393,6.629-4.393,10.607c0,3.979,1.58,7.794,4.394,10.607
-		L217.394,262.357z"
-												/>
-												<path
-													id="XMLID_439_"
-													d="M15,286.75h125.596c19.246,24.348,49.031,40,82.404,40c57.896,0,105-47.103,105-105
-		c0-57.896-47.104-105-105-105c-34.488,0-65.145,16.716-84.297,42.47c-7.764-1.628-15.695-2.47-23.703-2.47
-		c-63.411,0-115,51.589-115,115C0,280.034,6.716,286.75,15,286.75z M223,146.75c41.355,0,75,33.645,75,75s-33.645,75-75,75
-		s-75-33.645-75-75S181.644,146.75,223,146.75z"
-												/>
-											</g>
-										</svg>
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											My Followers
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-							<ListItem className={pathname === 'followings' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'followings' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										<svg
-											className={'com-icon'}
-											fill={category === 'followings' ? 'white' : 'black'}
-											height="16px"
-											width="16px"
-											version="1.1"
-											id="Layer_1"
-											xmlns="http://www.w3.org/2000/svg"
-											viewBox="0 0 328 328"
-										>
-											<g id="XMLID_334_">
-												<path
-													id="XMLID_337_"
-													d="M177.75,64.001C177.75,29.4,149.601,1.25,115,1.25c-34.602,0-62.75,28.15-62.75,62.751
-		S80.398,126.75,115,126.75C149.601,126.75,177.75,98.602,177.75,64.001z"
-												/>
-												<path
-													id="XMLID_338_"
-													d="M228.606,181.144c-5.858-5.857-15.355-5.858-21.214-0.001c-5.857,5.857-5.857,15.355,0,21.214
-		l19.393,19.396l-19.393,19.391c-5.857,5.857-5.857,15.355,0,21.214c2.93,2.929,6.768,4.394,10.607,4.394
-		c3.838,0,7.678-1.465,10.605-4.393l30-29.998c2.813-2.814,4.395-6.629,4.395-10.607c0-3.978-1.58-7.793-4.394-10.607
-		L228.606,181.144z"
-												/>
-												<path
-													id="XMLID_340_"
-													d="M223,116.75c-34.488,0-65.145,16.716-84.298,42.47c-7.763-1.628-15.694-2.47-23.702-2.47
-		c-63.412,0-115,51.589-115,115c0,8.284,6.715,15,15,15h125.596c19.246,24.348,49.03,40,82.404,40c57.896,0,105-47.103,105-105
-		C328,163.854,280.896,116.75,223,116.75z M223,296.75c-41.356,0-75-33.645-75-75s33.644-75,75-75c41.354,0,75,33.645,75,75
-		S264.354,296.75,223,296.75z"
-												/>
-											</g>
-										</svg>
-
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											My Followings
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-						</List>
 					</Stack>
-					<Stack className={'section'} sx={{ marginTop: '10px' }}>
-						<div>
-							<Typography className="title" variant={'h5'}>
-								Community
+					{user?.memberType === 'ADMIN' ? (
+						<a href="/_admin/users" target="_blank" rel="noopener noreferrer" style={{ marginTop: 4 }}>
+							<Typography
+								component="span"
+								variant="caption"
+								sx={{
+									display: 'inline-block',
+									px: 1,
+									py: 0.25,
+									borderRadius: 1,
+									bgcolor: NAVY,
+									color: '#fff',
+									fontWeight: 700,
+									fontSize: '11px',
+								}}
+							>
+								{user?.memberType}
 							</Typography>
-							<List className={'sub-section'}>
-								<ListItem className={pathname === 'myArticles' ? 'focus' : ''}>
-									<Link
-										href={{
-											pathname: '/mypage',
-											query: { category: 'myArticles' },
-										}}
-										scroll={false}
-									>
-										<div className={'flex-box'}>
-											{category === 'myArticles' ? (
-												<img className={'com-icon'} src={'/img/icons/discoveryWhite.svg'} alt={'com-icon'} />
-											) : (
-												<img className={'com-icon'} src={'/img/icons/discovery.svg'} alt={'com-icon'} />
-											)}
-
-											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-												Articles
-											</Typography>
-										</div>
-									</Link>
-								</ListItem>
-								<ListItem className={pathname === 'writeArticle' ? 'focus' : ''}>
-									<Link
-										href={{
-											pathname: '/mypage',
-											query: { category: 'writeArticle' },
-										}}
-										scroll={false}
-									>
-										<div className={'flex-box'}>
-											{category === 'writeArticle' ? (
-												<img className={'com-icon'} src={'/img/icons/whiteTab.svg'} alt={'com-icon'} />
-											) : (
-												<img className={'com-icon'} src={'/img/icons/newTab.svg'} alt={'com_icon'} />
-											)}
-											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-												Write Article
-											</Typography>
-										</div>
-									</Link>
-								</ListItem>
-							</List>
-						</div>
-					</Stack>
-					<Stack className={'section'} sx={{ marginTop: '30px' }}>
-						<Typography className="title" variant={'h5'}>
-							MANAGE ACCOUNT
+						</a>
+					) : (
+						<Typography
+							component="span"
+							variant="caption"
+							sx={{
+								display: 'inline-block',
+								mt: 0.5,
+								px: 1,
+								py: 0.25,
+								borderRadius: 1,
+								bgcolor: NAVY,
+								color: '#fff',
+								fontWeight: 700,
+								fontSize: '11px',
+							}}
+						>
+							{user?.memberType}
 						</Typography>
-						<List className={'sub-section'}>
-							<ListItem className={pathname === 'myProfile' ? 'focus' : ''}>
-								<Link
-									href={{
-										pathname: '/mypage',
-										query: { category: 'myProfile' },
-									}}
-									scroll={false}
-								>
-									<div className={'flex-box'}>
-										{category === 'myProfile' ? (
-											<img className={'com-icon'} src={'/img/icons/userWhite.svg'} alt={'com-icon'} />
-										) : (
-											<img className={'com-icon'} src={'/img/icons/user.svg'} alt={'com-icon'} />
-										)}
-										<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-											My Profile
-										</Typography>
-									</div>
-								</Link>
-							</ListItem>
-							<ListItem onClick={logoutHandler}>
-								<div className={'flex-box'}>
-									<img className={'com-icon'} src={'/img/icons/logout.svg'} alt={'com-icon'} />
-									<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-										Logout
-									</Typography>
-								</div>
-							</ListItem>
-						</List>
-					</Stack>
+					)}
 				</Stack>
 			</Stack>
-		);
-	}
+
+			<Stack spacing={2.5} sx={{ flex: 1, minHeight: 0 }}>
+				{/* MANAGE LISTINGS */}
+				<Box>
+					<SectionTitle>MANAGE LISTINGS</SectionTitle>
+					<List dense disablePadding sx={{ width: '100%' }}>
+						{user?.memberType === 'AGENT' && (
+							<>
+								<NavLink
+									href={{ pathname: '/mypage', query: { category: 'addProduct' } }}
+									label="Add Product"
+									isActive={category === 'addProduct'}
+									iconActive={<AddBoxOutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+									iconInactive={<AddBoxOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+								/>
+								<NavLink
+									href={{ pathname: '/mypage', query: { category: 'myProducts' } }}
+									label="My Products"
+									isActive={category === 'myProducts'}
+									iconActive={<Inventory2OutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+									iconInactive={<Inventory2OutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+								/>
+							</>
+						)}
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'myFavorites' } }}
+							label="My Favorites"
+							isActive={category === 'myFavorites'}
+							iconActive={<FavoriteIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<FavoriteBorderIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'recentlyVisited' } }}
+							label="Recently Visited"
+							isActive={category === 'recentlyVisited'}
+							iconActive={<HistoryIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<HistoryIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'notifications' } }}
+							label="Notifications"
+							isActive={category === 'notifications'}
+							iconActive={<NotificationsIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<NotificationsNoneOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'followers' } }}
+							label="My Followers"
+							isActive={category === 'followers'}
+							iconActive={<PeopleIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<PeopleOutlineIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'followings' } }}
+							label="My Followings"
+							isActive={category === 'followings'}
+							iconActive={<PeopleIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<PeopleOutlineIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+					</List>
+				</Box>
+
+				{/* Community */}
+				<Box>
+					<SectionTitle>COMMUNITY</SectionTitle>
+					<List dense disablePadding sx={{ width: '100%' }}>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'myArticles' } }}
+							label="Articles"
+							isActive={category === 'myArticles'}
+							iconActive={<ArticleOutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<ArticleOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'writeArticle' } }}
+							label="Write Article"
+							isActive={category === 'writeArticle'}
+							iconActive={<PostAddOutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<PostAddOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+					</List>
+				</Box>
+
+				{/* MANAGE ACCOUNT */}
+				<Box>
+					<SectionTitle>MANAGE ACCOUNT</SectionTitle>
+					<List dense disablePadding sx={{ width: '100%' }}>
+						<NavLink
+							href={{ pathname: '/mypage', query: { category: 'myProfile' } }}
+							label="My Profile"
+							isActive={category === 'myProfile'}
+							iconActive={<PersonIcon sx={{ ...iconSx, color: '#fff' }} />}
+							iconInactive={<PersonOutlineIcon sx={{ ...iconSx, color: NAVY }} />}
+						/>
+						{user?.memberType === 'AGENT' && (
+							<NavLink
+								href={{ pathname: '/mypage', query: { category: 'myShopProfile' } }}
+								label="My Shop Profile"
+								isActive={category === 'myShopProfile'}
+								iconActive={<StorefrontOutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+								iconInactive={<StorefrontOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+							/>
+						)}
+						<ListItem
+							disablePadding
+							onClick={logoutHandler}
+							sx={{
+								mb: 0.75,
+								borderRadius: 2,
+								cursor: 'pointer',
+								'&:hover': { bgcolor: NAVY_LIGHT },
+							}}
+						>
+							<Box
+								sx={{
+									display: 'flex',
+									alignItems: 'center',
+									width: '100%',
+									py: 1.25,
+									pl: 1.5,
+									pr: 1.5,
+								}}
+							>
+								<LogoutOutlinedIcon sx={{ ...iconSx, color: NAVY }} />
+								<Typography
+									variant="body2"
+									sx={{
+										ml: 1.5,
+										fontWeight: 600,
+										fontSize: '14px',
+										color: NAVY,
+									}}
+								>
+									Logout
+								</Typography>
+							</Box>
+						</ListItem>
+					</List>
+				</Box>
+			</Stack>
+		</Stack>
+	);
 };
 
 export default MyMenu;

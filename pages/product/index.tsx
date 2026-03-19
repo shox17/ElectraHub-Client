@@ -258,12 +258,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		return (
 			<Stack id="product-list-page" className="product-list-page">
 				<Stack className="container">
-					<Box component="div" className="header-box">
-						<Box component="div" className="header-left">
-							<span className="page-title">Products</span>
-							<p className="page-desc">Discover curated electronics and premium gadgets</p>
-						</Box>
-					</Box>
+					{/* Page title and subtitle removed per request */}
 
 					<Stack className="main-layout">
 						<Stack className="filter-sidebar">
@@ -366,6 +361,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 						</Stack>
 					</Stack>
 				</Stack>
+
 			</Stack>
 		);
 	}
