@@ -11,7 +11,7 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import PeopleIcon from '@mui/icons-material/People';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { userVar } from '../../../apollo/store';
-import { GET_MEMBER_FOLLOWINGS } from '../../../apollo/user/query';
+import { GET_MEMBER, GET_MEMBER_FOLLOWINGS } from '../../../apollo/user/query';
 import CircularProgress from '@mui/material/CircularProgress';
 
 const NAVY = '#1e3a5f';
@@ -34,6 +34,22 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
+	const targetMemberId = typeof router.query.memberId === 'string' ? router.query.memberId : '';
+	const isOwnProfile = Boolean(user?._id && targetMemberId && user._id === targetMemberId);
+
+	const {
+		data: targetMemberData,
+		loading: targetMemberLoading,
+		} = useQuery(GET_MEMBER, {
+		fetchPolicy: 'network-only',
+		variables: { input: targetMemberId },
+		skip: !targetMemberId,
+	});
+
+	const titleText = 'Followings';
+	const descriptionText = isOwnProfile
+		? 'People you follow. Visit their profile, unfollow, or like them.'
+		: 'People this profile follows. Visit their profile, unfollow, or like them.';
 
 	const defaultInput: FollowInquiry = {
 		page: 1,
@@ -92,7 +108,7 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 					fontWeight={700}
 					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
 				>
-					My Followings
+					{titleText}
 				</Typography>
 				<Typography variant="body2" color="text.secondary">Mobile view coming soon.</Typography>
 			</Box>
@@ -114,10 +130,10 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 					fontWeight={700}
 					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
 				>
-					My Followings
+					{titleText}
 				</Typography>
 				<Typography variant="body2" color="text.secondary" mt={0.5}>
-					People you follow. Visit their profile, unfollow, or like them.
+					{descriptionText}
 				</Typography>
 			</Box>
 
@@ -152,7 +168,7 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 							You are not following anyone yet
 						</Typography>
 						<Typography variant="body2" color="text.secondary" mt={0.5}>
-							Follow members to see them here.
+							{isOwnProfile ? 'Follow members to see them here.' : 'This profile isn’t following anyone yet.'}
 						</Typography>
 					</Box>
 				) : (
@@ -224,7 +240,7 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 												</Typography>
 												<Box
 													component="span"
-													onClick={(e) => {
+													onClick={(e: any) => {
 														e.stopPropagation();
 														if (memberId) handleLike(memberId);
 													}}

@@ -25,7 +25,9 @@ export const getStaticProps = async ({ locale }: any) => ({
 const MemberPage: NextPage = () => {
 	const device = useDeviceDetect();
 	const router = useRouter();
-	const category: any = router.query?.category;
+	const categoryRaw: any = router.query?.category;
+	// Backward compatibility: older links used "properties" but the renderer expects "products".
+	const category: any = categoryRaw === 'properties' ? 'products' : categoryRaw;
 	const user = useReactiveVar(userVar);
 
 	/** APOLLO REQUESTS **/

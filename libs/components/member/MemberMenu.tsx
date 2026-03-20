@@ -14,6 +14,21 @@ interface MemberMenuProps {
 	unsubscribeHandler: any;
 }
 
+const NAVY = '#1e3a5f';
+const NAVY_HOVER = '#16324d';
+const NAVY_LIGHT = 'rgba(30, 58, 95, 0.08)';
+const NAVY_BORDER = 'rgba(30, 58, 95, 0.18)';
+
+const getMemberImageSrc = (img?: string | null) => {
+	if (!img) return '/img/profile/defaultUser.svg';
+	if (typeof img !== 'string') return '/img/profile/defaultUser.svg';
+	if (img.startsWith('http://') || img.startsWith('https://')) return img;
+	if (img.startsWith('/img/')) return img;
+	if (img.startsWith('img/')) return `/${img}`;
+	if (img.startsWith('/')) return img;
+	return `${REACT_APP_API_URL}/${img}`;
+};
+
 const MemberMenu = (props: MemberMenuProps) => {
 	const { subscribeHandler, unsubscribeHandler } = props;
 	const device = useDeviceDetect();
@@ -46,7 +61,7 @@ const MemberMenu = (props: MemberMenuProps) => {
 				<Stack className={'profile'}>
 					<Box component={'div'} className={'profile-img'}>
 						<img
-							src={member?.memberImage ? `${REACT_APP_API_URL}/${member?.memberImage}` : '/img/profile/defaultUser.svg'}
+							src={getMemberImageSrc(member?.memberImage)}
 							alt={'member-photo'}
 						/>
 					</Box>
@@ -64,17 +79,27 @@ const MemberMenu = (props: MemberMenuProps) => {
 						<>
 							<Button
 								variant="outlined"
-								sx={{ background: '#b9b9b9' }}
+								sx={{
+									borderColor: NAVY,
+									color: NAVY,
+									background: 'transparent',
+									'&:hover': { borderColor: NAVY_HOVER, background: NAVY_LIGHT },
+								}}
 								onClick={() => unsubscribeHandler(member?._id, getMemberRefetch, memberId)}
 							>
 								Unfollow
 							</Button>
-							<Typography>Following</Typography>
+							<Typography sx={{ color: NAVY_BORDER, fontStyle: 'italic' }}>Following</Typography>
 						</>
 					) : (
 						<Button
 							variant="contained"
-							sx={{ background: '#ff5d18', ':hover': { background: '#ff5d18' } }}
+							sx={{
+								borderRadius: 2,
+								background: NAVY,
+								color: '#fff',
+								'&:hover': { background: NAVY_HOVER },
+							}}
 							onClick={() => subscribeHandler(member?._id, getMemberRefetch, memberId)}
 						>
 							Follow
@@ -88,23 +113,23 @@ const MemberMenu = (props: MemberMenuProps) => {
 						</Typography>
 						<List className={'sub-section'}>
 							{member?.memberType === 'AGENT' && (
-								<ListItem className={category === 'properties' ? 'focus' : ''}>
+								<ListItem className={category === 'products' ? 'focus' : ''}>
 									<Link
 										href={{
 											pathname: '/member',
-											query: { ...router.query, category: 'properties' },
+											query: { ...router.query, category: 'products' },
 										}}
 										scroll={false}
 										style={{ width: '100%' }}
 									>
 										<div className={'flex-box'}>
-											{category === 'properties' ? (
+											{category === 'products' ? (
 												<img className={'com-icon'} src={'/img/icons/homeWhite.svg'} alt={'com-icon'} />
 											) : (
 												<img className={'com-icon'} src={'/img/icons/home.svg'} alt={'com-icon'} />
 											)}
 											<Typography className={'sub-title'} variant={'subtitle1'} component={'p'}>
-												Properties
+												Products
 											</Typography>
 											<Typography className="count-title" variant="subtitle1">
 												{member?.memberProducts}

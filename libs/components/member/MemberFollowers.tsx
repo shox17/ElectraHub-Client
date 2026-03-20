@@ -12,7 +12,7 @@ import PeopleIcon from '@mui/icons-material/People';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import { userVar } from '../../../apollo/store';
 import { T } from '../../types/common';
-import { GET_MEMBER_FOLLOWERS } from '../../../apollo/user/query';
+import { GET_MEMBER, GET_MEMBER_FOLLOWERS } from '../../../apollo/user/query';
 import CircularProgress from '@mui/material/CircularProgress';
 
 const NAVY = '#1e3a5f';
@@ -36,6 +36,22 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const category: any = router.query?.category ?? 'followers';
+	const targetMemberId = typeof router.query.memberId === 'string' ? router.query.memberId : '';
+	const isOwnProfile = Boolean(user?._id && targetMemberId && user._id === targetMemberId);
+
+	const {
+		data: targetMemberData,
+		loading: targetMemberLoading,
+	} = useQuery(GET_MEMBER, {
+		fetchPolicy: 'network-only',
+		variables: { input: targetMemberId },
+		skip: !targetMemberId,
+	});
+
+	const titleText = 'Followers';
+	const descriptionText = isOwnProfile
+		? 'People who follow you. Visit their profile, follow back, or like them.'
+		: 'People who follow this profile. Visit their profile, follow back, or like them.';
 
 	const defaultInput: FollowInquiry = {
 		page: 1,
@@ -94,7 +110,7 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 					fontWeight={700}
 					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
 				>
-					My Followers
+					{titleText}
 				</Typography>
 				<Typography variant="body2" color="text.secondary">Mobile view coming soon.</Typography>
 			</Box>
@@ -116,10 +132,10 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 					fontWeight={700}
 					sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
 				>
-					My Followers
+					{titleText}
 				</Typography>
 				<Typography variant="body2" color="text.secondary" mt={0.5}>
-					People who follow you. Visit their profile, follow back, or like them.
+					{descriptionText}
 				</Typography>
 			</Box>
 
@@ -154,7 +170,7 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 							No followers yet
 						</Typography>
 						<Typography variant="body2" color="text.secondary" mt={0.5}>
-							Share your profile to get more followers.
+							{isOwnProfile ? 'Share your profile to get more followers.' : 'This profile has no followers yet.'}
 						</Typography>
 					</Box>
 				) : (

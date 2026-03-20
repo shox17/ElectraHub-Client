@@ -4,6 +4,7 @@ import { userVar } from '../../apollo/store';
 import { CustomJwtPayload } from '../types/customJwtPayload';
 import { sweetMixinErrorAlert } from '../sweetAlert';
 import { LOGIN, SIGN_UP } from '../../apollo/user/mutation';
+import { GET_MEMBER } from '../../apollo/user/query';
 import { MemberAuthType, MemberStatus, MemberType } from '../enums/member.enum';
 
 export function getJwtToken(): string {
@@ -157,6 +158,36 @@ export const updateUserInfo = (jwtToken: string) => {
 		memberWarnings: claims.memberWarnings ?? 0,
 		memberBlocks: claims.memberBlocks ?? 0,
 	});
+
+	// Fallback: some JWTs don’t contain the latest `memberImage` even if the DB has it.
+	// If the token gives us the default (or empty), fetch the current member once.
+	const shouldFetchImage =
+		claims.memberImage === null ||
+		claims.memberImage === undefined ||
+		claims.memberImage === '' ||
+		claims.memberImage === 'default' ||
+		claims.memberImage === '/img/profile/defaultUser.svg';
+
+	if (shouldFetchImage && claims._id) {
+		const apolloClient = initializeApollo();
+		void apolloClient
+			.query({
+				query: GET_MEMBER,
+				variables: { input: claims._id },
+				fetchPolicy: 'network-only',
+			})
+			.then((res) => {
+				const member = res?.data?.getMember;
+				if (!member?.memberImage) return;
+				userVar({
+					...userVar(),
+					memberImage: member.memberImage,
+				});
+			})
+			.catch(() => {
+				// If fetch fails, keep the JWT/default value.
+			});
+	}
 };
 
 export const logOut = () => {

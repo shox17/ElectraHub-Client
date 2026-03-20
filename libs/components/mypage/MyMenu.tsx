@@ -7,7 +7,7 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { REACT_APP_API_URL } from '../../config';
 import { logOut } from '../../auth';
-import { sweetConfirmAlert, sweetMixinErrorAlert } from '../../sweetAlert';
+import { sweetLogoutConfirmAlert, sweetMixinErrorAlert } from '../../sweetAlert';
 import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
@@ -31,6 +31,17 @@ const NAVY_LIGHT = 'rgba(30, 58, 95, 0.08)';
 const NAVY_BORDER = 'rgba(30, 58, 95, 0.2)';
 
 const iconSx = { width: 20, height: 20, flexShrink: 0 };
+const getMemberImageSrc = (img?: string | null) => {
+	if (!img) return '/img/profile/defaultUser.svg';
+	if (typeof img !== 'string') return '/img/profile/defaultUser.svg';
+	// JWT can return either a full URL, a leading-slash path (public), or a relative upload path.
+	if (img.startsWith('http://') || img.startsWith('https://')) return img;
+	// public assets (Next.js) may be stored with or without leading slash.
+	if (img.startsWith('/img/')) return img;
+	if (img.startsWith('img/')) return `/${img}`;
+	if (img.startsWith('/')) return img;
+	return `${process.env.NEXT_PUBLIC_API_URL}/${img}`;
+};
 
 interface NavItemProps {
 	href: { pathname: string; query: Record<string, string> };
@@ -114,11 +125,13 @@ const MyMenu = () => {
 
 	const logoutHandler = async () => {
 		try {
-			if (await sweetConfirmAlert('Do you want to logout?')) logOut();
+			if (await sweetLogoutConfirmAlert()) logOut();
 		} catch (err: any) {
 			console.log('ERROR, logoutHandler:', err.message);
 		}
 	};
+
+	const memberRoleLabel = user?.memberType === 'AGENT' ? 'SHOP' : user?.memberType ?? '—';
 
 	if (device === 'mobile') {
 		return <div>MY MENU</div>;
@@ -136,7 +149,7 @@ const MyMenu = () => {
 			<Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 3 }}>
 				<Box
 					component="img"
-					src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
+					src={getMemberImageSrc(user?.memberImage)}
 					alt="member-photo"
 					sx={{
 						width: 56,
@@ -170,7 +183,10 @@ const MyMenu = () => {
 								component="span"
 								variant="caption"
 								sx={{
-									display: 'inline-block',
+									display: 'inline-flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									width: 'fit-content',
 									px: 1,
 									py: 0.25,
 									borderRadius: 1,
@@ -178,9 +194,10 @@ const MyMenu = () => {
 									color: '#fff',
 									fontWeight: 700,
 									fontSize: '11px',
+									lineHeight: 1,
 								}}
 							>
-								{user?.memberType}
+								{memberRoleLabel}
 							</Typography>
 						</a>
 					) : (
@@ -188,7 +205,10 @@ const MyMenu = () => {
 							component="span"
 							variant="caption"
 							sx={{
-								display: 'inline-block',
+								display: 'inline-flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								width: 'fit-content',
 								mt: 0.5,
 								px: 1,
 								py: 0.25,
@@ -197,9 +217,10 @@ const MyMenu = () => {
 								color: '#fff',
 								fontWeight: 700,
 								fontSize: '11px',
+								lineHeight: 1,
 							}}
 						>
-							{user?.memberType}
+							{memberRoleLabel}
 						</Typography>
 					)}
 				</Stack>

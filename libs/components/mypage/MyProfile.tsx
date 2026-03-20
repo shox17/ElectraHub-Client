@@ -23,6 +23,16 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	const RED_DELETE = '#c62828';
 	const RED_DELETE_HOVER = '#b71c1c';
 
+	const getMemberImageSrc = (img?: string | null) => {
+		if (!img) return '/img/profile/defaultUser.svg';
+		if (typeof img !== 'string') return '/img/profile/defaultUser.svg';
+		if (img.startsWith('http://') || img.startsWith('https://')) return img;
+		if (img.startsWith('/img/')) return img;
+		if (img.startsWith('img/')) return `/${img}`;
+		if (img.startsWith('/')) return img;
+		return `${process.env.NEXT_PUBLIC_API_URL}/${img}`;
+	};
+
 	/** Normal outlined inputs: reset theme fixed height/notch so labels sit in border; navy border + focus ring */
 	const fieldSx = {
 		bgcolor: '#fff',
@@ -280,9 +290,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 								justifyContent="center"
 							>
 								<img
-									src={
-										updateData?.memberImage ? `${REACT_APP_API_URL}/${updateData?.memberImage}` : '/img/profile/defaultUser.svg'
-									}
+									src={getMemberImageSrc(updateData?.memberImage)}
 									alt=""
 									style={{ width: '100%', height: '100%', objectFit: 'cover' }}
 								/>

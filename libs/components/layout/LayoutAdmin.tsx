@@ -18,6 +18,17 @@ import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
+
+const getMemberImageSrc = (img?: string | null) => {
+	if (!img) return '/img/profile/defaultUser.svg';
+	if (typeof img !== 'string') return '/img/profile/defaultUser.svg';
+	if (img.startsWith('http://') || img.startsWith('https://')) return img;
+	// public assets (Next.js) may be stored with or without leading slash.
+	if (img.startsWith('/img/')) return img;
+	if (img.startsWith('img/')) return `/${img}`;
+	if (img.startsWith('/')) return img;
+	return `${process.env.NEXT_PUBLIC_API_URL}/${img}`;
+};
 const drawerWidth = 280;
 
 const withAdminLayout = (Component: ComponentType) => {
@@ -76,9 +87,7 @@ const withAdminLayout = (Component: ComponentType) => {
 							<Tooltip title="Open settings">
 								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
 									<Avatar
-										src={
-											user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'
-										}
+										src={getMemberImageSrc(user?.memberImage)}
 									/>
 								</IconButton>
 							</Tooltip>
@@ -157,7 +166,7 @@ const withAdminLayout = (Component: ComponentType) => {
 								}}
 							>
 								<Avatar
-									src={user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'}
+									src={getMemberImageSrc(user?.memberImage)}
 								/>
 								<Typography variant={'body2'} p={1} ml={1}>
 									{user?.memberNick} <br />

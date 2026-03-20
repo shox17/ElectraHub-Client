@@ -4,6 +4,7 @@ import { useTranslation } from 'next-i18next';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, logOut, updateUserInfo } from '../auth';
+import { sweetLogoutConfirmAlert } from '../sweetAlert';
 import { userVar, cartVar, getCartFromStorage } from '../../apollo/store';
 import { REACT_APP_API_URL } from '../config';
 import useDeviceDetect from '../hooks/useDeviceDetect';
@@ -27,6 +28,18 @@ import Brightness4Icon from '@mui/icons-material/Brightness4';
 import Brightness7Icon from '@mui/icons-material/Brightness7';
 import { CaretDown } from 'phosphor-react';
 import { useThemeMode } from '../../pages/_app';
+
+const getMemberImageSrc = (img?: string | null) => {
+	if (!img) return '/img/profile/defaultUser.svg';
+	if (typeof img !== 'string') return '/img/profile/defaultUser.svg';
+	// JWT can return either a full URL, a leading-slash path (public), or a relative upload path.
+	if (img.startsWith('http://') || img.startsWith('https://')) return img;
+	// public assets (Next.js) may be stored with or without leading slash.
+	if (img.startsWith('/img/')) return img;
+	if (img.startsWith('img/')) return `/${img}`;
+	if (img.startsWith('/')) return img;
+	return `${process.env.NEXT_PUBLIC_API_URL}/${img}`;
+};
 
 const CATEGORY_LABELS: Record<string, string> = {
 	PHONE: 'Phones',
@@ -97,6 +110,11 @@ const Top = () => {
 	const [logoutAnchor, setLogoutAnchor] = useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
 	const { mode: themeMode, toggleMode: toggleThemeMode } = useThemeMode();
+
+	const handleLogoutClick = useCallback(async () => {
+		setLogoutAnchor(null);
+		if (await sweetLogoutConfirmAlert()) logOut();
+	}, []);
 
 	// Premium header search (home only)
 	const [headerCategory, setHeaderCategory] = useState<string>('All');
@@ -330,10 +348,8 @@ const Top = () => {
 										onClick={(e: any) => setLogoutAnchor(e.currentTarget)}
 									>
 										<img
-											src={
-												user?.memberImage ? `${REACT_APP_API_URL}/${user?.memberImage}` : '/img/profile/defaultUser.svg'
-											}
-											alt=""
+											src={getMemberImageSrc(user?.memberImage)}
+											alt="Member"
 										/>
 									</Box>
 									<Menu
@@ -343,7 +359,7 @@ const Top = () => {
 										anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 										transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 									>
-										<MenuItem onClick={() => logOut()}>
+										<MenuItem onClick={handleLogoutClick}>
 											<Logout fontSize="small" style={{ marginRight: 8 }} />
 											Logout
 										</MenuItem>
@@ -470,14 +486,7 @@ const Top = () => {
 									className="header-premium__account"
 									onClick={(e: any) => setLogoutAnchor(e.currentTarget)}
 								>
-									<img
-										src={
-											user?.memberImage
-												? `${REACT_APP_API_URL}/${user?.memberImage}`
-												: '/img/profile/defaultUser.svg'
-										}
-										alt=""
-									/>
+									<img src={getMemberImageSrc(user?.memberImage)} alt="" />
 								</Box>
 								<Menu
 									anchorEl={logoutAnchor}
@@ -486,7 +495,7 @@ const Top = () => {
 									anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 									transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 								>
-									<MenuItem onClick={() => logOut()}>
+									<MenuItem onClick={handleLogoutClick}>
 										<Logout fontSize="small" style={{ marginRight: 8 }} />
 										Logout
 									</MenuItem>
