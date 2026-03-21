@@ -862,6 +862,18 @@ export const CREATE_COMMENT = gql`
 			createdAt
 			memberId
 			updatedAt
+			parentId
+			replies {
+				_id
+				commentContent
+				commentGroup
+				commentRefId
+				commentStatus
+				createdAt
+				memberId
+				parentId
+				updatedAt
+			}
 		}
 	}
 `;

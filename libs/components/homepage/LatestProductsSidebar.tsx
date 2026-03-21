@@ -4,7 +4,7 @@ import { useQuery } from '@apollo/client';
 import { GET_PRODUCTS } from '../../../apollo/user/query';
 import { useRouter } from 'next/router';
 import StarIcon from '@mui/icons-material/Star';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 import { Direction } from '../../enums/common.enum';
 import { Product } from '../../types/product/product';
@@ -43,7 +43,7 @@ const LatestProductsSidebar = () => {
 						<Box
 							className="trend-products__latest-img"
 							sx={{
-								backgroundImage: `url(${p?.productImages?.[0] ? `${REACT_APP_API_URL}/${p.productImages[0]}` : '/img/banner/header1.png'})`,
+								backgroundImage: `url(${p?.productImages?.[0] ? `${NEXT_PUBLIC_API_URL}/${p.productImages[0]}` : '/img/banner/header1.png'})`,
 							}}
 						/>
 						<Box className="trend-products__latest-body">

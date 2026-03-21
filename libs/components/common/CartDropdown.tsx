@@ -1,23 +1,14 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import {
-	Box,
-	Button,
-	Divider,
-	IconButton,
-	Menu,
-	MenuItem,
-	Stack,
-	Typography,
-} from '@mui/material';
+import { Box, Button, Divider, IconButton, Menu, MenuItem, Stack, Typography } from '@mui/material';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import useBasket from '../../hooks/useBasket';
 import { CartItem } from '../../types/cart/cart';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 
 const NAVY = '#1e3a5f';
@@ -45,9 +36,9 @@ const CartDropdown: React.FC = () => {
 		setAnchorEl(null);
 	};
 
-	const handlePlaceOrder = () => {
+	const handleProceedToCheckout = () => {
 		handleClose();
-		router.push('/checkout');
+		void router.push('/checkout');
 	};
 
 	const handleClearCart = (e: React.MouseEvent) => {
@@ -151,7 +142,7 @@ const CartDropdown: React.FC = () => {
 						</Box>
 					) : (
 						cartItems.map((item: CartItem) => {
-							const imagePath = item.image ? `${REACT_APP_API_URL}/${item.image}` : '/img/banner/header1.png';
+							const imagePath = item.image ? `${NEXT_PUBLIC_API_URL}/${item.image}` : '/img/banner/header1.png';
 							const subtotal = item.productPrice * item.quantity;
 							return (
 								<MenuItem
@@ -206,7 +197,7 @@ const CartDropdown: React.FC = () => {
 											<Stack direction="row" alignItems="center" spacing={0.5}>
 												<IconButton
 													size="small"
-													onClick={(e) => {
+													onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
 														e.stopPropagation();
 														onRemove(item);
 													}}
@@ -224,7 +215,7 @@ const CartDropdown: React.FC = () => {
 												</Typography>
 												<IconButton
 													size="small"
-													onClick={(e) => {
+													onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
 														e.stopPropagation();
 														onAdd(item);
 													}}
@@ -241,7 +232,7 @@ const CartDropdown: React.FC = () => {
 									</Stack>
 									<IconButton
 										size="small"
-										onClick={(e) => {
+										onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
 											e.stopPropagation();
 											onDelete(item);
 										}}
@@ -287,7 +278,7 @@ const CartDropdown: React.FC = () => {
 								<Button
 									variant="contained"
 									fullWidth
-									onClick={handlePlaceOrder}
+									onClick={handleProceedToCheckout}
 									sx={{
 										py: 1.25,
 										bgcolor: NAVY,
@@ -295,7 +286,7 @@ const CartDropdown: React.FC = () => {
 										'&:hover': { bgcolor: NAVY_HOVER },
 									}}
 								>
-									Place Order
+									Proceed to Checkout
 								</Button>
 								<Button
 									variant="outlined"

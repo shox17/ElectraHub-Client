@@ -3,7 +3,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { Product } from '../../types/product/product';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { ProductCardContent } from './ProductCardContent';
 
 interface ProductCardType {
@@ -19,7 +19,7 @@ const ProductCard = (props: ProductCardType) => {
 	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const imagePath = product?.productImages?.[0]
-		? `${REACT_APP_API_URL}/${product.productImages[0]}`
+		? `${NEXT_PUBLIC_API_URL}/${product.productImages[0]}`
 		: '/img/banner/header1.png';
 
 	if (device === 'mobile') {

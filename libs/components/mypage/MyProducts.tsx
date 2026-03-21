@@ -10,7 +10,7 @@ import { userVar } from '../../../apollo/store';
 import { useRouter } from 'next/router';
 import { UPDATE_MY_PRODUCT } from '../../../apollo/user/mutation';
 import { GET_SHOP_PROPERTIES } from '../../../apollo/user/query';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 import { sweetConfirmAlert, sweetErrorHandling } from '../../sweetAlert';
 import Moment from 'react-moment';
@@ -223,7 +223,7 @@ const MyProducts: NextPage = () => {
 					<Stack gap={2}>
 						{products.map((product: Product) => {
 							const imageUrl = product?.productImages?.[0]
-								? `${REACT_APP_API_URL}/${product.productImages[0]}`
+								? `${NEXT_PUBLIC_API_URL}/${product.productImages[0]}`
 								: '';
 							const isActive = product?.productStatus === ProductStatus.ACTIVE;
 

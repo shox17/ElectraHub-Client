@@ -17,7 +17,7 @@ import { LIKE_TARGET_BOARD_ARTICLE } from '../../../apollo/user/mutation';
 import { GET_BOARD_ARTICLES } from '../../../apollo/user/query';
 import { Message } from '../../enums/common.enum';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
-import { Messages, REACT_APP_API_URL } from '../../config';
+import { Messages, NEXT_PUBLIC_API_URL } from '../../config';
 import Moment from 'react-moment';
 import { BoardArticleCategory } from '../../enums/board-article.enum';
 
@@ -174,11 +174,11 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 						<Stack gap={2}>
 							{boardArticles.map((boardArticle: BoardArticle) => {
 								const imagePath = boardArticle?.articleImage
-									? `${REACT_APP_API_URL}/${boardArticle?.articleImage}`
+									? `${NEXT_PUBLIC_API_URL}/${boardArticle?.articleImage}`
 									: '/img/community/communityImg.png';
 
 								const authorImage = boardArticle?.memberData?.memberImage
-									? `${REACT_APP_API_URL}/${boardArticle.memberData.memberImage}`
+									? `${NEXT_PUBLIC_API_URL}/${boardArticle.memberData.memberImage}`
 									: '/img/profile/defaultUser.svg';
 
 								const authorId = boardArticle?.memberData?._id as string | undefined;
@@ -269,7 +269,7 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 													alignItems="center"
 													gap={1}
 													sx={{ cursor: 'pointer' }}
-													onClick={(e) => {
+													onClick={(e: React.MouseEvent<HTMLDivElement>) => {
 														e.stopPropagation();
 														if (!authorId) return;
 														if (isCurrentUser) router.push('/mypage');
@@ -323,7 +323,7 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 												<Box display="flex" alignItems="center" gap={0.5}>
 													<IconButton
 														size="small"
-														onClick={(e) => likeBoardArticleHandler(e, user, boardArticle?._id as string)}
+														onClick={(e: React.MouseEvent<HTMLButtonElement>) => likeBoardArticleHandler(e, user, boardArticle?._id as string)}
 														sx={{
 															p: 0.25,
 															color: 'text.secondary',
@@ -353,7 +353,7 @@ const MyArticles: NextPage = ({ initialInput, ...props }: T) => {
 														size="small"
 														variant="contained"
 														startIcon={<EditIcon sx={{ fontSize: 18 }} />}
-														onClick={(e) => {
+														onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
 															e.stopPropagation();
 															router.push({
 																pathname: '/mypage',

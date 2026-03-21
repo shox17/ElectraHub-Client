@@ -10,7 +10,7 @@ import { formatterStr } from '../../utils';
 import Moment from 'react-moment';
 import { useRouter } from 'next/router';
 import { ProductStatus } from '../../enums/product.enum';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 
 interface ProductCardProps {
 	product: Product;
@@ -60,7 +60,7 @@ export const ProductCard = (props: ProductCardProps) => {
 		return (
 			<Stack className="property-card-box">
 				<Stack className="image-box" onClick={() => pushProductDetail(product?._id)}>
-					<img src={product?.productImages?.[0] ? `${REACT_APP_API_URL}/${product.productImages[0]}` : ''} alt="" />
+					<img src={product?.productImages?.[0] ? `${NEXT_PUBLIC_API_URL}/${product.productImages[0]}` : ''} alt="" />
 				</Stack>
 				<Stack className="information-box" onClick={() => pushProductDetail(product?._id)}>
 					<Typography className="name">{product.productTitle}</Typography>
@@ -78,7 +78,7 @@ export const ProductCard = (props: ProductCardProps) => {
 					{myFavorites && likeProductHandler && user ? (
 						<IconButton
 							size="small"
-							onClick={(e) => {
+							onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
 								e.stopPropagation();
 								likeProductHandler(user, product._id);
 							}}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Stack, Box, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Product } from '../../types/product/product';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { useQuery } from '@apollo/client';
 import { GET_PRODUCTS } from '../../../apollo/user/query';
 import { T } from '../../types/common';
@@ -49,7 +49,7 @@ const LatestProducts = () => {
 								<Box
 									className="latest-products__img"
 									sx={{
-										backgroundImage: `url(${p?.productImages?.[0] ? `${REACT_APP_API_URL}/${p.productImages[0]}` : '/img/banner/header1.png'})`,
+										backgroundImage: `url(${p?.productImages?.[0] ? `${NEXT_PUBLIC_API_URL}/${p.productImages[0]}` : '/img/banner/header1.png'})`,
 									}}
 								/>
 								<Box className="latest-products__body">
@@ -85,7 +85,7 @@ const LatestProducts = () => {
 							<Box
 								className="latest-products__img"
 								sx={{
-									backgroundImage: `url(${p?.productImages?.[0] ? `${REACT_APP_API_URL}/${p.productImages[0]}` : '/img/banner/header1.png'})`,
+									backgroundImage: `url(${p?.productImages?.[0] ? `${NEXT_PUBLIC_API_URL}/${p.productImages[0]}` : '/img/banner/header1.png'})`,
 								}}
 							/>
 							<Box className="latest-products__body">

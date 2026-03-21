@@ -19,6 +19,10 @@
   "Community Detail": "Детали сообщества",
   "Login/Signup": "Вход / Регистрация",
   "Member Page": "Страница участника",
+  "Article": "Статья",
+  "Read the full post and join the discussion below.": "Читайте публикацию полностью и присоединяйтесь к обсуждению ниже.",
+  "Member Profile": "Профиль участника",
+  "View their products, posts, followers, and followings": "Товары, публикации, подписчики и подписки",
   "Products": "Товары",
   "Explore our curated collection": "Изучите нашу подборку",
   "Shops": "Магазины",
@@ -62,5 +66,7 @@
   "Quality Guarantee": "Гарантия качества",
   "Premium verified products": "Проверенные товары",
   "Trusted Sellers": "Проверенные продавцы",
-  "Verified shop partners": "Проверенные магазины"
+  "Verified shop partners": "Проверенные магазины",
+  "Checkout": "Оформление заказа",
+  "Complete your delivery details and confirm your order": "Укажите адрес доставки и подтвердите заказ"
 }

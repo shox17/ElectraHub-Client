@@ -159,16 +159,16 @@ export const updateUserInfo = (jwtToken: string) => {
 		memberBlocks: claims.memberBlocks ?? 0,
 	});
 
-	// Fallback: some JWTs don’t contain the latest `memberImage` even if the DB has it.
-	// If the token gives us the default (or empty), fetch the current member once.
-	const shouldFetchImage =
+	// Fallback: some JWTs omit latest `memberImage` or `memberPhone` even if the DB has them.
+	const shouldFetchMember =
 		claims.memberImage === null ||
 		claims.memberImage === undefined ||
 		claims.memberImage === '' ||
 		claims.memberImage === 'default' ||
-		claims.memberImage === '/img/profile/defaultUser.svg';
+		claims.memberImage === '/img/profile/defaultUser.svg' ||
+		!String(claims.memberPhone ?? '').trim();
 
-	if (shouldFetchImage && claims._id) {
+	if (shouldFetchMember && claims._id) {
 		const apolloClient = initializeApollo();
 		void apolloClient
 			.query({
@@ -178,14 +178,18 @@ export const updateUserInfo = (jwtToken: string) => {
 			})
 			.then((res) => {
 				const member = res?.data?.getMember;
-				if (!member?.memberImage) return;
+				if (!member) return;
+				const prev = userVar();
 				userVar({
-					...userVar(),
-					memberImage: member.memberImage,
+					...prev,
+					...(member.memberImage ? { memberImage: member.memberImage } : {}),
+					...(!String(prev.memberPhone ?? '').trim() && member.memberPhone
+						? { memberPhone: member.memberPhone }
+						: {}),
 				});
 			})
 			.catch(() => {
-				// If fetch fails, keep the JWT/default value.
+				// If fetch fails, keep the JWT values.
 			});
 	}
 };

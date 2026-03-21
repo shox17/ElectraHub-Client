@@ -9,6 +9,7 @@ import { userVar } from '../../../apollo/store';
 import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, updateUserInfo } from '../../auth';
 import Chat from '../Chat';
+import ScrollToTopButton from '../common/ScrollToTopButton';
 import HomeHero from '../homepage/HomeHero';
 import BrandsMarquee from '../homepage/BrandsMarquee';
 import 'swiper/css';
@@ -44,6 +45,8 @@ const withLayoutMain = (Component: any) => {
 							<Component {...props} />
 						</Stack>
 
+						<ScrollToTopButton />
+
 						<Stack id={'footer'}>
 							<Footer />
 						</Stack>
@@ -71,6 +74,7 @@ const withLayoutMain = (Component: any) => {
 						</Stack>
 
 						<Chat />
+						<ScrollToTopButton />
 
 						<Stack id={'footer'}>
 							<Footer />

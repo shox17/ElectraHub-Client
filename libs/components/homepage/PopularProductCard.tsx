@@ -3,7 +3,7 @@ import { Stack, Box, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Product } from '../../types/product/product';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import { REACT_APP_API_URL, topProductRank } from '../../config';
+import { NEXT_PUBLIC_API_URL, topProductRank } from '../../config';
 import { useRouter } from 'next/router';
 import { formatterStr } from '../../utils';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
@@ -22,7 +22,7 @@ const PopularProductCard = (props: PopularProductCardProps) => {
 	const imageUrl = useMemo(() => {
 		const img = product?.productImages?.[0];
 		if (!img) return '/img/banner/header1.png';
-		return `${REACT_APP_API_URL}/${img}`;
+		return `${NEXT_PUBLIC_API_URL}/${img}`;
 	}, [product?.productImages]);
 
 	const NAVY = '#1e3a5f';

@@ -1,8 +1,17 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
+	async redirects() {
+		return [
+			{
+				source: '/notifications/:id',
+				destination: '/mypage?category=notifications',
+				permanent: false,
+			},
+		];
+	},
 	env: {
-		REACT_APP_API_URL: process.env.REACT_APP_API_URL,
+		NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
 		REACT_APP_API_GRAPHQL_URL: process.env.REACT_APP_API_GRAPHQL_URL,
 		REACT_APP_API_WS: process.env.REACT_APP_API_WS,
 	},

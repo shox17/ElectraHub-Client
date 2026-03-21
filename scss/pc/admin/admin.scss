@@ -1,3 +1,17 @@
+/* Navy admin shell (LayoutAdmin) — avoid legacy #bunker / drawer width clashes */
+#pc-wrap.admin-navy {
+  #bunker {
+    width: auto !important;
+    margin-left: 0 !important;
+    padding: 0 !important;
+    align-items: stretch;
+  }
+  .MuiAppBar-root {
+    background: #fff !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+}
+
 #pc-wrap {
   .MuiAppBar-root {
     height: 64px;

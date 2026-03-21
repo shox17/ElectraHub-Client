@@ -119,6 +119,46 @@ export const sweetLogoutConfirmAlert = (): Promise<boolean> => {
 	).then((response) => !!response?.isConfirmed);
 };
 
+const ORDER_CONFIRM_ICON_SVG = `
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.15.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12L8.1 13h7.45c.75 0 1.41-.41 1.75-1.03L21.7 4H5.21l-.94-2H1zm16 16c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="#1e3a5f"/>
+</svg>`;
+
+/** After order is created: choose Pay (checkout) or Cancel order — same premium modal style as logout. */
+export type PostOrderChoice = 'pay' | 'cancel' | 'dismiss';
+
+export const sweetPostOrderConfirmAlert = (): Promise<PostOrderChoice> => {
+	return Swal.fire(
+		mergePremium({
+			icon: false,
+			title: 'Order created',
+			text: 'Cancel this order or complete payment.',
+			showCancelButton: true,
+			showConfirmButton: true,
+			confirmButtonText: 'Pay',
+			cancelButtonText: 'Cancel order',
+			focusCancel: true,
+			reverseButtons: true,
+			customClass: {
+				popup: 'swal-logout-popup',
+			},
+			didOpen: (popup) => {
+				const title = popup.querySelector('.swal2-title');
+				if (title && !popup.querySelector('.swal-order-confirm-icon')) {
+					const wrap = document.createElement('div');
+					wrap.className = 'swal-order-confirm-icon swal-logout-icon';
+					wrap.innerHTML = ORDER_CONFIRM_ICON_SVG;
+					title.parentNode?.insertBefore(wrap, title);
+				}
+			},
+		}),
+	).then((result) => {
+		if (result.isConfirmed) return 'pay';
+		if (result.dismiss === Swal.DismissReason.cancel) return 'cancel';
+		return 'dismiss';
+	});
+};
+
 export const sweetLoginConfirmAlert = (msg: string): Promise<boolean> => {
 	return Swal.fire(
 		mergePremium({

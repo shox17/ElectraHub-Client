@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import { FollowInquiry } from '../../types/follow/follow.input';
 import { useQuery, useReactiveVar } from '@apollo/client';
 import { Following } from '../../types/follow/follow';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import PeopleIcon from '@mui/icons-material/People';
@@ -175,7 +175,7 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 					<Stack gap={2}>
 						{memberFollowings.map((following: Following) => {
 							const imagePath = following?.followingData?.memberImage
-								? `${REACT_APP_API_URL}/${following.followingData.memberImage}`
+								? `${NEXT_PUBLIC_API_URL}/${following.followingData.memberImage}`
 								: '/img/profile/defaultUser.svg';
 							const isFollowing = following.meFollowed?.[0]?.myFollowing === true;
 							const isLiked = following?.meLiked?.[0]?.myFavorite === true;
@@ -240,7 +240,7 @@ const MemberFollowings = (props: MemberFollowingsProps) => {
 												</Typography>
 												<Box
 													component="span"
-													onClick={(e: any) => {
+													onClick={(e: React.MouseEvent<HTMLSpanElement>) => {
 														e.stopPropagation();
 														if (memberId) handleLike(memberId);
 													}}

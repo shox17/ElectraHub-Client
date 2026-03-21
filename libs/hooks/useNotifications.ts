@@ -54,7 +54,7 @@ function buildNotificationsInput(filter?: NotificationFilter): NotificationsInqu
 	};
 }
 
-/** Fetch recent notifications; dropdown shows unread first, fallback to list. */
+/** Fetch notifications for the given filter (ALL / UNREAD / ARCHIVED). */
 export function useNotifications(filter?: NotificationFilter) {
 	const client = useApolloClient();
 	const socket = useReactiveVar(socketVar);

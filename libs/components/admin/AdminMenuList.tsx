@@ -1,168 +1,273 @@
-import React, { useEffect, useState } from 'react';
-import { useRouter, withRouter } from 'next/router';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/router';
 import Link from 'next/link';
-import { List, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
-import Collapse from '@mui/material/Collapse';
-import Typography from '@mui/material/Typography';
+import {
+	List,
+	ListItemButton,
+	ListItemIcon,
+	ListItemText,
+	Collapse,
+	Box,
+	Typography,
+} from '@mui/material';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { ChatsCircle, Headset, User, UserCircleGear } from 'phosphor-react';
-import cookies from 'js-cookie';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
+import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
+import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
+import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
 
-const AdminMenuList = (props: any) => {
+const NAVY_ACTIVE_BG = 'rgba(255,255,255,0.1)';
+const NAVY_HOVER = 'rgba(255,255,255,0.06)';
+const NAVY_MUTED = 'rgba(226, 232, 240, 0.65)';
+const ACCENT = 'rgba(255, 255, 255, 0.95)';
+
+const SectionLabel = ({ children }: { children: React.ReactNode }) => (
+	<Typography
+		component="div"
+		sx={{
+			px: 2,
+			pt: 2,
+			pb: 0.75,
+			fontSize: 10,
+			fontWeight: 700,
+			letterSpacing: '0.14em',
+			color: 'rgba(226, 232, 240, 0.45)',
+			textTransform: 'uppercase',
+		}}
+	>
+		{children}
+	</Typography>
+);
+
+const AdminMenuList = () => {
 	const router = useRouter();
-	const device = useDeviceDetect();
-	const [mobileLayout, setMobileLayout] = useState(false);
-	const [openSubMenu, setOpenSubMenu] = useState('Users');
-	const [openMenu, setOpenMenu] = useState(typeof window === 'object' ? cookies.get('admin_menu') === 'true' : false);
-	const [clickMenu, setClickMenu] = useState<any>([]);
-	const [clickSubMenu, setClickSubMenu] = useState('');
+	const pathname = router.pathname;
 
-	const {
-		router: { pathname },
-	} = props;
+	const initialOpen = useMemo(() => {
+		if (pathname.includes('/properties')) return 'Products';
+		if (pathname.includes('/community')) return 'Community';
+		if (pathname.includes('/cs')) return 'Support';
+		return '';
+	}, [pathname]);
 
-	const pathnames = pathname.split('/').filter((x: any) => x);
+	const [openSection, setOpenSection] = useState<string>(initialOpen);
 
-	/** LIFECYCLES **/
 	useEffect(() => {
-		if (device === 'mobile') setMobileLayout(true);
+		setOpenSection(initialOpen);
+	}, [initialOpen]);
 
-		switch (pathnames[1]) {
-			case 'properties':
-				setClickMenu(['Properties']);
-				break;
-			case 'community':
-				setClickMenu(['Community']);
-				break;
-			case 'cs':
-				setClickMenu(['Cs']);
-				break;
-			default:
-				setClickMenu(['Users']);
-				break;
-		}
+	const isActivePath = (href: string) => pathname === href || pathname.startsWith(href + '/');
 
-		switch (pathnames[2]) {
-			case 'logs':
-				setClickSubMenu('Logs');
-				break;
-			case 'inquiry':
-				setClickSubMenu('1:1 Inquiry');
-				break;
-			case 'notice':
-				setClickSubMenu('Notice');
-				break;
-			case 'faq':
-				setClickSubMenu('FAQ');
-				break;
-			case 'board_create':
-				setClickSubMenu('Board Create');
-				break;
-			default:
-				setClickSubMenu('List');
-				break;
-		}
-	}, []);
-
-	/** HANDLERS **/
-	const subMenuChangeHandler = (target: string) => {
-		if (clickMenu.find((item: string) => item === target)) {
-			// setOpenSubMenu('');
-			setClickMenu(clickMenu.filter((menu: string) => target !== menu));
-		} else {
-			// setOpenSubMenu(target);
-			setClickMenu([...clickMenu, target]);
-		}
-	};
-
-	const menu_set = [
+	const menuSections = [
 		{
-			title: 'Users',
-			icon: <User size={20} color="#bdbdbd" weight="fill" />,
-			on_click: () => subMenuChangeHandler('Users'),
+			id: 'Products',
+			label: 'Products',
+			icon: Inventory2OutlinedIcon,
+			items: [{ label: 'Listings', href: '/_admin/properties' }],
 		},
 		{
-			title: 'Properties',
-			icon: <UserCircleGear size={20} color="#bdbdbd" weight="fill" />,
-			on_click: () => subMenuChangeHandler('Properties'),
+			id: 'Community',
+			label: 'Community',
+			icon: ForumOutlinedIcon,
+			items: [{ label: 'Posts', href: '/_admin/community' }],
 		},
 		{
-			title: 'Community',
-			icon: <ChatsCircle size={20} color="#bdbdbd" weight="fill" />,
-			on_click: () => subMenuChangeHandler('Community'),
-		},
-		{
-			title: 'Cs',
-			icon: <Headset size={20} color="#bdbdbd" weight="fill" />,
-			on_click: () => subMenuChangeHandler('Cs'),
+			id: 'Support',
+			label: 'Support',
+			icon: SupportAgentOutlinedIcon,
+			items: [
+				{ label: 'FAQ', href: '/_admin/cs/faq' },
+				{ label: 'Notice', href: '/_admin/cs/notice' },
+			],
 		},
 	];
 
-	const sub_menu_set: any = {
-		Users: [{ title: 'List', url: '/_admin/users' }],
-		Properties: [{ title: 'List', url: '/_admin/properties' }],
-		Community: [{ title: 'List', url: '/_admin/community' }],
-		Cs: [
-			{ title: 'FAQ', url: '/_admin/cs/faq' },
-			{ title: 'Notice', url: '/_admin/cs/notice' },
-		],
-	};
+	/* Dashboard links to member hub; treat /_admin/users as home */
+	const dashboardActive =
+		pathname === '/_admin' || pathname === '/_admin/' || pathname === '/_admin/users';
 
 	return (
-		<>
-			{menu_set.map((item, index) => (
-				<List className={'menu_wrap'} key={index} disablePadding>
+		<Box
+			sx={{
+				flex: 1,
+				display: 'flex',
+				flexDirection: 'column',
+				py: 0.5,
+				overflow: 'auto',
+				'&::-webkit-scrollbar': { width: 6 },
+				'&::-webkit-scrollbar-thumb': {
+					background: 'rgba(255,255,255,0.12)',
+					borderRadius: 3,
+				},
+			}}
+		>
+			<SectionLabel>Overview</SectionLabel>
+			<List disablePadding sx={{ px: 1.5 }}>
+				<Link href="/_admin/users" style={{ textDecoration: 'none', color: 'inherit' }}>
 					<ListItemButton
-						onClick={item.on_click}
-						component={'li'}
-						className={clickMenu[0] === item.title ? 'menu on' : 'menu'}
 						sx={{
-							minHeight: 48,
-							justifyContent: openMenu ? 'initial' : 'center',
-							px: 2.5,
+							position: 'relative',
+							borderRadius: 2,
+							mb: 0.5,
+							py: 1.35,
+							px: 1.5,
+							overflow: 'hidden',
+							bgcolor: dashboardActive ? NAVY_ACTIVE_BG : 'transparent',
+							'&::before':
+								dashboardActive ?
+									{
+										content: '""',
+										position: 'absolute',
+										left: 0,
+										top: 10,
+										bottom: 10,
+										width: 3,
+										borderRadius: '0 4px 4px 0',
+										background: ACCENT,
+										boxShadow: '0 0 12px rgba(255,255,255,0.35)',
+									}
+								:	{},
+							'&:hover': { bgcolor: dashboardActive ? NAVY_ACTIVE_BG : NAVY_HOVER },
 						}}
 					>
 						<ListItemIcon
 							sx={{
-								minWidth: 0,
-								mr: openMenu ? 3 : 'auto',
-								justifyContent: 'center',
+								minWidth: 42,
+								color: dashboardActive ? '#fff' : NAVY_MUTED,
+								'& .MuiSvgIcon-root': { fontSize: 22 },
 							}}
 						>
-							{item.icon}
+							<DashboardOutlinedIcon />
 						</ListItemIcon>
-						<ListItemText>{item.title}</ListItemText>
-						{clickMenu.find((menu: string) => item.title === menu) ? <ExpandLess /> : <ExpandMore />}
+						<ListItemText
+							primary="Dashboard"
+							primaryTypographyProps={{
+								fontSize: 14,
+								fontWeight: dashboardActive ? 600 : 500,
+								letterSpacing: '-0.02em',
+								color: dashboardActive ? '#fff' : NAVY_MUTED,
+							}}
+						/>
 					</ListItemButton>
-					<Collapse
-						in={!!clickMenu.find((menu: string) => menu === item.title)}
-						className="menu"
-						timeout="auto"
-						component="li"
-						unmountOnExit
-					>
-						<List className="menu-list" disablePadding>
-							{sub_menu_set[item.title] &&
-								sub_menu_set[item.title].map((sub: any, i: number) => (
-									<Link href={sub.url} shallow={true} replace={true} key={i}>
-										<ListItemButton
-											component="li"
-											className={clickMenu[0] === item.title && clickSubMenu === sub.title ? 'li on' : 'li'}
-										>
-											<Typography variant={sub.title} component={'span'}>
-												{sub.title}
-											</Typography>
-										</ListItemButton>
-									</Link>
-								))}
-						</List>
-					</Collapse>
-				</List>
-			))}
-		</>
+				</Link>
+			</List>
+
+			<SectionLabel>Management</SectionLabel>
+
+			{menuSections.map((section) => {
+				const Icon = section.icon;
+				const sectionOpen = openSection === section.id;
+				const childActive = section.items.some((it) => isActivePath(it.href));
+
+				return (
+					<List key={section.id} disablePadding sx={{ px: 1.5, pb: 0.5 }}>
+						<ListItemButton
+							onClick={() => setOpenSection(sectionOpen ? '' : section.id)}
+							sx={{
+								position: 'relative',
+								borderRadius: 2,
+								mb: 0.25,
+								py: 1.35,
+								px: 1.5,
+								overflow: 'hidden',
+								bgcolor:
+									childActive && sectionOpen ? NAVY_ACTIVE_BG
+									: childActive && !sectionOpen ? NAVY_HOVER
+									: 'transparent',
+								'&::before':
+									childActive && sectionOpen ?
+										{
+											content: '""',
+											position: 'absolute',
+											left: 0,
+											top: 10,
+											bottom: 10,
+											width: 3,
+											borderRadius: '0 4px 4px 0',
+											background: ACCENT,
+											boxShadow: '0 0 12px rgba(255,255,255,0.35)',
+										}
+									:	{},
+								'&:hover': { bgcolor: NAVY_HOVER },
+							}}
+						>
+							<ListItemIcon
+								sx={{
+									minWidth: 42,
+									color: childActive ? '#fff' : NAVY_MUTED,
+									'& .MuiSvgIcon-root': { fontSize: 22 },
+								}}
+							>
+								<Icon />
+							</ListItemIcon>
+							<ListItemText
+								primary={section.label}
+								primaryTypographyProps={{
+									fontSize: 14,
+									fontWeight: childActive ? 600 : 500,
+									letterSpacing: '-0.02em',
+									color: childActive ? '#fff' : NAVY_MUTED,
+								}}
+							/>
+							{sectionOpen ?
+								<ExpandLess sx={{ color: NAVY_MUTED, fontSize: 22, opacity: 0.85 }} />
+							:	<ExpandMore sx={{ color: NAVY_MUTED, fontSize: 22, opacity: 0.85 }} />}
+						</ListItemButton>
+						<Collapse in={sectionOpen} timeout="auto" unmountOnExit>
+							<List component="div" disablePadding sx={{ pl: 0.5, pr: 0.5, pb: 1, pt: 0.25 }}>
+								{section.items.map((sub) => {
+									const active = pathname === sub.href;
+									return (
+										<Link key={sub.href} href={sub.href} style={{ textDecoration: 'none', color: 'inherit' }}>
+											<ListItemButton
+												sx={{
+													position: 'relative',
+													borderRadius: 1.75,
+													py: 1,
+													pl: 5.5,
+													pr: 1.5,
+													bgcolor: active ? 'rgba(255,255,255,0.08)' : 'transparent',
+													'&::before':
+														active ?
+															{
+																content: '""',
+																position: 'absolute',
+																left: 18,
+																top: '50%',
+																transform: 'translateY(-50%)',
+																width: 6,
+																height: 6,
+																borderRadius: '50%',
+																background: '#fff',
+																boxShadow: '0 0 10px rgba(255,255,255,0.5)',
+															}
+														:	{},
+													'&:hover': { bgcolor: active ? 'rgba(255,255,255,0.1)' : NAVY_HOVER },
+												}}
+											>
+												<Typography
+													variant="body2"
+													sx={{
+														fontSize: 13,
+														fontWeight: active ? 600 : 450,
+														letterSpacing: '-0.01em',
+														color: active ? '#fff' : 'rgba(226,232,240,0.75)',
+													}}
+												>
+													{sub.label}
+												</Typography>
+											</ListItemButton>
+										</Link>
+									);
+								})}
+							</List>
+						</Collapse>
+					</List>
+				);
+			})}
+		</Box>
 	);
 };
 
-export default withRouter(AdminMenuList);
+export default AdminMenuList;

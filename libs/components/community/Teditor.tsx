@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Box, Button, Chip, FormControl, MenuItem, Stack, Typography, Select, TextField, SelectChangeEvent } from '@mui/material';
 import { BoardArticleCategory, ArticleGroup } from '../../enums/board-article.enum';
 import { getJwtToken } from '../../auth';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import '@toast-ui/editor/dist/toastui-editor.css';
@@ -12,6 +12,7 @@ import { sweetErrorHandling, sweetTopSuccessAlert } from '../../sweetAlert';
 import { Message } from '../../enums/common.enum';
 import dynamic from 'next/dynamic';
 import { GET_BOARD_ARTICLE } from '../../../apollo/user/query';
+import { BoardArticleUpdate } from '../../types/board-article/board-article.update';
 
 // Next.js가 ref를 삼키는 것을 방지하기 위해 커스텀 래퍼를 만듭니다.
 // We create a custom wrapper to prevent Next.js from swallowing the ref.
@@ -115,7 +116,7 @@ const TuiEditor = ({ articleId }: TuiEditorProps) => {
             
             setArticleImage(responseImage);
 
-            return `${REACT_APP_API_URL}/${responseImage}`;
+            return `${NEXT_PUBLIC_API_URL}/${responseImage}`;
         } catch (err: any) {
             console.error('Error, uploadImage:', err);
             alert(`Image upload failed: ${err.message}`);
@@ -161,7 +162,7 @@ const TuiEditor = ({ articleId }: TuiEditorProps) => {
                 throw new Error(Message.INSERT_ALL_INPUTS);
             }
 
-			const payload = {
+			const createPayload = {
 				articleTitle,
 				articleContent,
 				articleImage,
@@ -171,19 +172,26 @@ const TuiEditor = ({ articleId }: TuiEditorProps) => {
 			};
 
 			if (isEdit && articleId) {
+				/* BoardArticleUpdate (server) allows only _id, title, content, image, tags, status — not category/group */
+				const updateInput: BoardArticleUpdate = {
+					_id: articleId,
+					articleTitle: articleTitle.trim(),
+					articleContent,
+					articleTags: articleTags ?? [],
+				};
+				if (articleImage) {
+					updateInput.articleImage = articleImage;
+				}
 				await updateBoardArticle({
 					variables: {
-						input: {
-							_id: articleId,
-							...payload,
-						},
+						input: updateInput,
 					},
 				});
 				await sweetTopSuccessAlert('Article is updated successfully', 700);
 			} else {
 				await createboardArticle({
 					variables: {
-						input: payload,
+						input: createPayload,
 					},
 				});
 				await sweetTopSuccessAlert('Article is created successfully', 700);

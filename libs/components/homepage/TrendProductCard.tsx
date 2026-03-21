@@ -6,7 +6,7 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import StarIcon from '@mui/icons-material/Star';
 import { Product } from '../../types/product/product';
-import { REACT_APP_API_URL, topProductRank } from '../../config';
+import { NEXT_PUBLIC_API_URL, topProductRank } from '../../config';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
@@ -26,7 +26,7 @@ const TrendProductCard = (props: TrendProductCardProps) => {
 	const [isHovered, setIsHovered] = useState(false);
 
 	const imagePath = product?.productImages?.[0]
-		? `${REACT_APP_API_URL}/${product.productImages[0]}`
+		? `${NEXT_PUBLIC_API_URL}/${product.productImages[0]}`
 		: '/img/banner/header1.png';
 
 	const goToDetail = () => router.push(`/product/detail?id=${product._id}`);

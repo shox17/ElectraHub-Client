@@ -1013,6 +1013,45 @@ export const GET_COMMENTS = gql`
 					memberId
 					parentId
 					updatedAt
+					memberData {
+						_id
+						accessToken
+						createdAt
+						deletedAt
+						memberAddress
+						memberArticles
+						memberAuthType
+						memberBlocks
+						memberComments
+						memberDesc
+						memberFollowers
+						memberFollowings
+						memberFullName
+						memberImage
+						memberLikes
+						memberNick
+						memberPhone
+						memberPoints
+						memberProducts
+						memberRank
+						memberStatus
+						memberType
+						memberViews
+						memberWarnings
+						updatedAt
+						shopProfile {
+							deliveryAvailable
+							isVerified
+							pickupAvailable
+							ratingAvg
+							shopAddress
+							shopBusinessNumber
+							shopCity
+							shopName
+							totalReviews
+							verifiedAt
+						}
+					}
 				}
 				memberData {
 					_id

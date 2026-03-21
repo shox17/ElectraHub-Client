@@ -22,6 +22,8 @@ import { Messages } from '../../libs/config';
 import MyProducts from '../../libs/components/mypage/MyProducts';
 import AddNewProducts from '../../libs/components/mypage/AddNewProducts';
 import Notifications from '../../libs/components/mypage/Notifications';
+import MyOrders from '../../libs/components/mypage/MyOrders';
+import ShopOrders from '../../libs/components/mypage/ShopOrders';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -44,6 +46,24 @@ const MyPage: NextPage = () => {
 	useEffect(() => {
 		if (!user?._id) router.push('/').then();
 	}, [user]);
+
+	/** Route buyers away from shop orders, shops away from my orders; admins away from my orders. */
+	useEffect(() => {
+		if (!router.isReady || !user?._id) return;
+		const cat = String(category ?? '');
+		if (cat === 'myOrders' && user.memberType === 'ADMIN') {
+			router.replace({ pathname: '/mypage', query: { category: 'myProfile' } }, undefined, { shallow: true }).then();
+			return;
+		}
+		if (cat === 'shopOrders' && user.memberType !== 'AGENT') {
+			const fallback = user.memberType === 'ADMIN' ? 'myProfile' : 'myOrders';
+			router.replace({ pathname: '/mypage', query: { category: fallback } }, undefined, { shallow: true }).then();
+			return;
+		}
+		if (cat === 'myOrders' && user.memberType === 'AGENT') {
+			router.replace({ pathname: '/mypage', query: { category: 'shopOrders' } }, undefined, { shallow: true }).then();
+		}
+	}, [router.isReady, category, user?._id, user?.memberType, router]);
 
 	/** HANDLERS **/
 		const subscribeHandler = async (id: string, refetch: any, query: any) => {
@@ -121,6 +141,10 @@ const MyPage: NextPage = () => {
 									{category === 'myProducts' && <MyProducts />}
 									{category === 'myFavorites' && <MyFavorites />}
 									{category === 'notifications' && <Notifications />}
+									{category === 'myOrders' &&
+										user?.memberType !== 'AGENT' &&
+										user?.memberType !== 'ADMIN' && <MyOrders />}
+									{category === 'shopOrders' && user?.memberType === 'AGENT' && <ShopOrders />}
 									{category === 'recentlyVisited' && <RecentlyVisited />}
 									{category === 'myArticles' && <MyArticles />}
 									{category === 'writeArticle' && <WriteArticle />}

@@ -9,7 +9,8 @@ const TuiEditor = dynamic(() => import('../community/Teditor'), { ssr: false });
 const WriteArticle: NextPage = () => {
 	const device = useDeviceDetect();
 	const router = useRouter();
-	const articleId = (router.query?.articleId as string) || '';
+	const rawArticleId = router.query?.articleId;
+	const articleId = Array.isArray(rawArticleId) ? rawArticleId[0] ?? '' : rawArticleId ?? '';
 	const isEdit = Boolean(articleId);
 	const NAVY = '#1e3a5f';
 

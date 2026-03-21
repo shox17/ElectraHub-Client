@@ -1,5 +1,5 @@
-import React, { ChangeEvent, useEffect, useState } from 'react';
-import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
+import React, { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import { Backdrop, Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutFull from '../../libs/components/layout/LayoutFull';
 import { NextPage } from 'next';
@@ -16,11 +16,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import moment from 'moment';
 import { formatterStr } from '../../libs/utils';
-import { REACT_APP_API_URL } from '../../libs/config';
+import { NEXT_PUBLIC_API_URL } from '../../libs/config';
 import { userVar } from '../../apollo/store';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
 import { Comment } from '../../libs/types/comment/comment';
-import { CommentGroup } from '../../libs/enums/comment.enum';
 import { Pagination as MuiPagination } from '@mui/material';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -40,9 +39,20 @@ import 'swiper/css/pagination';
 import { GET_COMMENTS, GET_PRODUCTS, GET_PRODUCT } from '../../apollo/user/query';
 import { Direction, Message } from '../../libs/enums/common.enum';
 import { T } from '../../libs/types/common';
-import { sweetErrorHandling, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../libs/sweetAlert';
-import { CREATE_COMMENT, LIKE_TARGET_PRODUCT } from '../../apollo/user/mutation';
+import {
+	sweetConfirmAlert,
+	sweetErrorHandling,
+	sweetMixinErrorAlert,
+	sweetTopSmallSuccessAlert,
+} from '../../libs/sweetAlert';
+import { CREATE_COMMENT, LIKE_TARGET_PRODUCT, UPDATE_COMMENT } from '../../apollo/user/mutation';
+import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum';
 import { Product } from '../../libs/types/product/product';
+import { findCommentById } from '../../libs/utils/commentTree';
+import useBasket from '../../libs/hooks/useBasket';
+import { ProductStatus } from '../../libs/enums/product.enum';
+
+const PRODUCT_COMMENT_EDIT_MAX = 100;
 
 SwiperCore.use([Autoplay, Navigation, Pagination]);
 
@@ -68,10 +78,35 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 		commentContent: '',
 		commentRefId: '',
 	});
+	/** Same edit modal pattern as community article comments */
+	const [openCommentEditBackdrop, setOpenCommentEditBackdrop] = useState(false);
+	const [updatedComment, setUpdatedComment] = useState('');
+	const [updatedCommentId, setUpdatedCommentId] = useState('');
+	const [updatedCommentWordsCnt, setUpdatedCommentWordsCnt] = useState(0);
+
+	const { onAdd } = useBasket();
+	const handleAddToCart = useCallback(() => {
+		if (!product?._id) return;
+		const image = product.productImages?.[0] ?? '';
+		onAdd({
+			_id: product._id,
+			quantity: 1,
+			productTitle: product.productTitle ?? '',
+			productPrice: product.productPrice ?? 0,
+			image,
+		});
+		sweetTopSmallSuccessAlert('Added to cart', 1500).then();
+	}, [onAdd, product]);
+
+	const handleBuyNow = useCallback(() => {
+		handleAddToCart();
+		router.push('/checkout').then();
+	}, [handleAddToCart, router]);
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);
 	const [createComment] = useMutation(CREATE_COMMENT);
+	const [updateComment] = useMutation(UPDATE_COMMENT);
 
 	const {
 		loading: getProductLoading,
@@ -200,6 +235,92 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 		}
 	};
 
+	const createReplyHandler = async (parentId: string, content: string) => {
+		try {
+			if (!user?._id) throw new Error(Message.NOT_AUTHENTICATED);
+			if (!commentInquiry.search.commentRefId) return;
+			await createComment({
+				variables: {
+					input: {
+						commentGroup: CommentGroup.PRODUCT,
+						commentRefId: commentInquiry.search.commentRefId,
+						commentContent: content,
+						parentId,
+					},
+				},
+			});
+			await getCommentsRefetch({ input: commentInquiry });
+			await sweetTopSmallSuccessAlert('Reply posted', 800);
+		} catch (err) {
+			await sweetErrorHandling(err);
+		}
+	};
+
+	const requestEditComment = (commentId: string, content: string) => {
+		const v = content.slice(0, PRODUCT_COMMENT_EDIT_MAX);
+		setUpdatedComment(v);
+		setUpdatedCommentWordsCnt(v.length);
+		setUpdatedCommentId(commentId);
+		setOpenCommentEditBackdrop(true);
+	};
+
+	const cancelCommentEditHandler = () => {
+		setOpenCommentEditBackdrop(false);
+		setUpdatedComment('');
+		setUpdatedCommentWordsCnt(0);
+		setUpdatedCommentId('');
+	};
+
+	const updateCommentInputHandler = (value: string) => {
+		const v = value.slice(0, PRODUCT_COMMENT_EDIT_MAX);
+		setUpdatedCommentWordsCnt(v.length);
+		setUpdatedComment(v);
+	};
+
+	const saveUpdatedComment = async () => {
+		try {
+			if (!user?._id) throw new Error(Message.NOT_AUTHENTICATED);
+			if (!updatedCommentId) return;
+			const existing = findCommentById(productComments, updatedCommentId)?.commentContent;
+			if (updatedComment === existing) {
+				cancelCommentEditHandler();
+				return;
+			}
+			await updateComment({
+				variables: {
+					input: {
+						_id: updatedCommentId,
+						commentContent: updatedComment,
+					},
+				},
+			});
+			await getCommentsRefetch({ input: commentInquiry });
+			await sweetTopSmallSuccessAlert('Successfully updated!', 800);
+			cancelCommentEditHandler();
+		} catch (err) {
+			await sweetErrorHandling(err);
+		}
+	};
+
+	const deleteCommentHandler = async (commentId: string) => {
+		try {
+			if (!user?._id) throw new Error(Message.NOT_AUTHENTICATED);
+			if (!(await sweetConfirmAlert('Delete this comment?'))) return;
+			await updateComment({
+				variables: {
+					input: {
+						_id: commentId,
+						commentStatus: CommentStatus.DELETE,
+					},
+				},
+			});
+			await getCommentsRefetch({ input: commentInquiry });
+			await sweetTopSmallSuccessAlert('Comment removed', 800);
+		} catch (err) {
+			await sweetErrorHandling(err);
+		}
+	};
+
 	if (getProductLoading) {
 		return (
 			<Stack sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', width: '100%', height: '1080px' }}>
@@ -254,13 +375,13 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 								<Stack className={'images'}>
 									<Stack className={'main-image'}>
 										<img
-											src={slideImage ? `${REACT_APP_API_URL}/${slideImage}` : '/img/product/placeholder.png'}
+											src={slideImage ? `${NEXT_PUBLIC_API_URL}/${slideImage}` : '/img/product/placeholder.png'}
 											alt={'main-image'}
 										/>
 									</Stack>
 									<Stack className={'sub-images'}>
 										{product?.productImages?.map((subImg: string) => {
-											const imagePath: string = `${REACT_APP_API_URL}/${subImg}`;
+											const imagePath: string = `${NEXT_PUBLIC_API_URL}/${subImg}`;
 											const isSelected = slideImage === subImg;
 											return (
 												<Stack
@@ -341,10 +462,21 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										</Stack>
 									</Stack>
 									<Stack className={'card-actions'}>
-										<Button className={'btn-add-cart'} variant="outlined" startIcon={<ShoppingCartIcon />}>
+										<Button
+											className={'btn-add-cart'}
+											variant="outlined"
+											startIcon={<ShoppingCartIcon />}
+											disabled={product?.productStatus === ProductStatus.OUT_OF_STOCK}
+											onClick={handleAddToCart}
+										>
 											Add to Cart
 										</Button>
-										<Button className={'btn-buy-now'} variant="contained">
+										<Button
+											className={'btn-buy-now'}
+											variant="contained"
+											disabled={product?.productStatus === ProductStatus.OUT_OF_STOCK}
+											onClick={handleBuyNow}
+										>
 											Buy Now
 										</Button>
 									</Stack>
@@ -378,7 +510,7 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 											<CalendarTodayIcon sx={{ fontSize: 24, color: '#1e3a5f' }} />
 										</Stack>
 										<Stack className={'option-includes'}>
-											<Typography className={'title'}>Year Build</Typography>
+											<Typography className={'title'}>Year Manufactured</Typography>
 											<Typography className={'option-data'}>{moment(product?.createdAt).format('YYYY')}</Typography>
 										</Stack>
 									</Stack>
@@ -487,7 +619,15 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 										</Stack>
 										<Stack className={'review-list'}>
 											{productComments?.map((comment: Comment) => {
-												return <Review comment={comment} key={comment?._id} />;
+												return (
+													<Review
+														comment={comment}
+														key={comment?._id}
+														onReply={createReplyHandler}
+														onRequestEdit={requestEditComment}
+														onRequestDelete={deleteCommentHandler}
+													/>
+												);
 											})}
 											<Box component={'div'} className={'pagination-box'}>
 												<MuiPagination
@@ -521,6 +661,33 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 									</Box>
 								</Stack>
 							</Stack>
+
+							<Backdrop open={openCommentEditBackdrop} sx={{ zIndex: 1300 }}>
+								<Stack className="update-comment-modal">
+									<Typography className="update-comment-title">Update comment</Typography>
+									<input
+										autoFocus
+										value={updatedComment}
+										onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+											updateCommentInputHandler(e.target.value)
+										}
+										className="update-comment-input"
+									/>
+									<Stack direction="row" justifyContent="space-between" alignItems="center">
+										<Typography className="update-char-count">
+											{updatedCommentWordsCnt}/{PRODUCT_COMMENT_EDIT_MAX}
+										</Typography>
+										<Stack direction="row" gap={1}>
+											<Button variant="outlined" onClick={cancelCommentEditHandler}>
+												Cancel
+											</Button>
+											<Button variant="contained" onClick={() => void saveUpdatedComment()}>
+												Update
+											</Button>
+										</Stack>
+									</Stack>
+								</Stack>
+							</Backdrop>
 						</Stack>
 						{similarProducts.length !== 0 && (
 							<Stack className={'similar-properties-config'}>

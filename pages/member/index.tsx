@@ -51,19 +51,26 @@ const MemberPage: NextPage = () => {
 	}, [category, router]);
 
 	/** HANDLERS **/
+	/** FollowInput: { followingId } — same as mypage; raw string id breaks GraphQL. */
 	const subscribeHandler = async (id: string, refetch: any, query: any) => {
 		try {
-			console.log('id: ', id);
 			if (!id) throw new Error(Messages.error1);
 			if (!user?._id) throw new Error(Messages.error2);
 
 			await subscribe({
 				variables: {
-					input: id,
+					input: { followingId: id },
 				},
 			});
 			await sweetTopSmallSuccessAlert('Followed!', 800);
-			await refetch({ input: query });
+			if (typeof refetch === 'function') {
+				if (typeof query === 'string' || Array.isArray(query)) {
+					const memberIdStr = Array.isArray(query) ? query[0] : query;
+					if (memberIdStr) await refetch({ input: memberIdStr });
+				} else if (query != null) {
+					await refetch({ input: query });
+				}
+			}
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
@@ -76,11 +83,18 @@ const MemberPage: NextPage = () => {
 
 			await unsubscribe({
 				variables: {
-					input: id,
+					input: { followingId: id },
 				},
 			});
 			await sweetTopSmallSuccessAlert('Unfollowed!', 800);
-			await refetch({ input: query });
+			if (typeof refetch === 'function') {
+				if (typeof query === 'string' || Array.isArray(query)) {
+					const memberIdStr = Array.isArray(query) ? query[0] : query;
+					if (memberIdStr) await refetch({ input: memberIdStr });
+				} else if (query != null) {
+					await refetch({ input: query });
+				}
+			}
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}

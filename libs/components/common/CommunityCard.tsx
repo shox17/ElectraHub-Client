@@ -4,7 +4,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Stack, Box, Typography } from '@mui/material';
 import { BoardArticle } from '../../types/board-article/board-article';
 import Moment from 'react-moment';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import IconButton from '@mui/material/IconButton';
@@ -47,10 +47,10 @@ const CommunityCard = (props: CommunityCardProps) => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const imagePath: string = boardArticle?.articleImage
-		? `${REACT_APP_API_URL}/${boardArticle?.articleImage}`
+		? `${NEXT_PUBLIC_API_URL}/${boardArticle?.articleImage}`
 		: '/img/community/communityImg.png';
 	const authorImage: string = boardArticle?.memberData?.memberImage
-		? `${REACT_APP_API_URL}/${boardArticle.memberData.memberImage}`
+		? `${NEXT_PUBLIC_API_URL}/${boardArticle.memberData.memberImage}`
 		: '/img/profile/defaultUser.svg';
 
 	const chooseArticleHandler = (e: React.SyntheticEvent, boardArticle: BoardArticle) => {
@@ -91,7 +91,7 @@ const CommunityCard = (props: CommunityCardProps) => {
 				)}
 			</Box>
 			<Stack className="card-body">
-				<Stack className="card-author" onClick={(e) => goMemberPage(e, boardArticle?.memberData?._id as string)}>
+				<Stack className="card-author" onClick={(e: React.MouseEvent<HTMLDivElement>) => goMemberPage(e, boardArticle?.memberData?._id as string)}>
 					<img src={authorImage} alt="" className="card-avatar" />
 					<span className="card-author-name">{boardArticle?.memberData?.memberNick || 'Author'}</span>
 				</Stack>

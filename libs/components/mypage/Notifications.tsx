@@ -1,6 +1,5 @@
 import React from 'react';
 import { Box, Button, Chip, Stack, Typography, Pagination } from '@mui/material';
-import Link from 'next/link';
 import { useNotifications } from '../../hooks/useNotifications';
 import { getMemberImageUrl } from '../../config';
 
@@ -210,15 +209,9 @@ const Notifications: React.FC = () => {
 								/>
 								<Box flex={1} minWidth={0}>
 									<Box display="flex" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap">
-										<Link href={`/notifications/${n._id}`} style={{ textDecoration: 'none' }}>
-											<Typography
-												variant="subtitle2"
-												fontWeight={600}
-												sx={{ color: NAVY, '&:hover': { color: NAVY_HOVER } }}
-											>
-												{n.notificationTitle}
-											</Typography>
-										</Link>
+										<Typography variant="subtitle2" fontWeight={600} sx={{ color: NAVY }}>
+											{n.notificationTitle}
+										</Typography>
 										<Typography variant="caption" sx={{ color: '#64748b', flexShrink: 0 }}>
 											{formatTimeAgo(n.createdAt as string)}
 										</Typography>

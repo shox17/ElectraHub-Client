@@ -8,7 +8,7 @@ import { Product } from '../../types/product/product';
 import { T } from '../../types/common';
 import { useQuery } from '@apollo/client';
 import { GET_VISITED } from '../../../apollo/user/query';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 import { ProductStatus } from '../../enums/product.enum';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
@@ -120,7 +120,7 @@ const RecentlyVisited: NextPage = () => {
 					<Stack gap={2}>
 						{recentlyVisited.map((product: Product) => {
 							const imageUrl = product?.productImages?.[0]
-								? `${REACT_APP_API_URL}/${product.productImages[0]}`
+								? `${NEXT_PUBLIC_API_URL}/${product.productImages[0]}`
 								: '';
 							const isActive = product?.productStatus === ProductStatus.ACTIVE;
 

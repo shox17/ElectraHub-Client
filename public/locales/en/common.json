@@ -19,6 +19,10 @@
   "Community Detail": "Community Detail",
   "Login/Signup": "Login/Signup",
   "Member Page": "Member Page",
+  "Article": "Article",
+  "Read the full post and join the discussion below.": "Read the full post and join the discussion below.",
+  "Member Profile": "Member Profile",
+  "View their products, posts, followers, and followings": "View their products, posts, followers, and followings",
   "Products": "Products",
   "Explore our curated collection": "Explore our curated collection",
   "Shops": "Shops",
@@ -62,5 +66,7 @@
   "Quality Guarantee": "Quality Guarantee",
   "Premium verified products": "Premium verified products",
   "Trusted Sellers": "Trusted Sellers",
-  "Verified shop partners": "Verified shop partners"
+  "Verified shop partners": "Verified shop partners",
+  "Checkout": "Checkout",
+  "Complete your delivery details and confirm your order": "Complete your delivery details and confirm your order"
 }

@@ -6,7 +6,7 @@ import { useReactiveVar } from '@apollo/client';
 import { getJwtToken, logOut, updateUserInfo } from '../auth';
 import { sweetLogoutConfirmAlert } from '../sweetAlert';
 import { userVar, cartVar, getCartFromStorage } from '../../apollo/store';
-import { REACT_APP_API_URL } from '../config';
+import { NEXT_PUBLIC_API_URL } from '../config';
 import useDeviceDetect from '../hooks/useDeviceDetect';
 import { ProductCategory } from '../enums/product.enum';
 import { ProductsInquiry } from '../types/product/product.input';
@@ -54,6 +54,51 @@ const getCategoryLabel = (categoryKey: string, t: (k: string) => string): string
 	const translated = t(`category_${categoryKey}` as any);
 	if (translated && !translated.startsWith('category_')) return translated;
 	return CATEGORY_LABELS[categoryKey] ?? categoryKey;
+};
+
+/** Account (logout) dropdown: white surface + navy text (readable on light bg in dark theme too) */
+const ACCOUNT_MENU_NAVY = '#1e3a5f';
+const accountLogoutMenuPaperSx = {
+	mt: 1.5,
+	borderRadius: 2,
+	bgcolor: '#ffffff',
+	border: '1px solid rgba(30, 58, 95, 0.15)',
+	boxShadow: '0 10px 40px rgba(0, 0, 0, 0.12)',
+	minWidth: 168,
+	overflow: 'hidden',
+	'& .MuiMenuItem-root': {
+		color: ACCOUNT_MENU_NAVY,
+		fontWeight: 600,
+		fontSize: '0.875rem',
+		py: 1.25,
+		'&:hover': {
+			bgcolor: 'rgba(30, 58, 95, 0.08)',
+		},
+	},
+	'& .MuiMenuItem-root .MuiSvgIcon-root': {
+		color: ACCOUNT_MENU_NAVY,
+	},
+};
+
+/** Language dropdown: always white paper + navy text (readable in dark theme) */
+const langMenuPaperSx = {
+	mt: 1.5,
+	borderRadius: 2,
+	bgcolor: '#ffffff',
+	color: ACCOUNT_MENU_NAVY,
+	border: '1px solid rgba(30, 58, 95, 0.15)',
+	boxShadow: '0 10px 40px rgba(0, 0, 0, 0.12)',
+	minWidth: 160,
+	overflow: 'hidden',
+	'& .MuiMenuItem-root': {
+		color: ACCOUNT_MENU_NAVY,
+		fontWeight: 600,
+		fontSize: '0.875rem',
+		py: 1.25,
+		'&:hover': {
+			bgcolor: 'rgba(30, 58, 95, 0.08)',
+		},
+	},
 };
 
 const StyledMenu = styled((props: MenuProps) => (
@@ -317,14 +362,7 @@ const Top = () => {
 									onClose={langClose}
 									anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 									transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-									PaperProps={{
-										sx: {
-											mt: 1.5,
-											borderRadius: 2,
-											boxShadow: '0 10px 40px rgba(0,0,0,0.12)',
-											minWidth: 160,
-										},
-									}}
+									PaperProps={{ sx: langMenuPaperSx }}
 								>
 									<MenuItem disableRipple onClick={langChoice} id="en">
 										<img className="img-flag" src="/img/flag/langen.png" alt="en" style={{ width: 22, height: 16, marginRight: 8, borderRadius: 2 }} />
@@ -358,9 +396,10 @@ const Top = () => {
 										onClose={() => setLogoutAnchor(null)}
 										anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 										transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+										PaperProps={{ sx: accountLogoutMenuPaperSx }}
 									>
 										<MenuItem onClick={handleLogoutClick}>
-											<Logout fontSize="small" style={{ marginRight: 8 }} />
+											<Logout fontSize="small" sx={{ mr: 1, color: ACCOUNT_MENU_NAVY }} />
 											Logout
 										</MenuItem>
 									</Menu>
@@ -440,14 +479,7 @@ const Top = () => {
 								onClose={langClose}
 								anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 								transformOrigin={{ vertical: 'top', horizontal: 'right' }}
-								PaperProps={{
-									sx: {
-										mt: 1.5,
-										borderRadius: 2,
-										boxShadow: '0 10px 40px rgba(0,0,0,0.12)',
-										minWidth: 160,
-									},
-								}}
+								PaperProps={{ sx: langMenuPaperSx }}
 							>
 								<MenuItem disableRipple onClick={langChoice} id="en">
 									<img
@@ -494,9 +526,10 @@ const Top = () => {
 									onClose={() => setLogoutAnchor(null)}
 									anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 									transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+									PaperProps={{ sx: accountLogoutMenuPaperSx }}
 								>
 									<MenuItem onClick={handleLogoutClick}>
-										<Logout fontSize="small" style={{ marginRight: 8 }} />
+										<Logout fontSize="small" sx={{ mr: 1, color: ACCOUNT_MENU_NAVY }} />
 										Logout
 									</MenuItem>
 								</Menu>

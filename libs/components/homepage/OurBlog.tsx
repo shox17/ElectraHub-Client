@@ -82,7 +82,7 @@ const OurBlog = () => {
           ) : (
             articles.map((article) => {
               const envAny = process as unknown as T;
-              const baseUrl = envAny?.env?.REACT_APP_API_URL;
+              const baseUrl = envAny?.env?.NEXT_PUBLIC_API_URL;
               const image = article?.articleImage && baseUrl
                 ? `${baseUrl}/${article.articleImage}`
                 : '/img/community/communityImg.png';

@@ -1,6 +1,16 @@
 @import '/scss/variables.scss';
 
 #mobile-wrap {
+  /* Pin header (Top) while scrolling — same idea as #pc-wrap #top on desktop */
+  #top {
+    position: sticky;
+    top: 0;
+    z-index: 1100;
+    width: 100%;
+    align-self: stretch;
+    overflow: visible;
+  }
+
   .top {
     height: 100px;
     display: flex;

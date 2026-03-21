@@ -2,38 +2,42 @@
    API URL
 ========================================================= */
 
-export const REACT_APP_API_URL = `${process.env.REACT_APP_API_URL}`;
+export const NEXT_PUBLIC_API_URL = `${process.env.NEXT_PUBLIC_API_URL}`;
 
 const DEFAULT_AVATAR = '/img/profile/defaultUser.svg';
 
+/**
+ * Resolves member avatar URL for UI (header, chat, notifications).
+ * Matches Top.tsx `getMemberImageSrc`: public `/img/`, site-relative paths, full URLs, then API uploads.
+ */
 export function getMemberImageUrl(memberImage: string | undefined | null): string {
-    // 1. 기본 이미지 처리 (Handling default images)
-    if (!memberImage || memberImage === 'default' || memberImage === DEFAULT_AVATAR) {
-        return DEFAULT_AVATAR;
-    }
+	if (!memberImage || memberImage === 'default' || memberImage === DEFAULT_AVATAR) {
+		return DEFAULT_AVATAR;
+	}
+	if (typeof memberImage !== 'string') return DEFAULT_AVATAR;
 
-    // 2. 외부 링크인 경우 (If it's an external link)
-    if (memberImage.startsWith('http')) {
-        return memberImage;
-    }
+	const img = memberImage.trim();
+	if (!img) return DEFAULT_AVATAR;
 
-    // 3. Next.js 환경 변수 사용 (Using Next.js Environment Variable)
-    // 중요: .env 파일에 NEXT_PUBLIC_API_URL이 정의되어 있어야 합니다.
-    // Important: NEXT_PUBLIC_API_URL must be defined in your .env file.
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3007';
+	// Full URL
+	if (img.startsWith('http://') || img.startsWith('https://')) {
+		return img;
+	}
 
-    // 4. 경로 결합 (Path Combination)
-    // DB의 "uploads/members/..."와 baseUrl을 안전하게 합칩니다.
-    // Safely combine "uploads/members/..." from DB with baseUrl.
-    const cleanBase = baseUrl.replace(/\/$/, ''); // 끝 슬래시 제거 (Remove trailing slash)
-    const cleanPath = memberImage.replace(/^\//, ''); // 앞 슬래시 제거 (Remove leading slash)
+	// Next.js public assets
+	if (img.startsWith('/img/')) return img;
+	if (img.startsWith('img/')) return `/${img}`;
 
-    const finalUrl = `${cleanBase}/${cleanPath}`;
-    
-    // 디버깅을 위해 콘솔에 출력해 보세요 (Check the console for debugging)
-    // console.log("Final Avatar URL:", finalUrl); 
-    
-    return finalUrl;
+	// Other absolute site paths (e.g. proxied uploads)
+	if (img.startsWith('/')) {
+		return img;
+	}
+
+	// Relative upload path from API (e.g. uploads/members/...)
+	const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3007';
+	const cleanBase = String(baseUrl).replace(/\/$/, '');
+	const cleanPath = img.replace(/^\//, '');
+	return `${cleanBase}/${cleanPath}`;
 }
 
 /* =========================================================

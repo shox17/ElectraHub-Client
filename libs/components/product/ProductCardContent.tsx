@@ -11,7 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import { Product } from '../../types/product/product';
 import Link from 'next/link';
 import { formatterStr } from '../../utils';
-import { REACT_APP_API_URL, topProductRank } from '../../config';
+import { NEXT_PUBLIC_API_URL, topProductRank } from '../../config';
 import { ProductStatus } from '../../enums/product.enum';
 
 export interface ProductCardContentProps {
@@ -106,7 +106,7 @@ export function ProductCardContent(props: ProductCardContentProps) {
 							<Stack className="stat-item" direction="row" alignItems="center" gap={0.5}>
 								<IconButton
 									size="small"
-									onClick={(e: React.MouseEvent) => {
+									onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
 										e.preventDefault();
 										e.stopPropagation();
 										likeProductHandler?.(user, product?._id);

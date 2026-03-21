@@ -36,8 +36,8 @@ const NotificationDropdown: React.FC = () => {
 
 	const isUnread = (n: { notificationStatus?: string; isArchived?: boolean }) =>
 		String(n.notificationStatus || '').toUpperCase() === 'UNREAD' && n.isArchived !== true;
-	const unreadNotifications = notifications.filter(isUnread);
-	const visibleNotifications = unreadNotifications.length > 0 ? unreadNotifications.slice(0, 4) : notifications.slice(0, 4);
+	/** Dropdown lists unread only (no fallback to read items). */
+	const visibleNotifications = notifications.filter(isUnread).slice(0, 4);
 
 	const handleIconClick = (event: React.MouseEvent<HTMLElement>) => {
 		setAnchorEl(event.currentTarget);
@@ -118,14 +118,14 @@ const NotificationDropdown: React.FC = () => {
 						fontWeight={700}
 						sx={{ color: '#1e3a5f', fontSize: 16 }}
 					>
-						All Notifications
+						Unread notifications
 					</Typography>
 				</Box>
 
 				{visibleNotifications.length === 0 && (
 					<Box px={2} py={3}>
 						<Typography variant="body2" color="text.secondary">
-							You have no notifications yet.
+							No unread notifications.
 						</Typography>
 					</Box>
 				)}

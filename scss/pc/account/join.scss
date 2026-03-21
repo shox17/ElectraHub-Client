@@ -1,194 +1,503 @@
+$join-navy: #1e3a5f;
+$join-navy-hover: #16324d;
+$join-navy-light: rgba(30, 58, 95, 0.12);
+$join-text: #0f1419;
+$join-body: #334155; /* readable secondary text on glass */
+
 #pc-wrap {
-  .join-page {
-    position: relative;
-    padding: 90px 0px;
-    width: 100%;
-    height: auto;
-   .container {
-     align-items: center;
-     .main {
-       width: 1200px;
-       height: 900px;
-       display: flex;
-       flex-direction: row;
-       border-radius: 12px 0px 0px 12px;
-       background: #FFF;
-       box-shadow: 0px 1px 4px 0px rgba(24, 26, 32, 0.07);
-       .left {
-         width: 50%;
-         height: 100%;
-         display: flex;
-         flex-direction: column;
-         align-items: center;
-         justify-content: center;
-         .logo {
-           display: flex;
-           flex-direction: row;
-           align-items: center;
-           img {
-             width: 40px;
-             height: 40px;
-           }
-           span {
-             margin-left: 10px;
-             font-family: $font ;
-             font-size: 22px;
-             font-style: normal;
-             font-weight: 600;
-             line-height: normal;
-             letter-spacing: 0.44px;
-             color:#181A20;
-           }
-         }
-         .info {
-           margin-top: 30px;
-           display: flex;
-           flex-direction: column;
-           align-items: center;
-           span {
-             font-family: $font;
-             font-size: 20px;
-             font-style: normal;
-             font-weight: 600;
-             line-height: normal;
-             text-transform: uppercase;
-             color:  #181A20;
-           }
-           p {
-             margin-top: 5px;
-             font-family: $font;
-             font-size: 14px;
-             font-style: normal;
-             font-weight: 400;
-             line-height: 26px;
-             color: #181A20;
+	#main .join-page {
+		position: relative;
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 32px 20px;
+		overflow: hidden;
+	}
 
-           }
-         }
-         .input-wrap {
-           margin-top: 45px;
-           width: 470px;
-           display: flex;
-           flex-direction: column;
+	/* Blurred wallpaper (separate from dim so overlay stays sharp) */
+	.join-page__bg {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background-image: url('/img/banner/loginpage.jpg');
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
+		filter: blur(4px);
+		-webkit-filter: blur(4px);
+		transform: scale(1.03);
+		pointer-events: none;
+	}
 
-          .input-box {
-            margin-top: 20px;
-            display: flex;
-            flex-direction: column;
-            &:first-child {
-              margin-top: 0px;
-            }
-            span {
-              margin-bottom: 8px;
-              font-family: $font;
-              font-size: 14px;
-              font-style: normal;
-              font-weight: 600;
-              line-height: normal;
-              color:  #181A20;
-            }
-            input {
-              padding: 0px 15px;
-              width: 100%;
-              height: 55px;
-              border-radius: 8px;
-              border: 1px solid #DDD;
-              background:  #FFF;
-              font-family: $font;
-              font-size: 14px;
-              font-style: normal;
-              font-weight: 400;
-              line-height: 26px;
-              color: #717171;
-            }
-          }
-         }
-         .register {
-           margin-top: 45px;
-           width: 470px;
-           display: flex;
-           flex-direction: column;
-           align-items: center;
-           .type-option {
-             display: flex;
-             flex-direction: row;
-             align-items: center;
-             span.text {
-               font-family: $font;
-               font-size: 14px;
-               font-style: normal;
-               font-weight: 600;
-               line-height: normal;
-               color:  #181A20;
-             }
-             div {
-               margin-left: 20px;
-               display: flex;
-               flex-direction: row;
-               &:nth-child(1){
-                 margin-right: 25px;
-               }
-             }
-           }
-           .remember-info {
-             width: 100%;
-             display: flex;
-             flex-direction: row;
-             justify-content: space-between;
-             align-items: center;
-             a {
-               font-family: $font;
-               font-size: 14px;
-               font-style: normal;
-               font-weight: 400;
-               line-height: 26px;
-               cursor: pointer;
-               color:  #181A20;
-             }
-           }
-           button {
-             margin-top: 25px;
-             width: 100%;
-             height: 55px;
-             border-radius: 12px;
-             background:  #EB6753;
-             font-family: $font;
-             font-size: 15px;
-             font-style: normal;
-             font-weight: 600;
-             line-height: normal;
-             color:  #FFF;
-             img {
-               filter: brightness(0) invert(1);
-             }
-           }
-         }
-         .ask-info {
-           margin-top: 90px;
-           p {
-             font-family: $font;
-             font-size: 20px;
-             font-style: normal;
-             line-height: normal;
-             font-weight: 400;
-             color:  #181A20;
-             b {
-               margin-left: 10px;
-               font-weight: 600;
-               font-size: 32px;
-               cursor: pointer;
-               text-decoration: underline;
-             }
-           }
-         }
-       }
-       .right {
-         width: 50%;
-         height: 100%;
-         background-image: url("/img/banner/joinBg.svg");
-         background-size: cover;
-       }
-     }
-   }
-  }
+	.join-page__dim {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		background: rgba(15, 23, 42, 0.18);
+		pointer-events: none;
+	}
+
+	.join-page__shell {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		max-width: 460px;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.join-card {
+		position: relative;
+		width: 100%;
+		max-width: 420px;
+		padding: 44px 36px 36px;
+		border-radius: 20px;
+		background: rgba(255, 255, 255, 0.42);
+		backdrop-filter: blur(16px);
+		-webkit-backdrop-filter: blur(16px);
+		border: 1px solid rgba(255, 255, 255, 0.55);
+		box-shadow:
+			0 24px 64px rgba(15, 23, 42, 0.28),
+			inset 0 1px 0 rgba(255, 255, 255, 0.35);
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.join-card__close {
+		position: absolute !important;
+		top: 12px;
+		right: 12px;
+		z-index: 2;
+		color: $join-navy !important;
+		background: rgba(30, 58, 95, 0.1) !important;
+		border-radius: 50% !important;
+		padding: 6px !important;
+		&:hover {
+			background: rgba(30, 58, 95, 0.18) !important;
+		}
+	}
+
+	.join-card .logo {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 4px;
+		padding: 0 40px;
+
+		img {
+			height: 52px;
+			width: auto;
+			max-width: 240px;
+			object-fit: contain;
+			filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.12));
+		}
+	}
+
+	.join-card .info {
+		margin-top: 12px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+
+		.info__title {
+			margin: 0;
+			font-family: $font;
+			font-size: 28px;
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			color: $join-navy;
+			line-height: 1.2;
+		}
+
+		.info__desc {
+			margin: 10px 0 0;
+			font-family: $font;
+			font-size: 15px;
+			font-weight: 500;
+			line-height: 1.55;
+			color: $join-body;
+			max-width: 320px;
+		}
+	}
+
+	.join-card .input-wrap {
+		margin-top: 28px;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+	}
+
+	.join-card .input-line {
+		margin-top: 22px;
+
+		&:first-child {
+			margin-top: 0;
+		}
+
+		&__label {
+			display: block;
+			margin-bottom: 8px;
+			font-family: $font;
+			font-size: 14px;
+			font-weight: 700;
+			color: $join-navy;
+		}
+
+		&__row {
+			position: relative;
+			display: flex;
+			align-items: flex-end;
+		}
+
+		&__field {
+			flex: 1;
+			width: 100%;
+			min-width: 0;
+			padding: 10px 36px 12px 4px;
+			border: none;
+			border-bottom: 2px solid rgba(30, 58, 95, 0.45);
+			border-radius: 0;
+			background: transparent;
+			font-family: $font;
+			font-size: 16px;
+			font-weight: 500;
+			color: $join-text;
+			outline: none;
+			transition: border-color 0.15s ease;
+
+			&::placeholder {
+				color: rgba(24, 26, 32, 0.4);
+			}
+
+			&:hover {
+				border-bottom-color: rgba(30, 58, 95, 0.55);
+			}
+
+			&:focus {
+				border-bottom-color: $join-navy;
+				box-shadow: none;
+			}
+		}
+
+		&__icon {
+			position: absolute;
+			right: 2px;
+			bottom: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: $join-navy;
+			opacity: 1;
+			pointer-events: none;
+		}
+	}
+
+	.join-card .register {
+		margin-top: 24px;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+
+		.type-option {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 12px;
+			margin-bottom: 8px;
+
+			span.text {
+				font-family: $font;
+				font-size: 14px;
+				font-weight: 600;
+				color: $join-navy;
+			}
+
+			> div {
+				display: flex;
+				flex-direction: row;
+				flex-wrap: wrap;
+				gap: 16px 24px;
+				align-items: center;
+			}
+		}
+
+		.remember-info {
+			width: 100%;
+			display: flex;
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 8px;
+
+			&__forgot {
+				margin: 0;
+				padding: 0;
+				border: none;
+				background: none;
+				font-family: $font;
+				font-size: 13px;
+				font-weight: 600;
+				cursor: pointer;
+				color: $join-navy;
+				text-decoration: none;
+
+				&:hover {
+					color: $join-navy-hover;
+					text-decoration: underline;
+				}
+			}
+		}
+
+		button.join-submit.MuiButton-root {
+			margin-top: 26px;
+			width: 100%;
+			min-height: 52px;
+			border-radius: 12px;
+			background: $join-navy !important;
+			font-family: $font;
+			font-size: 16px;
+			font-weight: 700;
+			letter-spacing: 0.02em;
+			color: #fff !important;
+			text-transform: none;
+			box-shadow: 0 6px 20px rgba(30, 58, 95, 0.35);
+
+			&:hover:not(.Mui-disabled) {
+				background: $join-navy-hover !important;
+				box-shadow: 0 8px 24px rgba(30, 58, 95, 0.42);
+			}
+
+			/* Keep full navy when disabled (empty fields) — MUI fades disabled buttons by default */
+			&:disabled,
+			&.Mui-disabled {
+				opacity: 1 !important;
+				background: $join-navy !important;
+				color: #fff !important;
+				box-shadow: 0 6px 20px rgba(30, 58, 95, 0.35);
+			}
+		}
+	}
+
+	.join-card .ask-info {
+		margin-top: 24px;
+		text-align: center;
+
+		p {
+			margin: 0;
+			font-family: $font;
+			font-size: 15px;
+			font-weight: 500;
+			line-height: 1.55;
+			color: $join-body;
+		}
+
+		&__link {
+			margin: 0;
+			padding: 0;
+			border: none;
+			background: none;
+			font: inherit;
+			font-weight: 700;
+			font-size: 15px;
+			cursor: pointer;
+			color: $join-navy;
+			text-decoration: underline;
+			text-underline-offset: 3px;
+
+			&:hover {
+				color: $join-navy-hover;
+			}
+		}
+	}
+
+	.join-card .MuiCheckbox-root {
+		color: rgba(30, 58, 95, 0.45);
+
+		&.Mui-checked,
+		&.MuiCheckbox-indeterminate {
+			color: $join-navy;
+		}
+	}
+
+	.join-card .MuiFormControlLabel-label {
+		font-family: $font;
+		font-size: 14px;
+		font-weight: 600;
+		color: $join-body;
+	}
+
+	/* ----- Sign up: same as login — no inner scroll; compact rhythm; safe inset from viewport ----- */
+	#main .join-page.join-page--signup {
+		/* Near top/bottom of screen but never flush (12–28px typical) */
+		padding: clamp(12px, 2.5vh, 28px) 20px;
+		justify-content: center;
+		box-sizing: border-box;
+		/* Card has no scrollbar; if viewport is very short, scroll the page strip — not the form box */
+		overflow-x: hidden;
+		overflow-y: auto;
+		max-height: 100%;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.join-page__shell.join-page__shell--signup {
+		flex: 1 1 auto;
+		min-height: 0;
+		width: 100%;
+		max-width: 460px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.join-card.join-card--signup {
+		padding: 32px 32px 28px;
+		max-width: 420px;
+		width: 100%;
+		/* No max-height / overflow — avoids scrollbar “dropdown”; matches login card behavior */
+		overflow: visible;
+
+		.join-card__close {
+			top: 10px;
+			right: 10px;
+		}
+
+		.logo {
+			margin-bottom: 8px;
+			padding: 0 38px;
+
+			img {
+				height: 48px;
+			}
+		}
+
+		.info {
+			margin-top: 12px;
+
+			.info__title {
+				font-size: 26px;
+				line-height: 1.2;
+			}
+
+			.info__desc {
+				margin-top: 10px;
+				font-size: 15px;
+				line-height: 1.5;
+			}
+		}
+
+		.input-wrap {
+			margin-top: 22px;
+		}
+
+		.input-line {
+			margin-top: 16px;
+
+			&:first-child {
+				margin-top: 0;
+			}
+
+			&__label {
+				margin-bottom: 8px;
+				font-size: 14px;
+			}
+
+			&__field {
+				padding: 10px 34px 12px 4px;
+				font-size: 15px;
+			}
+
+			&__icon {
+				bottom: 10px;
+
+				.MuiSvgIcon-root {
+					font-size: 21px !important;
+				}
+			}
+		}
+
+		.register {
+			margin-top: 22px;
+
+			.type-option {
+				gap: 12px;
+				margin-bottom: 2px;
+
+				span.text {
+					font-size: 14px;
+					line-height: 1.4;
+				}
+
+				> div {
+					gap: 10px 22px;
+				}
+
+				.MuiFormGroup-root {
+					margin: 0;
+				}
+			}
+
+			button.join-submit.MuiButton-root {
+				margin-top: 22px;
+				min-height: 52px;
+				font-size: 16px;
+			}
+		}
+
+		.ask-info {
+			margin-top: 20px;
+			padding-bottom: 2px;
+
+			p {
+				font-size: 15px;
+				line-height: 1.5;
+			}
+
+			.ask-info__link {
+				font-size: 15px;
+			}
+		}
+
+		.MuiFormControlLabel-root {
+			margin: 0;
+		}
+
+		.MuiFormControlLabel-label {
+			font-size: 14px;
+		}
+	}
+
+	/* Very short viewports: tighten slightly so nothing clips (still no inner scrollbar on card) */
+	@media (max-height: 720px) {
+		.join-card.join-card--signup {
+			padding: 22px 28px 20px;
+
+			.logo img {
+				height: 42px;
+			}
+
+			.info .info__title {
+				font-size: 24px;
+			}
+
+			.input-line {
+				margin-top: 12px;
+			}
+
+			.register button.join-submit.MuiButton-root {
+				min-height: 46px;
+				margin-top: 16px;
+			}
+		}
+	}
 }

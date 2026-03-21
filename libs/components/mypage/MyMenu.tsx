@@ -5,7 +5,7 @@ import useDeviceDetect from '../../hooks/useDeviceDetect';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { logOut } from '../../auth';
 import { sweetLogoutConfirmAlert, sweetMixinErrorAlert } from '../../sweetAlert';
 import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
@@ -24,6 +24,8 @@ import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import PersonIcon from '@mui/icons-material/Person';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import PhoneInTalkOutlinedIcon from '@mui/icons-material/PhoneInTalkOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 
 const NAVY = '#1e3a5f';
 const NAVY_HOVER = '#16324d';
@@ -171,10 +173,29 @@ const MyMenu = () => {
 					>
 						{user?.memberNick ?? '—'}
 					</Typography>
-					<Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.25 }}>
-						<PhoneInTalkOutlinedIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
-						<Typography variant="caption" color="text.secondary" sx={{ fontSize: '12px' }}>
-							{user?.memberPhone ?? '—'}
+					<Stack
+						direction="row"
+						alignItems="center"
+						spacing={0.75}
+						sx={{ mt: 0.25, minWidth: 0 }}
+					>
+						<PhoneInTalkOutlinedIcon
+							sx={{ fontSize: 16, color: NAVY, opacity: 0.75, flexShrink: 0 }}
+						/>
+						<Typography
+							variant="body2"
+							sx={{
+								fontSize: '13px',
+								fontWeight: 600,
+								color: NAVY,
+								lineHeight: 1.3,
+								minWidth: 0,
+								wordBreak: 'break-all',
+							}}
+						>
+							{user?.memberPhone && String(user.memberPhone).trim()
+								? String(user.memberPhone).trim()
+								: '—'}
 						</Typography>
 					</Stack>
 					{user?.memberType === 'ADMIN' ? (
@@ -286,6 +307,33 @@ const MyMenu = () => {
 						/>
 					</List>
 				</Box>
+
+				{/* ORDERS — buyers: My Orders only; shops (AGENT): Shop Orders only; ADMIN: section hidden */}
+				{(user?.memberType === 'AGENT' || user?.memberType !== 'ADMIN') && (
+					<Box>
+						<SectionTitle>ORDERS</SectionTitle>
+						<List dense disablePadding sx={{ width: '100%' }}>
+							{user?.memberType !== 'AGENT' && (
+								<NavLink
+									href={{ pathname: '/mypage', query: { category: 'myOrders' } }}
+									label="My Orders"
+									isActive={category === 'myOrders'}
+									iconActive={<ReceiptLongOutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+									iconInactive={<ReceiptLongOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+								/>
+							)}
+							{user?.memberType === 'AGENT' && (
+								<NavLink
+									href={{ pathname: '/mypage', query: { category: 'shopOrders' } }}
+									label="Shop Orders"
+									isActive={category === 'shopOrders'}
+									iconActive={<LocalShippingOutlinedIcon sx={{ ...iconSx, color: '#fff' }} />}
+									iconInactive={<LocalShippingOutlinedIcon sx={{ ...iconSx, color: NAVY }} />}
+								/>
+							)}
+						</List>
+					</Box>
+				)}
 
 				{/* Community */}
 				<Box>

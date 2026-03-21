@@ -20,7 +20,7 @@ import { ProductsInquiry } from '../../libs/types/product/product.input';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
 import { Comment } from '../../libs/types/comment/comment';
 import { CommentGroup } from '../../libs/enums/comment.enum';
-import { Messages, REACT_APP_API_URL } from '../../libs/config';
+import { Messages, NEXT_PUBLIC_API_URL } from '../../libs/config';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { CREATE_COMMENT, LIKE_TARGET_PRODUCT } from '../../apollo/user/mutation';
 import { GET_COMMENTS, GET_MEMBER, GET_PRODUCTS } from '../../apollo/user/query';
@@ -157,7 +157,6 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 
 	const createCommentHandler = async () => {
 		try {
-			console.log('pressed');
 			if (!user?._id) throw new Error(Messages.error2);
 			if (user?._id === agentId) throw new Error('Cannot write review for yourself');
 
@@ -168,6 +167,28 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 			});
 			setInsertCommentData({ ...insertCommentData, commentContent: '' });
 			await getCommentsRefetch({ input: commentInquiry });
+		} catch (err: any) {
+			sweetErrorHandling(err).then();
+		}
+	};
+
+	const createReplyHandler = async (parentId: string, content: string) => {
+		try {
+			if (!user?._id) throw new Error(Messages.error2);
+			if (!commentInquiry.search.commentRefId) return;
+
+			await createComment({
+				variables: {
+					input: {
+						commentGroup: CommentGroup.MEMBER,
+						commentRefId: commentInquiry.search.commentRefId,
+						commentContent: content,
+						parentId,
+					},
+				},
+			});
+			await getCommentsRefetch({ input: commentInquiry });
+			await sweetTopSmallSuccessAlert('Reply posted', 800);
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
@@ -221,7 +242,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 							className={'shop-avatar'}
 							onClick={() => redirectToMemberPageHandler(agent?._id as string)}
 							sx={{
-								backgroundImage: `url(${agent?.memberImage ? `${REACT_APP_API_URL}/${agent?.memberImage}` : '/img/profile/defaultUser.svg'})`,
+								backgroundImage: `url(${agent?.memberImage ? `${NEXT_PUBLIC_API_URL}/${agent?.memberImage}` : '/img/profile/defaultUser.svg'})`,
 							}}
 						/>
 						<Box component={'div'} className={'shop-meta'}>
@@ -318,7 +339,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 								</Box>
 								<Stack className={'reviews-list'}>
 									{agentComments?.map((comment: Comment) => (
-										<ReviewCard comment={comment} key={comment?._id} />
+										<ReviewCard comment={comment} key={comment?._id} onReply={createReplyHandler} />
 									))}
 								</Stack>
 								<Box component={'div'} className={'reviews-pagination'}>

@@ -29,7 +29,7 @@ import OurBlog from './OurBlog';
 import AppleWatchSeriesCard from './AppleWatchSeriesCard';
 import FeaturedProductSidebar from './FeaturedProductSidebar';
 import LatestProductsSidebar from './LatestProductsSidebar';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 import useBasket from '../../hooks/useBasket';
 
@@ -337,7 +337,7 @@ const TrendProducts = () => {
 								<Box
 									className="trend-products__special-img"
 									sx={{
-										backgroundImage: `url(${topProduct?.productImages?.[0] ? `${REACT_APP_API_URL}/${topProduct.productImages[0]}` : '/img/banner/header1.png'})`,
+										backgroundImage: `url(${topProduct?.productImages?.[0] ? `${NEXT_PUBLIC_API_URL}/${topProduct.productImages[0]}` : '/img/banner/header1.png'})`,
 									}}
 								/>
 								<Box className="trend-products__special-body">

@@ -1,48 +1,46 @@
 import type { ComponentType } from 'react';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import Link from 'next/link';
 import MenuList from '../admin/AdminMenuList';
 import Toolbar from '@mui/material/Toolbar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import { Menu, MenuItem } from '@mui/material';
 import Drawer from '@mui/material/Drawer';
-import AppBar from '@mui/material/AppBar';
 import Avatar from '@mui/material/Avatar';
-import IconButton from '@mui/material/IconButton';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
-import Tooltip from '@mui/material/Tooltip';
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import { getJwtToken, logOut, updateUserInfo } from '../../auth';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
-import { REACT_APP_API_URL } from '../../config';
 import { MemberType } from '../../enums/member.enum';
+
+const NAVY = '#1e3a5f';
+const NAVY_DEEP = '#152a45';
 
 const getMemberImageSrc = (img?: string | null) => {
 	if (!img) return '/img/profile/defaultUser.svg';
 	if (typeof img !== 'string') return '/img/profile/defaultUser.svg';
 	if (img.startsWith('http://') || img.startsWith('https://')) return img;
-	// public assets (Next.js) may be stored with or without leading slash.
 	if (img.startsWith('/img/')) return img;
 	if (img.startsWith('img/')) return `/${img}`;
 	if (img.startsWith('/')) return img;
 	return `${process.env.NEXT_PUBLIC_API_URL}/${img}`;
 };
-const drawerWidth = 280;
+
+const drawerWidth = 260;
+const logoBarHeight = 72;
 
 const withAdminLayout = (Component: ComponentType) => {
 	return (props: object) => {
 		const router = useRouter();
 		const user = useReactiveVar(userVar);
-		const [settingsState, setSettingsStateState] = useState(false);
 		const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
-		const [openMenu, setOpenMenu] = useState(false);
-		const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' });
-		const [title, setTitle] = useState('admin');
+		const accountMenuId = 'admin-account-menu';
 		const [loading, setLoading] = useState(true);
 
-		/** LIFECYCLES **/
 		useEffect(() => {
 			const jwt = getJwtToken();
 			if (jwt) updateUserInfo(jwt);
@@ -55,7 +53,6 @@ const withAdminLayout = (Component: ComponentType) => {
 			}
 		}, [loading, user, router]);
 
-		/** HANDLERS **/
 		const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
 			setAnchorElUser(event.currentTarget);
 		};
@@ -72,117 +69,159 @@ const withAdminLayout = (Component: ComponentType) => {
 		if (!user || user?.memberType !== MemberType.ADMIN) return null;
 
 		return (
-			<main id="pc-wrap" className="admin">
-				<Box component={'div'} sx={{ display: 'flex' }}>
-					<AppBar
-						position="fixed"
-						sx={{
-							width: `calc(100% - ${drawerWidth}px)`,
-							ml: `${drawerWidth}px`,
-							boxShadow: 'rgb(100 116 139 / 12%) 0px 1px 4px',
-							background: 'none',
-						}}
+			<main id="pc-wrap" className="admin admin-navy">
+				<Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f1f5f9' }}>
+					<Menu
+						sx={{ mt: 1.5 }}
+						id={accountMenuId}
+						className="pop-menu"
+						anchorEl={anchorElUser}
+						anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+						keepMounted
+						transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+						open={Boolean(anchorElUser)}
+						onClose={handleCloseUserMenu}
 					>
-						<Toolbar>
-							<Tooltip title="Open settings">
-								<IconButton onClick={handleOpenUserMenu} sx={{ p: 0 }}>
-									<Avatar
-										src={getMemberImageSrc(user?.memberImage)}
-									/>
-								</IconButton>
-							</Tooltip>
-							<Menu
-								sx={{ mt: '45px' }}
-								id="menu-appbar"
-								className={'pop-menu'}
-								anchorEl={anchorElUser}
-								anchorOrigin={{
-									vertical: 'top',
-									horizontal: 'right',
-								}}
-								keepMounted
-								transformOrigin={{
-									vertical: 'top',
-									horizontal: 'right',
-								}}
-								open={Boolean(anchorElUser)}
-								onClose={handleCloseUserMenu}
-							>
-								<Box
-									component={'div'}
-									onClick={handleCloseUserMenu}
-									sx={{
-										width: '200px',
-									}}
-								>
-									<Stack sx={{ px: '20px', my: '12px' }}>
-										<Typography variant={'h6'} component={'h6'} sx={{ mb: '4px' }}>
-											{user?.memberNick}
-										</Typography>
-										<Typography variant={'subtitle1'} component={'p'} color={'#757575'}>
-											{user?.memberPhone}
-										</Typography>
-									</Stack>
-									<Divider />
-									<Box component={'div'} sx={{ p: 1, py: '6px' }} onClick={logoutHandler}>
-										<MenuItem sx={{ px: '16px', py: '6px' }}>
-											<Typography variant={'subtitle1'} component={'span'}>
-												Logout
-											</Typography>
-										</MenuItem>
-									</Box>
-								</Box>
-							</Menu>
-						</Toolbar>
-					</AppBar>
+						<Box onClick={handleCloseUserMenu} sx={{ width: 220 }}>
+							<Stack sx={{ px: 2, py: 1.5 }}>
+								<Typography variant="subtitle1" fontWeight={600}>
+									{user?.memberNick}
+								</Typography>
+								<Typography variant="body2" color="text.secondary">
+									{user?.memberPhone}
+								</Typography>
+							</Stack>
+							<Divider />
+							<MenuItem component={Link} href="/" sx={{ py: 1.5 }}>
+								Back to site
+							</MenuItem>
+							<MenuItem onClick={logoutHandler} sx={{ py: 1.5 }}>
+								Logout
+							</MenuItem>
+						</Box>
+					</Menu>
 
 					<Drawer
+						variant="permanent"
+						anchor="left"
+						className="aside admin-aside"
 						sx={{
 							width: drawerWidth,
 							flexShrink: 0,
 							'& .MuiDrawer-paper': {
 								width: drawerWidth,
 								boxSizing: 'border-box',
+								border: 'none',
+								background: `linear-gradient(180deg, ${NAVY} 0%, ${NAVY_DEEP} 100%)`,
+								color: '#e2e8f0',
 							},
 						}}
-						variant="permanent"
-						anchor="left"
-						className="aside"
 					>
-						<Toolbar sx={{ flexDirection: 'column', alignItems: 'flexStart' }}>
-							<Stack className={'logo-box'}>
-								<img src={'/img/logo/logoText.svg'} alt={'logo'} />
-							</Stack>
-
+						<Toolbar
+							sx={{
+								minHeight: logoBarHeight,
+								px: 2,
+								py: 1.5,
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								borderBottom: '1px solid rgba(255,255,255,0.08)',
+							}}
+						>
+							<Link
+								href="/_admin/users"
+								style={{
+									textDecoration: 'none',
+									display: 'flex',
+									alignItems: 'center',
+									justifyContent: 'center',
+									width: '100%',
+								}}
+							>
+								<Box
+									component="img"
+									src="/img/logo/logoWhite.png"
+									alt="ElectraHub"
+									sx={{
+										display: 'block',
+										width: '100%',
+										maxWidth: 200,
+										height: 'auto',
+										maxHeight: 44,
+										objectFit: 'contain',
+										objectPosition: 'left center',
+									}}
+								/>
+							</Link>
+						</Toolbar>
+						<Box sx={{ px: 2, pt: 2.5, pb: 2 }}>
 							<Stack
-								className="user"
-								direction={'row'}
-								alignItems={'center'}
+								component="button"
+								type="button"
+								direction="row"
+								alignItems="center"
+								spacing={1.5}
+								onClick={handleOpenUserMenu}
 								sx={{
-									bgcolor: openMenu ? 'rgba(255, 255, 255, 0.04)' : 'none',
-									borderRadius: '8px',
-									px: '24px',
-									py: '11px',
+									width: '100%',
+									cursor: 'pointer',
+									textAlign: 'left',
+									border: '1px solid rgba(255,255,255,0.1)',
+									borderRadius: 2.5,
+									px: 1.5,
+									py: 1.25,
+									bgcolor: 'rgba(255,255,255,0.05)',
+									boxShadow: '0 4px 24px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.06)',
+									backdropFilter: 'blur(8px)',
+									transition: 'border-color 0.2s, background 0.2s',
+									'&:hover': {
+										bgcolor: 'rgba(255,255,255,0.08)',
+										borderColor: 'rgba(255,255,255,0.16)',
+									},
+									'&:focus-visible': {
+										outline: '2px solid rgba(255,255,255,0.35)',
+										outlineOffset: 2,
+									},
 								}}
 							>
 								<Avatar
 									src={getMemberImageSrc(user?.memberImage)}
+									sx={{
+										width: 44,
+										height: 44,
+										boxShadow: '0 0 0 2px rgba(255,255,255,0.15), 0 8px 20px rgba(0,0,0,0.2)',
+									}}
 								/>
-								<Typography variant={'body2'} p={1} ml={1}>
-									{user?.memberNick} <br />
-									{user?.memberPhone}
-								</Typography>
+								<Box sx={{ minWidth: 0, flex: 1 }}>
+									<Typography variant="body2" fontWeight={600} color="#fff" noWrap letterSpacing="-0.01em">
+										{user?.memberNick}
+									</Typography>
+									<Typography variant="caption" sx={{ color: 'rgba(226,232,240,0.72)', display: 'block', mt: 0.25 }} noWrap>
+										Administrator
+									</Typography>
+								</Box>
+								<SettingsOutlinedIcon sx={{ fontSize: 18, color: 'rgba(226,232,240,0.55)', flexShrink: 0 }} />
 							</Stack>
-						</Toolbar>
-
-						<Divider />
-
+						</Box>
+						<Divider sx={{ borderColor: 'rgba(255,255,255,0.08)' }} />
 						<MenuList />
 					</Drawer>
 
-					<Box component={'div'} id="bunker" sx={{ flexGrow: 1 }}>
-						{/*@ts-ignore*/}
-						<Component {...props} setSnackbar={setSnackbar} setTitle={setTitle} />
+					<Box
+						component="div"
+						id="bunker"
+						sx={{
+							flexGrow: 1,
+							width: `calc(100% - ${drawerWidth}px)`,
+							ml: `${drawerWidth}px`,
+							pt: { xs: 2, sm: 3 },
+							px: { xs: 2, sm: 3 },
+							pb: 4,
+							minHeight: '100vh',
+						}}
+					>
+						{/* @ts-ignore */}
+						<Component {...props} />
 					</Box>
 				</Box>
 			</main>

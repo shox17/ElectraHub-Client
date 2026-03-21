@@ -9,7 +9,7 @@ import CategoryIcon from '@mui/icons-material/Category';
 import StoreIcon from '@mui/icons-material/Store';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { Product } from '../../types/product/product';
-import { REACT_APP_API_URL, topProductRank } from '../../config';
+import { NEXT_PUBLIC_API_URL, topProductRank } from '../../config';
 import { formatterStr } from '../../utils';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
@@ -41,7 +41,7 @@ const ProductBigCard = (props: ProductBigCardProps) => {
 				<Box
 					component={'div'}
 					className={'card-img'}
-					style={{ backgroundImage: `url(${REACT_APP_API_URL}/${product?.productImages?.[0]})` }}
+					style={{ backgroundImage: `url(${NEXT_PUBLIC_API_URL}/${product?.productImages?.[0]})` }}
 				>
 					{product && product?.productRank >= topProductRank && (
 						<div className={'status'}>

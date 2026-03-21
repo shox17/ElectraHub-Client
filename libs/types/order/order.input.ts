@@ -18,7 +18,6 @@ export interface CreateOrderInput {
     items: OrderItemInput[];
     deliveryAddress: string;
     phone: string;
-    memberId?: string;
 }
 
 /* =========================================================

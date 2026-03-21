@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { Button, Stack, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { ProductCategory, StoreCity } from '../../enums/product.enum';
-import { REACT_APP_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { ProductInput } from '../../types/product/product.input';
 import { ProductUpdate } from '../../types/product/product.update';
 import axios from 'axios';
@@ -56,7 +56,8 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 	const token = getJwtToken();
 	const user = useReactiveVar(userVar);
 
-	const productId = (router.query.productId ?? router.query.propertyId);
+	const rawProductId = router.query.productId ?? router.query.propertyId;
+	const productId = Array.isArray(rawProductId) ? rawProductId[0] : rawProductId;
 	const isEditMode = Boolean(productId);
 
 	const dropdownArrowStyle: React.CSSProperties = {
@@ -122,9 +123,9 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 				return;
 			}
 
-			const graphqlUrl = process.env.REACT_APP_API_GRAPHQL_URL;
+			const graphqlUrl = process.env.NEXT_PUBLIC_API_GRAPHQL_URL;
 			if (!graphqlUrl || graphqlUrl === '/graphql') {
-				await sweetMixinErrorAlert('Upload endpoint is not configured. Check REACT_APP_API_GRAPHQL_URL.');
+				await sweetMixinErrorAlert('Upload endpoint is not configured. Check NEXT_PUBLIC_API_GRAPHQL_URL.');
 				return;
 			}
 
@@ -265,7 +266,7 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 			};
 			await updateProduct({ variables: { input } });
 			await sweetMixinSuccessAlert('Product has been updated successfully.');
-			await router.push({ pathname: '/mypage', query: { category: 'myProperties' } });
+			await router.push({ pathname: '/mypage', query: { category: 'myProducts' } });
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}
@@ -288,10 +289,12 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 							fontWeight={700}
 							sx={{ color: NAVY, letterSpacing: '-0.02em', fontSize: '26px', lineHeight: 1.2 }}
 						>
-							Add New Product
+							{isEditMode ? 'Edit Product' : 'Add New Product'}
 						</Typography>
 						<Typography variant="body2" color="text.secondary" mt={0.5}>
-							We are glad to see you again!
+							{isEditMode
+								? 'Update your listing and save changes.'
+								: 'We are glad to see you again!'}
 						</Typography>
 					</Stack>
 
@@ -753,7 +756,7 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 									}}
 								>
 									<img
-										src={`${REACT_APP_API_URL}/${image}`}
+										src={`${NEXT_PUBLIC_API_URL}/${image}`}
 										alt=""
 										style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
 									/>

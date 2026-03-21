@@ -10,7 +10,7 @@ import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { LIKE_TARGET_PRODUCT } from '../../../apollo/user/mutation';
 import { GET_FAVORITES } from '../../../apollo/user/query';
-import { Messages, REACT_APP_API_URL } from '../../config';
+import { Messages, NEXT_PUBLIC_API_URL } from '../../config';
 import { formatterStr } from '../../utils';
 import { sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
 import { ProductStatus } from '../../enums/product.enum';
@@ -138,7 +138,7 @@ const MyFavorites: NextPage = () => {
 					<Stack gap={2}>
 						{myFavorites.map((product: Product) => {
 							const imageUrl = product?.productImages?.[0]
-								? `${REACT_APP_API_URL}/${product.productImages[0]}`
+								? `${NEXT_PUBLIC_API_URL}/${product.productImages[0]}`
 								: '';
 							const isActive = product?.productStatus === ProductStatus.ACTIVE;
 

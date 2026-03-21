@@ -1,11 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { NextPage } from 'next';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
-import { Button, Chip, Stack, Typography, IconButton, Backdrop, Pagination } from '@mui/material';
-import DeleteForeverIcon from '@mui/icons-material/DeleteForever';
+import { Button, Chip, Stack, Typography, Backdrop, Pagination } from '@mui/material';
 import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import Moment from 'react-moment';
 import { userVar } from '../../apollo/store';
@@ -13,18 +11,16 @@ import ThumbUpOffAltIcon from '@mui/icons-material/ThumbUpOffAlt';
 import ThumbUpAltIcon from '@mui/icons-material/ThumbUpAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import ChatBubbleOutlineRoundedIcon from '@mui/icons-material/ChatBubbleOutlineRounded';
-import ArrowBackIosNewRoundedIcon from '@mui/icons-material/ArrowBackIosNewRounded';
 import { CommentInput, CommentsInquiry } from '../../libs/types/comment/comment.input';
 import { Comment } from '../../libs/types/comment/comment';
 import dynamic from 'next/dynamic';
 import { CommentGroup, CommentStatus } from '../../libs/enums/comment.enum';
 import { T } from '../../libs/types/common';
-import EditIcon from '@mui/icons-material/Edit';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 import { BoardArticle } from '../../libs/types/board-article/board-article';
 import { CREATE_COMMENT, LIKE_TARGET_BOARD_ARTICLE, UPDATE_COMMENT } from '../../apollo/user/mutation';
 import { GET_BOARD_ARTICLE, GET_COMMENTS } from '../../apollo/user/query';
-import { Messages, REACT_APP_API_URL } from '../../libs/config';
+import { Messages, NEXT_PUBLIC_API_URL } from '../../libs/config';
 import {
 	sweetConfirmAlert,
 	sweetMixinErrorAlert,
@@ -32,6 +28,9 @@ import {
 	sweetTopSmallSuccessAlert,
 } from '../../libs/sweetAlert';
 import { CommentUpdate } from '../../libs/types/comment/comment.update';
+import ArticleCommentNode from '../../libs/components/community/ArticleCommentNode';
+import { findCommentById } from '../../libs/utils/commentTree';
+import { getMemberImageSrc } from '../../libs/utils/memberImageSrc';
 const ToastViewerComponent = dynamic(() => import('../../libs/components/community/TViewer'), { ssr: false });
 
 export const getStaticProps = async ({ locale }: any) => ({
@@ -66,6 +65,9 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 	const [updatedCommentId, setUpdatedCommentId] = useState<string>('');
 	const [likeLoading, setLikeLoading] = useState<boolean>(false);
 	const [boardArticle, setBoardArticle] = useState<BoardArticle>();
+	const [replyingToId, setReplyingToId] = useState<string | null>(null);
+	const [replyText, setReplyText] = useState('');
+	const [replyWordsCnt, setReplyWordsCnt] = useState(0);
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetBoardArticle] = useMutation(LIKE_TARGET_BOARD_ARTICLE);
@@ -84,7 +86,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		onCompleted: (data: any) => {
 			setBoardArticle(data?.getBoardArticle);
 			if (data?.getBoardArticle?.memberData?.memberImage) {
-				setMemberImage(`${process.env.REACT_APP_API_URL}/${data?.getBoardArticle?.memberData?.memberImage}`);
+				setMemberImage(`${process.env.NEXT_PUBLIC_API_URL}/${data?.getBoardArticle?.memberData?.memberImage}`);
 			}
 		},
 	});
@@ -153,17 +155,59 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 			await getCommentsRefetch({ input: searchFilter });
 			await boardArticleRefetch({ input: articleId });
 			setComment('');
+			setWordsCnt(0);
 			await sweetMixinSuccessAlert('Successfully commented!');
 		} catch (error: any) {
 			sweetMixinErrorAlert(error.message);
 		}
 	};
 
+	const submitReplyHandler = async () => {
+		if (!replyText.trim() || !replyingToId) return;
+		try {
+			if (!user?._id) throw new Error(Messages.error2);
+			const commentInput: CommentInput = {
+				commentContent: replyText.trim(),
+				commentRefId: articleId,
+				commentGroup: CommentGroup.ARTICLE,
+				parentId: replyingToId,
+			};
+
+			await createComment({
+				variables: { input: commentInput },
+			});
+
+			await getCommentsRefetch({ input: searchFilter });
+			await boardArticleRefetch({ input: articleId });
+			setReplyText('');
+			setReplyWordsCnt(0);
+			setReplyingToId(null);
+			await sweetMixinSuccessAlert('Reply posted!');
+		} catch (error: any) {
+			sweetMixinErrorAlert(error.message);
+		}
+	};
+
+	const requestDeleteComment = (commentId: string) => {
+		void updateButtonHandler(commentId, CommentStatus.DELETE);
+	};
+
+	const requestEditComment = (commentId: string, content: string) => {
+		setUpdatedComment(content);
+		setUpdatedCommentWordsCnt(content.length || 0);
+		setUpdatedCommentId(commentId);
+		setOpenBackdrop(true);
+	};
+
 	const updateButtonHandler = async (commentId: string, commentStatus?: CommentStatus.DELETE) => {
 		try {
 			if (!user?._id) throw new Error(Messages.error2);	
 			if (!commentId) throw new Error('Select a comment to update!');
-			if (updatedComment === comments?.find((comment) => comment?._id === commentId)?.commentContent) return;
+			if (
+				!commentStatus &&
+				updatedComment === findCommentById(comments, commentId)?.commentContent
+			)
+				return;
 
 			const updateData: CommentUpdate = {
 				_id: commentId,
@@ -202,12 +246,10 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		}
 	};
 
-	const getCommentMemberImage = (imageUrl: string | undefined) => {
-		if (imageUrl) return `${process.env.REACT_APP_API_URL}/${imageUrl}`;
-		else return '/img/community/articleImg.png';
-	};
+	const getCommentMemberImage = (imageUrl: string | undefined) => getMemberImageSrc(imageUrl);
 
 	const goMemberPage = (id: any) => {
+		if (!id) return;
 		if (id === user?._id) router.push('/mypage');
 		else router.push(`/member?memberId=${id}`);
 	};
@@ -243,20 +285,6 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 	return (
 		<div id="community-detail-page">
 			<div className="container">
-				{/* Breadcrumb + back */}
-				<Stack className="article-breadcrumb">
-					<Link href="/community" className="breadcrumb-back">
-						<span className="breadcrumb-back-icon">
-							<ArrowBackIosNewRoundedIcon />
-						</span>
-						Community
-					</Link>
-					<span className="breadcrumb-sep">/</span>
-					<span className="breadcrumb-current">
-						{categoryLabels[articleCategory as string] || articleCategory}
-					</span>
-				</Stack>
-
 				{/* Article card */}
 				<Stack className="article-card">
 					<Stack className="article-header">
@@ -351,7 +379,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 							type="text"
 							placeholder="Leave a comment..."
 							value={comment}
-							onChange={(e) => {
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
 								if (e.target.value.length > 100) return;
 								setWordsCnt(e.target.value.length);
 								setComment(e.target.value);
@@ -368,48 +396,26 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 					{comments?.length > 0 && (
 						<Stack className="comments-list">
 							{comments.map((commentData) => (
-								<Stack className="comment-item" key={commentData?._id}>
-									<Stack className="comment-header">
-										<Stack
-											className="comment-author"
-											direction="row"
-											onClick={() => goMemberPage(commentData?.memberData?._id as string)}
-										>
-											<img src={getCommentMemberImage(commentData?.memberData?.memberImage)} alt="" />
-											<Stack>
-												<Typography className="comment-author-name">{commentData?.memberData?.memberNick}</Typography>
-												<Typography className="comment-date">
-													<Moment format="MMM D, YYYY · HH:mm">{commentData?.createdAt}</Moment>
-												</Typography>
-											</Stack>
-										</Stack>
-										{commentData?.memberId === user?._id && (
-											<Stack direction="row">
-												<IconButton
-													size="small"
-													onClick={() => {
-														setUpdatedCommentId(commentData?._id);
-														updateButtonHandler(commentData?._id, CommentStatus.DELETE);
-													}}
-												>
-													<DeleteForeverIcon sx={{ fontSize: 20, color: '#64748b' }} />
-												</IconButton>
-												<IconButton
-													size="small"
-													onClick={() => {
-														setUpdatedComment(commentData?.commentContent || '');
-														setUpdatedCommentWordsCnt(commentData?.commentContent?.length || 0);
-														setUpdatedCommentId(commentData?._id);
-														setOpenBackdrop(true);
-													}}
-												>
-													<EditIcon sx={{ fontSize: 20, color: '#64748b' }} />
-												</IconButton>
-											</Stack>
-										)}
-									</Stack>
-									<Typography className="comment-content">{commentData?.commentContent}</Typography>
-								</Stack>
+								<ArticleCommentNode
+									key={commentData?._id}
+									commentData={commentData}
+									depth={0}
+									user={user}
+									replyingToId={replyingToId}
+									replyText={replyText}
+									replyWordsCnt={replyWordsCnt}
+									onSetReplyingToId={setReplyingToId}
+									onReplyTextChange={(value) => {
+										if (value.length > 100) return;
+										setReplyWordsCnt(value.length);
+										setReplyText(value);
+									}}
+									onSubmitReply={submitReplyHandler}
+									getCommentMemberImage={getCommentMemberImage}
+									goMemberPage={goMemberPage}
+									onRequestDelete={requestDeleteComment}
+									onRequestEdit={requestEditComment}
+								/>
 							))}
 						</Stack>
 					)}
@@ -420,7 +426,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 							<input
 								autoFocus
 								value={updatedComment}
-								onChange={(e) => updateCommentInputHandler(e.target.value)}
+								onChange={(e: React.ChangeEvent<HTMLInputElement>) => updateCommentInputHandler(e.target.value)}
 								className="update-comment-input"
 							/>
 							<Stack direction="row" justifyContent="space-between" alignItems="center">
