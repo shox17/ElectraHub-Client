@@ -254,26 +254,13 @@ export const REMOVE_BOARD_ARTICLE_BY_ADMIN = gql`
  *         ORDER          *
  *************************/
 
+/** Minimal selection — nested `adminNotes` / large shapes on the mutation return often cause HTTP 400. */
 export const ADMIN_UPDATE_ORDER = gql`
 	mutation AdminUpdateOrder($input: AdminOrderUpdate!) {
 		adminUpdateOrder(input: $input) {
 			_id
-			createdAt
-			deliveryAddress
-			memberId
-			orderCode
-			orderDelivery
 			orderStatus
-			orderSubtotal
-			orderTotal
-			paymentStatus
-			phone
 			updatedAt
-			adminNotes {
-				adminId
-				createdAt
-				note
-			}
 		}
 	}
 `;

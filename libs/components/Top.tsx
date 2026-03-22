@@ -24,10 +24,7 @@ import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined
 import SearchIcon from '@mui/icons-material/Search';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { Logout } from '@mui/icons-material';
-import Brightness4Icon from '@mui/icons-material/Brightness4';
-import Brightness7Icon from '@mui/icons-material/Brightness7';
 import { CaretDown } from 'phosphor-react';
-import { useThemeMode } from '../../pages/_app';
 
 const getMemberImageSrc = (img?: string | null) => {
 	if (!img) return '/img/profile/defaultUser.svg';
@@ -56,7 +53,7 @@ const getCategoryLabel = (categoryKey: string, t: (k: string) => string): string
 	return CATEGORY_LABELS[categoryKey] ?? categoryKey;
 };
 
-/** Account (logout) dropdown: white surface + navy text (readable on light bg in dark theme too) */
+/** Account (logout) dropdown: white surface + navy text */
 const ACCOUNT_MENU_NAVY = '#1e3a5f';
 const accountLogoutMenuPaperSx = {
 	mt: 1.5,
@@ -80,7 +77,7 @@ const accountLogoutMenuPaperSx = {
 	},
 };
 
-/** Language dropdown: always white paper + navy text (readable in dark theme) */
+/** Language dropdown: white paper + navy text */
 const langMenuPaperSx = {
 	mt: 1.5,
 	borderRadius: 2,
@@ -154,8 +151,6 @@ const Top = () => {
 
 	const [logoutAnchor, setLogoutAnchor] = useState<null | HTMLElement>(null);
 	const logoutOpen = Boolean(logoutAnchor);
-	const { mode: themeMode, toggleMode: toggleThemeMode } = useThemeMode();
-
 	const handleLogoutClick = useCallback(async () => {
 		setLogoutAnchor(null);
 		if (await sweetLogoutConfirmAlert()) logOut();
@@ -411,15 +406,6 @@ const Top = () => {
 								</Link>
 							)}
 
-							<button
-								type="button"
-								className="header-premium__icon-btn"
-								onClick={toggleThemeMode}
-								aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-							>
-								{themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
-							</button>
-
 							<CartDropdown />
 
 							{user?._id && <NotificationDropdown />}
@@ -542,16 +528,6 @@ const Top = () => {
 								</span>
 							</Link>
 						)}
-
-						{/* Theme toggle */}
-						<button
-							type="button"
-							className="header-premium__icon-btn"
-							onClick={toggleThemeMode}
-							aria-label={themeMode === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-						>
-							{themeMode === 'light' ? <Brightness4Icon /> : <Brightness7Icon />}
-						</button>
 
 						{/* Cart */}
 						<CartDropdown />

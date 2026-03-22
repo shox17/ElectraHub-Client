@@ -3,9 +3,6 @@ import { CustomJwtPayload } from '../libs/types/customJwtPayload';
 import { CartItem } from '../libs/types/cart/cart';
 import { MemberType, MemberStatus, MemberAuthType } from '../libs/enums/member.enum';
 
-export type ThemeState = { mode: 'light' | 'dark' };
-export const themeVar = makeVar<ThemeState>({ mode: 'light' });
-
 export const userVar = makeVar<CustomJwtPayload>({
 	_id: '',
 	memberType: '' as MemberType,

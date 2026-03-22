@@ -19,6 +19,8 @@ import { useMutation, useQuery, useReactiveVar } from '@apollo/client';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import useBasket from '../../libs/hooks/useBasket';
 import { userVar } from '../../apollo/store';
+import type { CartItem } from '../../libs/types/cart/cart';
+import { clearBuyNowItems, loadBuyNowItems } from '../../libs/utils/buyNowCheckout';
 import { Messages } from '../../libs/config';
 import { sweetErrorHandling, sweetPostOrderConfirmAlert, sweetTopSuccessAlert } from '../../libs/sweetAlert';
 import { CANCEL_ORDER, CHECKOUT_ORDER, CREATE_ORDER } from '../../apollo/user/mutation';
@@ -82,6 +84,8 @@ const CheckoutPage: NextPage = () => {
 	const { cartItems, onDeleteAll } = useBasket();
 	const [deliveryAddress, setDeliveryAddress] = useState('');
 	const [phone, setPhone] = useState('');
+	/** Loaded from sessionStorage when URL has `?buyNow=1` — isolated from main cart */
+	const [buyNowItems, setBuyNowItems] = useState<CartItem[] | null>(null);
 	const [createOrder, { loading: orderLoading }] = useMutation(CREATE_ORDER);
 	const [checkoutOrder, { loading: checkoutLoading }] = useMutation(CHECKOUT_ORDER);
 	const [cancelOrder, { loading: cancelLoading }] = useMutation(CANCEL_ORDER);
@@ -92,6 +96,37 @@ const CheckoutPage: NextPage = () => {
 		if (Array.isArray(q) && q[0]) return q[0];
 		return undefined;
 	}, [router.query.orderId]);
+
+	const isBuyNowUrl = router.query.buyNow === '1' || router.query.buyNow === 'true';
+
+	useEffect(() => {
+		if (!router.isReady || orderId) {
+			setBuyNowItems(null);
+			return;
+		}
+		if (!isBuyNowUrl) {
+			setBuyNowItems(null);
+			return;
+		}
+		setBuyNowItems(loadBuyNowItems());
+	}, [router.isReady, isBuyNowUrl, orderId]);
+
+	const isBuyNowFlow = Boolean(isBuyNowUrl && buyNowItems !== null && buyNowItems.length > 0);
+
+	const buyNowHydrating = Boolean(isBuyNowUrl && buyNowItems === null && router.isReady && !orderId);
+
+	/**
+	 * Line items for this checkout: if URL has buyNow, use session snapshot only (never mix with cart).
+	 * Empty snapshot → dedicated empty state, not “full cart”.
+	 */
+	const checkoutItems = useMemo(() => {
+		if (orderId) return [];
+		if (isBuyNowUrl) {
+			if (buyNowItems === null) return [];
+			return buyNowItems;
+		}
+		return cartItems;
+	}, [orderId, isBuyNowUrl, buyNowItems, cartItems]);
 
 	const {
 		data: orderData,
@@ -123,10 +158,10 @@ const CheckoutPage: NextPage = () => {
 		setPhone(order.phone ?? '');
 	}, [orderId, order]);
 
-	const itemsPrice = cartItems.reduce((sum, item) => sum + item.productPrice * item.quantity, 0);
+	const itemsPrice = checkoutItems.reduce((sum, item) => sum + item.productPrice * item.quantity, 0);
 	const shippingCost = itemsPrice >= SHIPPING_FREE_THRESHOLD ? 0 : SHIPPING_COST;
 	const totalPrice = itemsPrice + shippingCost;
-	const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+	const totalItems = checkoutItems.reduce((sum, item) => sum + item.quantity, 0);
 
 	const summaryFromCart = {
 		items: totalItems,
@@ -149,15 +184,19 @@ const CheckoutPage: NextPage = () => {
 
 	const displaySummary = orderId && summaryFromOrder ? summaryFromOrder : summaryFromCart;
 
-	const getOrCreateOrderId = async (): Promise<string | null> => {
-		if (orderId) return orderId;
+	/** Mongo _id for mutations/URL; orderCode is the customer-facing code (e.g. RKT08KM). */
+	const getOrCreateOrderContext = async (): Promise<{ id: string; orderCode: string } | null> => {
+		if (orderId) {
+			const code = order?.orderCode?.trim() || orderId;
+			return { id: orderId, orderCode: code };
+		}
 
 		try {
 			if (!user?._id) {
 				await sweetErrorHandling(new Error(Messages.error2));
 				return null;
 			}
-			if (cartItems.length === 0) {
+			if (checkoutItems.length === 0) {
 				await sweetErrorHandling(new Error('Your cart is empty'));
 				return null;
 			}
@@ -173,16 +212,23 @@ const CheckoutPage: NextPage = () => {
 			const { data } = await createOrder({
 				variables: {
 					input: {
-						items: cartItems.map((item) => ({ productId: item._id, quantity: item.quantity })),
+						items: checkoutItems.map((item) => ({ productId: item._id, quantity: item.quantity })),
 						deliveryAddress: deliveryAddress.trim(),
 						phone: phone.trim(),
 					},
 				},
 			});
 
-			const newOrderId = data?.createOrder?._id ?? null;
-			if (newOrderId) onDeleteAll();
-			return newOrderId;
+			const created = data?.createOrder;
+			const newOrderId = created?._id ?? null;
+			if (!newOrderId) return null;
+			if (isBuyNowFlow) {
+				clearBuyNowItems();
+			} else {
+				onDeleteAll();
+			}
+			const newCode = (created?.orderCode && String(created.orderCode).trim()) || newOrderId;
+			return { id: newOrderId, orderCode: newCode };
 		} catch (err: unknown) {
 			console.error(err);
 			await sweetErrorHandling(err);
@@ -190,30 +236,44 @@ const CheckoutPage: NextPage = () => {
 		}
 	};
 
-	/** Creates order (if needed), then shows logout-style modal: Pay → CHECKOUT_ORDER, Cancel order → CANCEL_ORDER */
+	const goToMyOrders = () =>
+		router.push({ pathname: '/mypage', query: { category: 'myOrders' } });
+
+	/** Creates order (if needed), then modal with human orderCode + total; always leaves checkout for My page → My orders. */
 	const handleConfirm = async () => {
 		try {
-			const id = await getOrCreateOrderId();
-			if (!id) return;
+			const totalSnapshot = displaySummary.total;
+			const ctx = await getOrCreateOrderContext();
+			if (!ctx) return;
+
+			const { id, orderCode: codeForPopup } = ctx;
 
 			await router.replace({ pathname: '/checkout', query: { orderId: id } }, undefined, { shallow: true });
 
-			const choice = await sweetPostOrderConfirmAlert();
-			if (choice === 'dismiss') return;
+			const choice = await sweetPostOrderConfirmAlert({
+				orderCode: codeForPopup,
+				totalFormatted: `₩ ${formatterStr(totalSnapshot)}`,
+			});
 
 			if (choice === 'pay') {
-				await checkoutOrder({ variables: { input: id } });
-				await sweetTopSuccessAlert('Payment completed.', 2000);
-				await router.push(`/mypage?order=${id}`);
-				return;
+				try {
+					await checkoutOrder({ variables: { input: id } });
+					await sweetTopSuccessAlert('Payment completed.', 2000);
+				} catch (payErr: unknown) {
+					console.error(payErr);
+					await sweetErrorHandling(payErr);
+				}
+			} else if (choice === 'cancel' && user?._id) {
+				try {
+					await cancelOrder({ variables: { input: { orderId: id } } });
+					await sweetTopSuccessAlert('Order cancelled.', 1800);
+				} catch (cancelErr: unknown) {
+					console.error(cancelErr);
+					await sweetErrorHandling(cancelErr);
+				}
 			}
 
-			if (choice === 'cancel') {
-				if (!user?._id) return;
-				await cancelOrder({ variables: { input: { orderId: id, memberId: user._id } } });
-				await sweetTopSuccessAlert('Order cancelled.', 1800);
-				await router.push(`/mypage?order=${id}`);
-			}
+			await goToMyOrders();
 		} catch (err: unknown) {
 			console.error(err);
 			await sweetErrorHandling(err);
@@ -272,7 +332,39 @@ const CheckoutPage: NextPage = () => {
 		);
 	}
 
-	const showEmptyCart = !orderId && cartItems.length === 0 && !orderLoading;
+	if (buyNowHydrating) {
+		return (
+			<Box sx={{ py: 10, display: 'flex', justifyContent: 'center', minHeight: 400 }}>
+				<CircularProgress sx={{ color: NAVY }} />
+			</Box>
+		);
+	}
+
+	const showBuyNowExpired =
+		!orderId && isBuyNowUrl && buyNowItems !== null && buyNowItems.length === 0 && !orderLoading;
+
+	if (showBuyNowExpired) {
+		return (
+			<Box sx={{ py: 6, minHeight: 400 }}>
+				<Container maxWidth="sm">
+					<Paper variant="outlined" sx={{ p: 6, textAlign: 'center' }}>
+						<ShoppingCartIcon sx={{ fontSize: 80, color: 'action.disabled', mb: 2 }} />
+						<Typography variant="h6" gutterBottom>
+							Buy now link expired
+						</Typography>
+						<Typography color="text.secondary" sx={{ mb: 3 }}>
+							Open the product again and tap <strong>Buy now</strong>, or use your cart to check out multiple items.
+						</Typography>
+						<Button component={Link} href="/product" variant="contained" size="large" sx={{ bgcolor: NAVY, '&:hover': { bgcolor: NAVY_HOVER } }}>
+							Browse products
+						</Button>
+					</Paper>
+				</Container>
+			</Box>
+		);
+	}
+
+	const showEmptyCart = !orderId && !isBuyNowUrl && cartItems.length === 0 && !orderLoading;
 
 	if (showEmptyCart) {
 		return (
@@ -429,12 +521,17 @@ const CheckoutPage: NextPage = () => {
 									color: NAVY,
 									fontWeight: 800,
 									fontSize: { xs: '1.25rem', sm: '1.4rem' },
-									mb: 2,
+									mb: isBuyNowFlow ? 0.5 : 2,
 									letterSpacing: '-0.02em',
 								}}
 							>
 								Order summary
 							</Typography>
+							{isBuyNowFlow ?
+								<Typography variant="caption" sx={{ display: 'block', color: TEXT_MUTED, mb: 2, lineHeight: 1.45 }}>
+									Checking out this item only. Items already in your cart stay in your cart.
+								</Typography>
+							:	null}
 							<Stack spacing={1.25}>
 								<Stack direction="row" justifyContent="space-between" alignItems="baseline">
 									<Typography variant="body2" sx={{ color: TEXT_MUTED }}>

@@ -11,7 +11,9 @@ export interface OrderUpdate {
 }
 
 export interface AdminOrderUpdate {
-    _id: string;
+    /** Backend may expect Mongo `_id` or GraphQL `orderId` — client tries both on save. */
+    _id?: string;
+    orderId?: string;
     orderStatus?: OrderStatus;
     adminNote?: string;
 }

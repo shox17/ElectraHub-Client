@@ -4,6 +4,16 @@
 
 export const NEXT_PUBLIC_API_URL = `${process.env.NEXT_PUBLIC_API_URL}`;
 
+/**
+ * GraphQL HTTP URL for multipart uploads (imageUploader, etc.).
+ * Must match `apollo/client.ts` createUploadLink `uri` (REACT_APP_API_GRAPHQL_URL in next.config).
+ * Falls back to NEXT_PUBLIC_API_GRAPHQL_URL when set in .env.
+ */
+export function getGraphqlHttpUrl(): string {
+	const url = process.env.NEXT_PUBLIC_API_GRAPHQL_URL || process.env.REACT_APP_API_GRAPHQL_URL;
+	return typeof url === 'string' ? url.trim() : '';
+}
+
 const DEFAULT_AVATAR = '/img/profile/defaultUser.svg';
 
 /**

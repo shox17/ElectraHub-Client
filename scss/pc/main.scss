@@ -43,28 +43,6 @@ body::-webkit-scrollbar {
 	display: none; /* for Chrome, Safari, and Opera */
 }
 
-// Theme toggle button (used in premium header and navbar)
-.theme-toggle-btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 40px;
-	height: 40px;
-	flex-shrink: 0;
-	border-radius: 8px;
-	border: none;
-	background: transparent;
-	cursor: pointer;
-	padding: 0;
-	color: #1e3a5f;
-	&:hover {
-		background: rgba(30, 58, 95, 0.06);
-	}
-	svg {
-		font-size: 22px;
-	}
-}
-
 // Premium header — sticky behavior is on layout #top so home (search+nav) and inner pages (nav only) both pin to the viewport
 .header-premium {
 	position: relative;
@@ -453,7 +431,7 @@ body::-webkit-scrollbar {
 		gap: 4px;
 	}
 
-	// Icon buttons (theme, cart, notifications) – same rounded hover for button and link
+	// Icon buttons (cart, notifications) – same rounded hover for button and link
 	&__icon-btn {
 		display: inline-flex;
 		align-items: center;
@@ -1491,6 +1469,45 @@ body::-webkit-scrollbar {
 					.footer-box {
 						display: flex;
 						flex-direction: column;
+						.footer-logo-link {
+							display: inline-block;
+							line-height: 0;
+						}
+						.footer-phone-link {
+							color: #f9fafb;
+							font-family: $font;
+							font-size: 15px;
+							font-style: normal;
+							font-weight: 600;
+							line-height: normal;
+							text-decoration: none;
+							&:hover {
+								color: #ffffff;
+								text-decoration: underline;
+							}
+						}
+						.footer-muted {
+							margin-top: 6px;
+							color: #94a3b8;
+							font-family: $font;
+							font-size: 13px;
+							font-weight: 400;
+							text-transform: none;
+							line-height: 1.4;
+						}
+						.footer-inline-link {
+							margin-top: 6px;
+							color: #e2e8f0;
+							font-family: $font;
+							font-size: 14px;
+							font-weight: 500;
+							text-decoration: underline;
+							text-underline-offset: 3px;
+							text-transform: none;
+							&:hover {
+								color: #ffffff;
+							}
+						}
 						.logo {
 							width: 160px;
 							height: 64px;
@@ -1518,17 +1535,33 @@ body::-webkit-scrollbar {
 								color: #cbd5f5;
 								display: flex;
 								flex-direction: row;
+								align-items: center;
 								gap: 18px;
-								svg {
-									font-size: 28px;
-									cursor: pointer;
-									transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+								a.footer-social-link {
+									display: inline-flex;
+									line-height: 0;
+									color: inherit;
 									opacity: 0.85;
+									transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 									&:hover {
 										transform: translateY(-2px);
 										color: #ffffff;
 										opacity: 1;
 									}
+								}
+								.footer-social-placeholder {
+									display: inline-flex;
+									line-height: 0;
+									opacity: 0.4;
+									cursor: default;
+								}
+								svg {
+									font-size: 28px;
+									cursor: pointer;
+									transition: transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+								}
+								.footer-social-placeholder svg {
+									cursor: default;
 								}
 							}
 					}
@@ -1590,10 +1623,13 @@ body::-webkit-scrollbar {
 						display: flex;
 						flex-direction: row;
 						justify-content: space-between;
-						gap: 40px;
+						flex-wrap: wrap;
+						gap: 32px 40px;
 						div {
 							display: flex;
 							flex-direction: column;
+							min-width: 148px;
+							flex: 1 1 0;
 							strong {
 								margin-bottom: 6px;
 								color: #f9fafb;
@@ -1617,18 +1653,35 @@ body::-webkit-scrollbar {
 									text-decoration-line: underline;
 								}
 							}
+							a.footer-nav-link {
+								margin-top: 18px;
+								color: #e2e8f0;
+								font-family: $font;
+								font-size: 14px;
+								font-style: normal;
+								font-weight: 400;
+								text-decoration: none;
+								cursor: pointer;
+								&:hover {
+									color: #ffffff;
+									text-decoration-line: underline;
+								}
+							}
 						}
 					}
 				}
 			}
 			.second {
 				margin-top: 40px;
-				height: 52px;
+				min-height: 52px;
+				padding: 12px 0 4px;
 				border-top: 1px solid rgba(148, 163, 184, 0.4);
 				display: flex;
 				flex-direction: row;
 				justify-content: space-between;
 				align-items: center;
+				flex-wrap: wrap;
+				gap: 8px 16px;
 				span {
 					color: #bebdbd;
 					font-family: $font;
@@ -1636,6 +1689,29 @@ body::-webkit-scrollbar {
 					font-style: normal;
 					font-weight: 400;
 					line-height: normal;
+				}
+				.footer-legal-nav {
+					display: flex;
+					flex-direction: row;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: 4px 0;
+				}
+				a.footer-legal-link {
+					color: #cbd5e1;
+					font-family: $font;
+					font-size: 14px;
+					font-weight: 400;
+					text-decoration: none;
+					&:hover {
+						color: #ffffff;
+						text-decoration: underline;
+					}
+				}
+				.footer-legal-sep {
+					color: #64748b;
+					padding: 0 6px;
+					user-select: none;
 				}
 			}
 		}

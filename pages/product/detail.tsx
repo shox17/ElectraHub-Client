@@ -51,6 +51,7 @@ import { Product } from '../../libs/types/product/product';
 import { findCommentById } from '../../libs/utils/commentTree';
 import useBasket from '../../libs/hooks/useBasket';
 import { ProductStatus } from '../../libs/enums/product.enum';
+import { saveBuyNowItems } from '../../libs/utils/buyNowCheckout';
 
 const PRODUCT_COMMENT_EDIT_MAX = 100;
 
@@ -98,10 +99,21 @@ const ProductDetail: NextPage = ({ initialComment, ...props }: any) => {
 		sweetTopSmallSuccessAlert('Added to cart', 1500).then();
 	}, [onAdd, product]);
 
+	/** Checkout with this product only — does not add to cart or change existing cart items. */
 	const handleBuyNow = useCallback(() => {
-		handleAddToCart();
-		router.push('/checkout').then();
-	}, [handleAddToCart, router]);
+		if (!product?._id) return;
+		const image = product.productImages?.[0] ?? '';
+		saveBuyNowItems([
+			{
+				_id: product._id,
+				quantity: 1,
+				productTitle: product.productTitle ?? '',
+				productPrice: product.productPrice ?? 0,
+				image,
+			},
+		]);
+		void router.push('/checkout?buyNow=1');
+	}, [product, router]);
 
 	/** APOLLO REQUESTS **/
 	const [likeTargetProduct] = useMutation(LIKE_TARGET_PRODUCT);

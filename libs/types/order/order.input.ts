@@ -25,8 +25,7 @@ export interface CreateOrderInput {
 ========================================================= */
 
 export interface CancelOrderInput {
-    orderId: string;
-    memberId?: string;
+	orderId: string;
 }
 
 /* =========================================================

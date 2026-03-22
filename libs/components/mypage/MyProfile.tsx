@@ -3,7 +3,7 @@ import { NextPage } from 'next';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { Box, Button, Stack, Typography, TextField } from '@mui/material';
 import axios from 'axios';
-import { Messages, NEXT_PUBLIC_API_URL } from '../../config';
+import { Messages, NEXT_PUBLIC_API_URL, getGraphqlHttpUrl } from '../../config';
 import { getJwtToken, updateStorage, updateUserInfo } from '../../auth';
 import { useMutation, useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
@@ -88,18 +88,26 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 	}, []);
 
 	/** HANDLERS **/
-	const uploadImage = async (e: any) => {
+	const uploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+		const inputEl = e?.target;
 		try {
-			const image = e?.target?.files?.[0];
+			const image = inputEl?.files?.[0];
 			if (!image) return;
 			if (!token) {
 				await sweetMixinErrorAlert('Please log in to upload images.');
 				return;
 			}
-	
-			const graphqlUrl = process.env.NEXT_PUBLIC_API_GRAPHQL_URL;
+
+			const graphqlUrl = getGraphqlHttpUrl();
+			if (!graphqlUrl) {
+				await sweetMixinErrorAlert(
+					'Upload endpoint is not configured. Set REACT_APP_API_GRAPHQL_URL or NEXT_PUBLIC_API_GRAPHQL_URL.',
+				);
+				return;
+			}
+
 			const formData = new FormData();
-		
+
 			formData.append(
 				'operations',
 				JSON.stringify({
@@ -107,36 +115,44 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 						imageUploader(file: $file, target: $target)
 					}`,
 					variables: {
-						file: null, 
+						file: null,
 						target: 'members',
 					},
 				}),
 			);
-	
+
 			formData.append('map', JSON.stringify({ '0': ['variables.file'] }));
-	
+
 			formData.append('0', image);
-	
-			const response = await axios.post(graphqlUrl ?? '', formData, {
+
+			const response = await axios.post(graphqlUrl, formData, {
 				headers: {
 					'Content-Type': 'multipart/form-data',
 					'apollo-require-preflight': true,
 					Authorization: `Bearer ${token}`,
 				},
 			});
-	
-			const responseImage = response.data.data?.imageUploader;
-			if (!responseImage) {
+
+			if (response.data?.errors?.length) {
+				throw new Error(response.data.errors[0]?.message || 'Upload failed');
+			}
+
+			const responseImage = response.data?.data?.imageUploader;
+			if (!responseImage || typeof responseImage !== 'string') {
 				throw new Error('No image path returned from server');
 			}
+
 			setIsFormDirty(true);
 			setUpdateData((prev) => ({ ...prev, memberImage: responseImage }));
 			await sweetMixinSuccessAlert('Image uploaded successfully');
 			return `${NEXT_PUBLIC_API_URL}/${responseImage}`;
 		} catch (err: any) {
 			console.error('Error, uploadImage:', err);
-			const errorMsg = err.response?.data?.errors?.[0]?.message || 'Upload failed';
+			const errorMsg =
+				err.response?.data?.errors?.[0]?.message || err.message || 'Upload failed';
 			await sweetMixinErrorAlert(errorMsg);
+		} finally {
+			if (inputEl) inputEl.value = '';
 		}
 	};
 
@@ -302,7 +318,7 @@ const MyProfile: NextPage = ({ initialValues, ...props }: any) => {
 									hidden
 									id="hidden-input"
 									onChange={uploadImage}
-									accept="image/jpg, image/jpeg, image/png"
+									accept="image/jpeg,image/jpg,image/png,.jpg,.jpeg,.png"
 								/>
 								<label
 									htmlFor="hidden-input"

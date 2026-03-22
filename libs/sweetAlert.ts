@@ -127,18 +127,51 @@ const ORDER_CONFIRM_ICON_SVG = `
 /** After order is created: choose Pay (checkout) or Cancel order — same premium modal style as logout. */
 export type PostOrderChoice = 'pay' | 'cancel' | 'dismiss';
 
-export const sweetPostOrderConfirmAlert = (): Promise<PostOrderChoice> => {
+export type PostOrderConfirmParams = {
+	orderCode: string;
+	totalFormatted: string;
+};
+
+function escapeHtmlForSwal(s: string): string {
+	return s
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;');
+}
+
+/** Shows order code + total; auto-closes after timer (counts as dismiss). Caller should redirect to My Orders in all cases. */
+export const sweetPostOrderConfirmAlert = (params: PostOrderConfirmParams): Promise<PostOrderChoice> => {
+	const code = escapeHtmlForSwal(params.orderCode);
+	const total = escapeHtmlForSwal(params.totalFormatted);
+	const html = `
+		<div style="text-align:left;margin-top:4px;line-height:1.55;color:#334155;font-size:15px;">
+			<div style="margin-bottom:14px;">
+				<div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Order code</div>
+				<div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all;user-select:all;color:#1e3a5f;font-weight:600;">${code}</div>
+			</div>
+			<div>
+				<div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:#64748b;text-transform:uppercase;margin-bottom:6px;">Total</div>
+				<div style="font-size:18px;font-weight:800;color:#1e3a5f;">${total}</div>
+			</div>
+		</div>
+		<p style="margin:16px 0 0;color:#64748b;font-size:14px;line-height:1.5;">Cancel this order or complete payment. You’ll be taken to My orders shortly.</p>
+	`;
+
 	return Swal.fire(
 		mergePremium({
 			icon: false,
 			title: 'Order created',
-			text: 'Cancel this order or complete payment.',
+			html,
 			showCancelButton: true,
 			showConfirmButton: true,
 			confirmButtonText: 'Pay',
 			cancelButtonText: 'Cancel order',
 			focusCancel: true,
 			reverseButtons: true,
+			allowOutsideClick: true,
+			timer: 20000,
+			timerProgressBar: true,
 			customClass: {
 				popup: 'swal-logout-popup',
 			},

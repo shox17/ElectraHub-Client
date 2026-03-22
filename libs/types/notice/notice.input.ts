@@ -8,7 +8,9 @@ import { Direction } from '../../enums/common.enum';
 export interface NoticeInput {
     noticeCategory: NoticeCategory;
     noticeStatus?: NoticeStatus;
+    /** @Length(3, 120) — mirror in admin form */
     noticeTitle: string;
+    /** @Length(3, 10000) — mirror in admin form */
     noticeContent: string;
     isPinned?: boolean;
     displayOrder?: number;

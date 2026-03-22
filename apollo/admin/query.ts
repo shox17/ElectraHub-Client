@@ -344,6 +344,7 @@ export const GET_ORDER_BY_ID_BY_ADMIN = gql`
 	}
 `;
 
+/** Lean lookup by code — full order detail loads via GET_ORDER_BY_ID_BY_ADMIN (avoids 400s from heavy/invalid nested fields on this resolver). */
 export const GET_ORDER_BY_CODE_BY_ADMIN = gql`
 	query GetOrderByCodeByAdmin($input: String!) {
 		getOrderByCodeByAdmin(orderCode: $input) {
@@ -359,86 +360,26 @@ export const GET_ORDER_BY_CODE_BY_ADMIN = gql`
 			paymentStatus
 			phone
 			updatedAt
-			memberData {
-				_id
-				accessToken
-				createdAt
-				deletedAt
-				memberAddress
-				memberArticles
-				memberAuthType
-				memberBlocks
-				memberComments
-				memberDesc
-				memberFollowers
-				memberFollowings
-				memberFullName
-				memberImage
-				memberLikes
-				memberNick
-				memberPhone
-				memberPoints
-				memberProducts
-				memberRank
-				memberStatus
-				memberType
-				memberViews
-				memberWarnings
-				updatedAt
-			}
-			orderItems {
-				_id
-				approvedAt
-				createdAt
-				deliveredAt
-				deliveryStatus
-				itemPrice
-				itemQuantity
-				itemTotal
-				orderId
-				productId
-				productNameSnapshot
-				refundedAt
-				rejectedAt
-				returnReason
-				returnRequestedAt
-				returnStatus
-				returnedAt
-				shippedAt
-				shopId
-				updatedAt
-			}
-			productData {
-				_id
-				approvedAt
-				brand
-				createdAt
-				currency
-				deletedAt
-				deliveryAvailable
-				deliveryFee
-				memberId
-				model
-				pickupAvailable
-				productCategory
-				productComments
-				productDesc
-				productImages
-				productLikes
-				productPrice
-				productRank
-				productStatus
-				productTitle
-				productViews
-				rejectedAt
-				sku
-				specs
-				stockQty
-				storeAddress
-				storeCity
-				updatedAt
-				warrantyMonths
-			}
+		}
+	}
+`;
+
+/** Same lookup if the API uses `input` instead of `orderCode` (Nest/GraphQL naming varies). */
+export const GET_ORDER_BY_CODE_BY_ADMIN_INPUT_ARG = gql`
+	query GetOrderByCodeByAdminInputArg($input: String!) {
+		getOrderByCodeByAdmin(input: $input) {
+			_id
+			createdAt
+			deliveryAddress
+			memberId
+			orderCode
+			orderDelivery
+			orderStatus
+			orderSubtotal
+			orderTotal
+			paymentStatus
+			phone
+			updatedAt
 		}
 	}
 `;

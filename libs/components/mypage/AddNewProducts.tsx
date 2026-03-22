@@ -3,7 +3,7 @@ import { useRouter } from 'next/router';
 import { Button, Stack, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { ProductCategory, StoreCity } from '../../enums/product.enum';
-import { NEXT_PUBLIC_API_URL } from '../../config';
+import { NEXT_PUBLIC_API_URL, getGraphqlHttpUrl } from '../../config';
 import { ProductInput } from '../../types/product/product.input';
 import { ProductUpdate } from '../../types/product/product.update';
 import axios from 'axios';
@@ -123,9 +123,11 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 				return;
 			}
 
-			const graphqlUrl = process.env.NEXT_PUBLIC_API_GRAPHQL_URL;
+			const graphqlUrl = getGraphqlHttpUrl();
 			if (!graphqlUrl || graphqlUrl === '/graphql') {
-				await sweetMixinErrorAlert('Upload endpoint is not configured. Check NEXT_PUBLIC_API_GRAPHQL_URL.');
+				await sweetMixinErrorAlert(
+					'Upload endpoint is not configured. Set REACT_APP_API_GRAPHQL_URL or NEXT_PUBLIC_API_GRAPHQL_URL.',
+				);
 				return;
 			}
 

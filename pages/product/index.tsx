@@ -26,6 +26,21 @@ export const getStaticProps = async ({ locale }: any) => ({
 	},
 });
 
+/**
+ * Backend / GraphQL expect direction as "ASC" | "DESC", not numeric enum (Direction.DESC === -1).
+ * Sending -1 breaks price sort on the server — UI showed "Highest Price" but order stayed wrong.
+ */
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
+const SORT_ASC: Direction = 'ASC' as unknown as Direction;
+
+const normalizeDirection = (d: unknown, fallback: Direction | undefined): Direction => {
+	if (d === 'DESC' || d === -1 || d === Direction.DESC) return SORT_DESC;
+	if (d === 'ASC' || d === 1 || d === Direction.ASC) return SORT_ASC;
+	if (typeof d === 'string' && d.toUpperCase() === 'DESC') return SORT_DESC;
+	if (typeof d === 'string' && d.toUpperCase() === 'ASC') return SORT_ASC;
+	return (fallback ?? SORT_DESC) as Direction;
+};
+
 const buildFilterFromRouter = (query: Record<string, string | string[] | undefined>, fallback: ProductsInquiry): ProductsInquiry => {
 	let result: ProductsInquiry;
 	if (query?.input && typeof query.input === 'string') {
@@ -35,21 +50,32 @@ const buildFilterFromRouter = (query: Record<string, string | string[] | undefin
 				page: typeof parsed.page === 'number' ? parsed.page : fallback.page,
 				limit: typeof parsed.limit === 'number' ? parsed.limit : fallback.limit,
 				sort: parsed.sort ?? fallback.sort,
-				direction: parsed.direction ?? fallback.direction,
+				direction: normalizeDirection(parsed.direction, fallback.direction),
 				search: parsed.search && typeof parsed.search === 'object' ? parsed.search : {},
 			};
 		} catch {
 			result = fallback;
 		}
-	} else if (query?.category && typeof query.category === 'string') {
-		const cat = query.category as ProductCategory;
-		result = {
-			page: 1,
-			limit: 9,
-			sort: 'createdAt',
-			direction: Direction.DESC,
-			search: { categoryList: [cat] },
-		};
+	} else if (query?.category != null && query.category !== '') {
+		const raw = Array.isArray(query.category) ? query.category[0] : query.category;
+		if (typeof raw !== 'string' || !raw.trim()) {
+			result = fallback;
+		} else {
+			const normalized = raw.trim().toUpperCase();
+			const allowed = Object.values(ProductCategory) as string[];
+			if (!allowed.includes(normalized)) {
+				result = fallback;
+			} else {
+				const cat = normalized as ProductCategory;
+				result = {
+					page: 1,
+					limit: 9,
+					sort: 'createdAt',
+					direction: SORT_DESC,
+					search: { categoryList: [cat] },
+				};
+			}
+		}
 	} else {
 		result = fallback;
 	}
@@ -59,12 +85,16 @@ const buildFilterFromRouter = (query: Record<string, string | string[] | undefin
 const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 	const device = useDeviceDetect();
 	const router = useRouter();
-	const [searchFilter, setSearchFilter] = useState<ProductsInquiry>(
-		buildFilterFromRouter(router?.query ?? {}, initialInput),
-	);
+	const [searchFilter, setSearchFilter] = useState<ProductsInquiry>(initialInput);
 	const [products, setProducts] = useState<Product[]>([]);
 	const [total, setTotal] = useState<number>(0);
 	const [currentPage, setCurrentPage] = useState<number>(1);
+
+	/** Single source from URL once router is ready — avoids firing getProducts with {} before ?category= is applied. */
+	const inquiryFromUrl = useMemo(() => {
+		if (!router.isReady) return initialInput;
+		return buildFilterFromRouter(router.query as Record<string, string | string[] | undefined>, initialInput);
+	}, [router.isReady, router.asPath, initialInput]);
 	const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 	const [sortingOpen, setSortingOpen] = useState(false);
 	const [filterSortName, setFilterSortName] = useState('New');
@@ -96,7 +126,8 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
 		fetchPolicy: 'network-only',
-		variables: { input: searchFilter },
+		variables: { input: inquiryFromUrl },
+		skip: !router.isReady,
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {
 			setProducts(data?.getProducts?.list);
@@ -106,10 +137,10 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 
 	/** LIFECYCLES **/
 	useEffect(() => {
-		const nextFilter = buildFilterFromRouter(router.query, initialInput);
-		setSearchFilter(nextFilter);
-		setCurrentPage(nextFilter.page ?? 1);
-	}, [router.query]);
+		if (!router.isReady) return;
+		setSearchFilter(inquiryFromUrl);
+		setCurrentPage(inquiryFromUrl.page ?? 1);
+	}, [router.isReady, inquiryFromUrl]);
 
 	// Sync sort label from current filter (e.g. from URL)
 	useEffect(() => {
@@ -171,15 +202,15 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 			let nextFilter: ProductsInquiry;
 			switch (id) {
 				case 'new':
-					nextFilter = { ...searchFilter, sort: 'createdAt', direction: Direction.DESC, page: 1 };
+					nextFilter = { ...searchFilter, sort: 'createdAt', direction: SORT_DESC, page: 1 };
 					setFilterSortName('New');
 					break;
 				case 'lowest':
-					nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.ASC, page: 1 };
+					nextFilter = { ...searchFilter, sort: 'productPrice', direction: SORT_ASC, page: 1 };
 					setFilterSortName('Lowest Price');
 					break;
 				case 'highest':
-					nextFilter = { ...searchFilter, sort: 'productPrice', direction: Direction.DESC, page: 1 };
+					nextFilter = { ...searchFilter, sort: 'productPrice', direction: SORT_DESC, page: 1 };
 					setFilterSortName('Highest Price');
 					break;
 				default:

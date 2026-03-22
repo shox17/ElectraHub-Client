@@ -133,8 +133,8 @@ const withLayoutBasic = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Nestar</title>
-						<meta name={'title'} content={`Nestar`} />
+						<title>ElectraHub</title>
+						<meta name={'title'} content="ElectraHub" />
 					</Head>
 					<Stack
 						id="mobile-wrap"
@@ -179,8 +179,8 @@ const withLayoutBasic = (Component: any) => {
 			return (
 				<>
 					<Head>
-						<title>Nestar</title>
-						<meta name={'title'} content={`Nestar`} />
+						<title>ElectraHub</title>
+						<meta name={'title'} content="ElectraHub" />
 					</Head>
 					<Stack
 						id="pc-wrap"

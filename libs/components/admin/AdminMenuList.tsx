@@ -1,21 +1,13 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
-import {
-	List,
-	ListItemButton,
-	ListItemIcon,
-	ListItemText,
-	Collapse,
-	Box,
-	Typography,
-} from '@mui/material';
-import ExpandLess from '@mui/icons-material/ExpandLess';
-import ExpandMore from '@mui/icons-material/ExpandMore';
+import { List, ListItemButton, ListItemIcon, ListItemText, Box, Typography } from '@mui/material';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
+import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import Inventory2OutlinedIcon from '@mui/icons-material/Inventory2Outlined';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
-import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined';
+import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
+import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 
 const NAVY_ACTIVE_BG = 'rgba(255,255,255,0.1)';
 const NAVY_HOVER = 'rgba(255,255,255,0.06)';
@@ -40,52 +32,114 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 	</Typography>
 );
 
+type NavItem = {
+	label: string;
+	href: string;
+	icon: typeof DashboardOutlinedIcon;
+	match: (pathname: string) => boolean;
+};
+
 const AdminMenuList = () => {
 	const router = useRouter();
 	const pathname = router.pathname;
 
-	const initialOpen = useMemo(() => {
-		if (pathname.includes('/properties')) return 'Products';
-		if (pathname.includes('/community')) return 'Community';
-		if (pathname.includes('/cs')) return 'Support';
-		return '';
-	}, [pathname]);
-
-	const [openSection, setOpenSection] = useState<string>(initialOpen);
-
-	useEffect(() => {
-		setOpenSection(initialOpen);
-	}, [initialOpen]);
-
-	const isActivePath = (href: string) => pathname === href || pathname.startsWith(href + '/');
-
-	const menuSections = [
+	const overviewItems: NavItem[] = [
 		{
-			id: 'Products',
-			label: 'Products',
-			icon: Inventory2OutlinedIcon,
-			items: [{ label: 'Listings', href: '/_admin/properties' }],
-		},
-		{
-			id: 'Community',
-			label: 'Community',
-			icon: ForumOutlinedIcon,
-			items: [{ label: 'Posts', href: '/_admin/community' }],
-		},
-		{
-			id: 'Support',
-			label: 'Support',
-			icon: SupportAgentOutlinedIcon,
-			items: [
-				{ label: 'FAQ', href: '/_admin/cs/faq' },
-				{ label: 'Notice', href: '/_admin/cs/notice' },
-			],
+			label: 'Dashboard',
+			href: '/_admin',
+			icon: DashboardOutlinedIcon,
+			match: (p) => p === '/_admin' || p === '/_admin/',
 		},
 	];
 
-	/* Dashboard links to member hub; treat /_admin/users as home */
-	const dashboardActive =
-		pathname === '/_admin' || pathname === '/_admin/' || pathname === '/_admin/users';
+	const managementItems: NavItem[] = [
+		{
+			label: 'Users',
+			href: '/_admin/users',
+			icon: PeopleOutlineIcon,
+			match: (p) => p.startsWith('/_admin/users'),
+		},
+		{
+			label: 'Products',
+			href: '/_admin/properties',
+			icon: Inventory2OutlinedIcon,
+			match: (p) => p.startsWith('/_admin/properties'),
+		},
+		{
+			label: 'Articles',
+			href: '/_admin/community',
+			icon: ArticleOutlinedIcon,
+			match: (p) => p.startsWith('/_admin/community'),
+		},
+		{
+			label: 'Notices',
+			href: '/_admin/cs/notice',
+			icon: CampaignOutlinedIcon,
+			match: (p) => p.startsWith('/_admin/cs/notice'),
+		},
+		{
+			label: 'Orders',
+			href: '/_admin/orders',
+			icon: ReceiptLongOutlinedIcon,
+			match: (p) => p.startsWith('/_admin/orders'),
+		},
+	];
+
+	const renderNavButton = (item: NavItem) => {
+		const Icon = item.icon;
+		const active = item.match(pathname);
+		return (
+			<List key={item.href} disablePadding sx={{ px: 1.5, pb: 0.5 }}>
+				<Link href={item.href} style={{ textDecoration: 'none', color: 'inherit' }}>
+					<ListItemButton
+						sx={{
+							position: 'relative',
+							borderRadius: 2,
+							mb: 0.25,
+							py: 1.35,
+							px: 1.5,
+							overflow: 'hidden',
+							bgcolor: active ? NAVY_ACTIVE_BG : 'transparent',
+							'&::before':
+								active ?
+									{
+										content: '""',
+										position: 'absolute',
+										left: 0,
+										top: 10,
+										bottom: 10,
+										width: 3,
+										borderRadius: '0 4px 4px 0',
+										background: ACCENT,
+										boxShadow: '0 0 12px rgba(255,255,255,0.35)',
+									}
+								:	{},
+							'&:hover': { bgcolor: active ? NAVY_ACTIVE_BG : NAVY_HOVER },
+						}}
+					>
+						<ListItemIcon
+							sx={{
+								minWidth: 42,
+								color: active ? '#fff' : NAVY_MUTED,
+								'& .MuiSvgIcon-root': { fontSize: 22 },
+							}}
+						>
+							<Icon />
+						</ListItemIcon>
+						<ListItemText
+							primary={item.label}
+							primaryTypographyProps={{
+								fontSize: 14,
+								fontWeight: active ? 600 : 500,
+								letterSpacing: '-0.02em',
+								color: active ? '#fff' : NAVY_MUTED,
+							}}
+						/>
+					</ListItemButton>
+				</Link>
+			</List>
+		);
+	};
 
 	return (
 		<Box
@@ -103,169 +157,10 @@ const AdminMenuList = () => {
 			}}
 		>
 			<SectionLabel>Overview</SectionLabel>
-			<List disablePadding sx={{ px: 1.5 }}>
-				<Link href="/_admin/users" style={{ textDecoration: 'none', color: 'inherit' }}>
-					<ListItemButton
-						sx={{
-							position: 'relative',
-							borderRadius: 2,
-							mb: 0.5,
-							py: 1.35,
-							px: 1.5,
-							overflow: 'hidden',
-							bgcolor: dashboardActive ? NAVY_ACTIVE_BG : 'transparent',
-							'&::before':
-								dashboardActive ?
-									{
-										content: '""',
-										position: 'absolute',
-										left: 0,
-										top: 10,
-										bottom: 10,
-										width: 3,
-										borderRadius: '0 4px 4px 0',
-										background: ACCENT,
-										boxShadow: '0 0 12px rgba(255,255,255,0.35)',
-									}
-								:	{},
-							'&:hover': { bgcolor: dashboardActive ? NAVY_ACTIVE_BG : NAVY_HOVER },
-						}}
-					>
-						<ListItemIcon
-							sx={{
-								minWidth: 42,
-								color: dashboardActive ? '#fff' : NAVY_MUTED,
-								'& .MuiSvgIcon-root': { fontSize: 22 },
-							}}
-						>
-							<DashboardOutlinedIcon />
-						</ListItemIcon>
-						<ListItemText
-							primary="Dashboard"
-							primaryTypographyProps={{
-								fontSize: 14,
-								fontWeight: dashboardActive ? 600 : 500,
-								letterSpacing: '-0.02em',
-								color: dashboardActive ? '#fff' : NAVY_MUTED,
-							}}
-						/>
-					</ListItemButton>
-				</Link>
-			</List>
+			{overviewItems.map(renderNavButton)}
 
 			<SectionLabel>Management</SectionLabel>
-
-			{menuSections.map((section) => {
-				const Icon = section.icon;
-				const sectionOpen = openSection === section.id;
-				const childActive = section.items.some((it) => isActivePath(it.href));
-
-				return (
-					<List key={section.id} disablePadding sx={{ px: 1.5, pb: 0.5 }}>
-						<ListItemButton
-							onClick={() => setOpenSection(sectionOpen ? '' : section.id)}
-							sx={{
-								position: 'relative',
-								borderRadius: 2,
-								mb: 0.25,
-								py: 1.35,
-								px: 1.5,
-								overflow: 'hidden',
-								bgcolor:
-									childActive && sectionOpen ? NAVY_ACTIVE_BG
-									: childActive && !sectionOpen ? NAVY_HOVER
-									: 'transparent',
-								'&::before':
-									childActive && sectionOpen ?
-										{
-											content: '""',
-											position: 'absolute',
-											left: 0,
-											top: 10,
-											bottom: 10,
-											width: 3,
-											borderRadius: '0 4px 4px 0',
-											background: ACCENT,
-											boxShadow: '0 0 12px rgba(255,255,255,0.35)',
-										}
-									:	{},
-								'&:hover': { bgcolor: NAVY_HOVER },
-							}}
-						>
-							<ListItemIcon
-								sx={{
-									minWidth: 42,
-									color: childActive ? '#fff' : NAVY_MUTED,
-									'& .MuiSvgIcon-root': { fontSize: 22 },
-								}}
-							>
-								<Icon />
-							</ListItemIcon>
-							<ListItemText
-								primary={section.label}
-								primaryTypographyProps={{
-									fontSize: 14,
-									fontWeight: childActive ? 600 : 500,
-									letterSpacing: '-0.02em',
-									color: childActive ? '#fff' : NAVY_MUTED,
-								}}
-							/>
-							{sectionOpen ?
-								<ExpandLess sx={{ color: NAVY_MUTED, fontSize: 22, opacity: 0.85 }} />
-							:	<ExpandMore sx={{ color: NAVY_MUTED, fontSize: 22, opacity: 0.85 }} />}
-						</ListItemButton>
-						<Collapse in={sectionOpen} timeout="auto" unmountOnExit>
-							<List component="div" disablePadding sx={{ pl: 0.5, pr: 0.5, pb: 1, pt: 0.25 }}>
-								{section.items.map((sub) => {
-									const active = pathname === sub.href;
-									return (
-										<Link key={sub.href} href={sub.href} style={{ textDecoration: 'none', color: 'inherit' }}>
-											<ListItemButton
-												sx={{
-													position: 'relative',
-													borderRadius: 1.75,
-													py: 1,
-													pl: 5.5,
-													pr: 1.5,
-													bgcolor: active ? 'rgba(255,255,255,0.08)' : 'transparent',
-													'&::before':
-														active ?
-															{
-																content: '""',
-																position: 'absolute',
-																left: 18,
-																top: '50%',
-																transform: 'translateY(-50%)',
-																width: 6,
-																height: 6,
-																borderRadius: '50%',
-																background: '#fff',
-																boxShadow: '0 0 10px rgba(255,255,255,0.5)',
-															}
-														:	{},
-													'&:hover': { bgcolor: active ? 'rgba(255,255,255,0.1)' : NAVY_HOVER },
-												}}
-											>
-												<Typography
-													variant="body2"
-													sx={{
-														fontSize: 13,
-														fontWeight: active ? 600 : 450,
-														letterSpacing: '-0.01em',
-														color: active ? '#fff' : 'rgba(226,232,240,0.75)',
-													}}
-												>
-													{sub.label}
-												</Typography>
-											</ListItemButton>
-										</Link>
-									);
-								})}
-							</List>
-						</Collapse>
-					</List>
-				);
-			})}
+			{managementItems.map(renderNavButton)}
 		</Box>
 	);
 };

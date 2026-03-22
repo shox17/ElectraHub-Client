@@ -13,7 +13,6 @@ import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import ChatRoundedIcon from '@mui/icons-material/ChatRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { useRouter } from 'next/router';
-import ScrollableFeed from 'react-scrollable-feed';
 import { useReactiveVar } from '@apollo/client';
 import { socketVar, userVar } from '../../apollo/store';
 import { Member } from '../types/member/member';
@@ -98,6 +97,40 @@ function messageDedupeKey(m: MessagePayload): string {
 	const id = m.memberData?._id ?? resolveTopLevelMemberId(raw) ?? 'unknown';
 	const t = normalizeMessageText(m.text);
 	return `${String(id)}|${t}`;
+}
+
+const RECENT_DEDUPE_WINDOW = 12;
+
+/** UI shows "Member" when nick/fullName missing — server often sends a second echo with no name. */
+function hasResolvedDisplayName(m: MessagePayload): boolean {
+	return senderLabel(m.memberData) !== 'Member';
+}
+
+/** Skip ghost echo: same text already shown with a real author name in recent messages. */
+function shouldSkipMemberGhostDuplicate(prev: MessagePayload[], incoming: MessagePayload): boolean {
+	const t = normalizeMessageText(incoming.text);
+	if (!t) return false;
+	if (hasResolvedDisplayName(incoming)) return false;
+
+	for (let i = prev.length - 1; i >= 0 && i >= prev.length - RECENT_DEDUPE_WINDOW; i--) {
+		if (normalizeMessageText(prev[i].text) !== t) continue;
+		if (hasResolvedDisplayName(prev[i])) return true;
+	}
+	return false;
+}
+
+/** Remove trailing "Member"-only stubs with same text before appending a properly attributed message. */
+function stripWeakSameTextBeforeStrong(prev: MessagePayload[], incoming: MessagePayload): MessagePayload[] {
+	const t = normalizeMessageText(incoming.text);
+	if (!t || !hasResolvedDisplayName(incoming)) return prev;
+
+	const start = Math.max(0, prev.length - RECENT_DEDUPE_WINDOW);
+	const head = prev.slice(0, start);
+	const tail = prev.slice(start).filter((p) => {
+		if (normalizeMessageText(p.text) !== t) return true;
+		return hasResolvedDisplayName(p);
+	});
+	return [...head, ...tail];
 }
 
 function loadMessagesFromStorage(): MessagePayload[] {
@@ -213,6 +246,13 @@ const Chat = () => {
 		saveMessagesToStorage(messagesList);
 	}, [messagesList, hydrated]);
 
+	/** Single scroll container — keep view pinned to latest message */
+	useEffect(() => {
+		const el = chatContentRef.current;
+		if (!el) return;
+		el.scrollTop = el.scrollHeight;
+	}, [messagesList, open]);
+
 	useEffect(() => {
 		if (!socket) return;
 		socket.onmessage = (msg) => {
@@ -232,7 +272,9 @@ const Chat = () => {
 					setMessagesList((prev) => {
 						const last = prev[prev.length - 1];
 						if (last && messageDedupeKey(last) === messageDedupeKey(newMessage)) return prev;
-						return [...prev, newMessage];
+						if (shouldSkipMemberGhostDuplicate(prev, newMessage)) return prev;
+						const base = stripWeakSameTextBeforeStrong(prev, newMessage);
+						return [...base, newMessage];
 					});
 					break;
 				}
@@ -285,7 +327,9 @@ const Chat = () => {
 			setMessagesList((prev) => {
 				const last = prev[prev.length - 1];
 				if (last && messageDedupeKey(last) === messageDedupeKey(optimistic)) return prev;
-				return [...prev, optimistic];
+				if (shouldSkipMemberGhostDuplicate(prev, optimistic)) return prev;
+				const base = stripWeakSameTextBeforeStrong(prev, optimistic);
+				return [...base, optimistic];
 			});
 		}
 		socket?.send(JSON.stringify({ event: 'message', data: trimmed }));
@@ -359,14 +403,15 @@ const Chat = () => {
 									flex: 1,
 									minHeight: 260,
 									maxHeight: 360,
-									overflow: 'auto',
+									overflowY: 'auto',
+									overflowX: 'hidden',
 									px: 1.5,
 									py: 1.5,
 									bgcolor: '#f1f5f9',
+									WebkitOverflowScrolling: 'touch',
 								}}
 							>
-								<ScrollableFeed>
-									<Stack spacing={2}>
+								<Stack spacing={2}>
 										<Box sx={{ display: 'flex', justifyContent: 'center', py: 0.5 }}>
 											<Typography
 												sx={{
@@ -485,8 +530,7 @@ const Chat = () => {
 												</Stack>
 											);
 										})}
-									</Stack>
-								</ScrollableFeed>
+								</Stack>
 							</Box>
 
 							<Box

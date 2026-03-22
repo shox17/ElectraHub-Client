@@ -146,7 +146,7 @@ const MyOrders: React.FC = () => {
 		try {
 			if (!user?._id) return;
 			await cancelOrder({
-				variables: { input: { orderId, memberId: user._id } },
+				variables: { input: { orderId } },
 			});
 			await sweetTopSmallSuccessAlert('Order cancelled.', 1200);
 			await refetchAll();

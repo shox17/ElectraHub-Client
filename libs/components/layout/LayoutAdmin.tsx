@@ -2,11 +2,16 @@ import type { ComponentType } from 'react';
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
+import Head from 'next/head';
 import MenuList from '../admin/AdminMenuList';
 import Toolbar from '@mui/material/Toolbar';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import { Menu, MenuItem } from '@mui/material';
+import { ListItemIcon, Menu, MenuItem, ListItemText } from '@mui/material';
+import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
+import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
+import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import Drawer from '@mui/material/Drawer';
 import Avatar from '@mui/material/Avatar';
 import Divider from '@mui/material/Divider';
@@ -16,6 +21,7 @@ import { getJwtToken, logOut, updateUserInfo } from '../../auth';
 import { useReactiveVar } from '@apollo/client';
 import { userVar } from '../../../apollo/store';
 import { MemberType } from '../../enums/member.enum';
+import { ADMIN_BORDER, ADMIN_NAVY } from '../admin/adminStyles';
 
 const NAVY = '#1e3a5f';
 const NAVY_DEEP = '#152a45';
@@ -70,33 +76,126 @@ const withAdminLayout = (Component: ComponentType) => {
 
 		return (
 			<main id="pc-wrap" className="admin admin-navy">
+				<Head>
+					<title>ElectraHub</title>
+					<meta name="title" content="ElectraHub" />
+				</Head>
 				<Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: '#f1f5f9' }}>
 					<Menu
-						sx={{ mt: 1.5 }}
 						id={accountMenuId}
-						className="pop-menu"
+						className="pop-menu admin-account-menu"
 						anchorEl={anchorElUser}
 						anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
 						keepMounted
 						transformOrigin={{ vertical: 'top', horizontal: 'left' }}
 						open={Boolean(anchorElUser)}
 						onClose={handleCloseUserMenu}
+						slotProps={{
+							paper: {
+								elevation: 0,
+								sx: {
+									mt: 1.25,
+									ml: 0.5,
+									minWidth: 288,
+									maxWidth: 320,
+									borderRadius: 3,
+									overflow: 'hidden',
+									border: `1px solid ${ADMIN_BORDER}`,
+									boxShadow: '0 16px 48px rgba(30, 58, 95, 0.14), 0 4px 16px rgba(15, 23, 42, 0.08)',
+									bgcolor: '#fff',
+								},
+							},
+						}}
+						MenuListProps={{ sx: { py: 0 } }}
 					>
-						<Box onClick={handleCloseUserMenu} sx={{ width: 220 }}>
-							<Stack sx={{ px: 2, py: 1.5 }}>
-								<Typography variant="subtitle1" fontWeight={600}>
-									{user?.memberNick}
-								</Typography>
-								<Typography variant="body2" color="text.secondary">
-									{user?.memberPhone}
-								</Typography>
+						<Box
+							sx={{
+								px: 2.5,
+								py: 2.25,
+								background: 'linear-gradient(135deg, rgba(30, 58, 95, 0.07) 0%, rgba(30, 58, 95, 0.03) 100%)',
+								borderBottom: `1px solid ${ADMIN_BORDER}`,
+							}}
+						>
+							<Stack direction="row" alignItems="center" spacing={2}>
+								<Avatar
+									src={getMemberImageSrc(user?.memberImage)}
+									sx={{
+										width: 52,
+										height: 52,
+										boxShadow: `0 0 0 3px #fff, 0 8px 24px rgba(30, 58, 95, 0.2)`,
+									}}
+								/>
+								<Box sx={{ minWidth: 0, flex: 1 }}>
+									<Typography
+										variant="subtitle1"
+										fontWeight={800}
+										sx={{ color: ADMIN_NAVY, letterSpacing: '-0.02em', lineHeight: 1.25 }}
+										noWrap
+									>
+										{user?.memberNick ?? 'Admin'}
+									</Typography>
+									<Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.35 }}>
+										<ShieldOutlinedIcon sx={{ fontSize: 14, color: 'rgba(30, 58, 95, 0.55)' }} />
+										<Typography variant="caption" sx={{ color: 'rgba(30, 58, 95, 0.65)', fontWeight: 600 }}>
+											Administrator
+										</Typography>
+									</Stack>
+									<Stack direction="row" alignItems="center" spacing={0.75} sx={{ mt: 0.75 }}>
+										<PhoneOutlinedIcon sx={{ fontSize: 16, color: 'rgba(30, 58, 95, 0.5)' }} />
+										<Typography variant="body2" sx={{ color: 'rgba(30, 58, 95, 0.78)', fontWeight: 500 }} noWrap>
+											{user?.memberPhone || '—'}
+										</Typography>
+									</Stack>
+								</Box>
 							</Stack>
-							<Divider />
-							<MenuItem component={Link} href="/" sx={{ py: 1.5 }}>
-								Back to site
+						</Box>
+						<Box
+							sx={{
+								py: 0.5,
+								borderLeft: `4px solid ${ADMIN_NAVY}`,
+								bgcolor: 'rgba(30, 58, 95, 0.02)',
+							}}
+						>
+							<MenuItem
+								component={Link}
+								href="/"
+								onClick={handleCloseUserMenu}
+								sx={{
+									py: 1.65,
+									px: 2.25,
+									borderRadius: 0,
+									color: ADMIN_NAVY,
+									'&:hover': { bgcolor: 'rgba(30, 58, 95, 0.08)' },
+								}}
+							>
+								<ListItemIcon sx={{ minWidth: 40 }}>
+									<HomeOutlinedIcon sx={{ fontSize: 22, color: ADMIN_NAVY }} />
+								</ListItemIcon>
+								<ListItemText
+									primary="Back to site"
+									primaryTypographyProps={{ fontWeight: 700, fontSize: '0.9375rem', color: ADMIN_NAVY }}
+								/>
 							</MenuItem>
-							<MenuItem onClick={logoutHandler} sx={{ py: 1.5 }}>
-								Logout
+							<MenuItem
+								onClick={() => {
+									handleCloseUserMenu();
+									logoutHandler();
+								}}
+								sx={{
+									py: 1.65,
+									px: 2.25,
+									borderRadius: 0,
+									color: ADMIN_NAVY,
+									'&:hover': { bgcolor: 'rgba(30, 58, 95, 0.08)' },
+								}}
+							>
+								<ListItemIcon sx={{ minWidth: 40 }}>
+									<LogoutOutlinedIcon sx={{ fontSize: 22, color: ADMIN_NAVY }} />
+								</ListItemIcon>
+								<ListItemText
+									primary="Log out"
+									primaryTypographyProps={{ fontWeight: 700, fontSize: '0.9375rem', color: ADMIN_NAVY }}
+								/>
 							</MenuItem>
 						</Box>
 					</Menu>
@@ -129,7 +228,7 @@ const withAdminLayout = (Component: ComponentType) => {
 							}}
 						>
 							<Link
-								href="/_admin/users"
+								href="/_admin"
 								style={{
 									textDecoration: 'none',
 									display: 'flex',
