@@ -11,7 +11,7 @@ import IconButton from '@mui/material/IconButton';
 import { Product } from '../../types/product/product';
 import Link from 'next/link';
 import { formatterStr } from '../../utils';
-import { NEXT_PUBLIC_API_URL, topProductRank } from '../../config';
+import { NEXT_PUBLIC_API_URL } from '../../config';
 import { ProductStatus } from '../../enums/product.enum';
 
 export interface ProductCardContentProps {
@@ -36,12 +36,6 @@ export function ProductCardContent(props: ProductCardContentProps) {
 				<Link href={{ pathname: '/product/detail', query: { id: product?._id } }}>
 					<img src={imagePath} alt={product?.productTitle ?? ''} />
 				</Link>
-				{product?.productRank >= topProductRank && (
-					<Box component="div" className="top-badge">
-						<img src="/img/icons/electricity.svg" alt="" />
-						<Typography>TOP</Typography>
-					</Box>
-				)}
 				<Box component="div" className="price-box">
 					<Typography>₩ {formatterStr(product?.productPrice)}</Typography>
 				</Box>

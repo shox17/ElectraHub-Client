@@ -44,7 +44,7 @@ export function getMemberImageUrl(memberImage: string | undefined | null): strin
 	}
 
 	// Relative upload path from API (e.g. uploads/members/...)
-	const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3007';
+	const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'https://electrahub.store/graphql';
 	const cleanBase = String(baseUrl).replace(/\/$/, '');
 	const cleanPath = img.replace(/^\//, '');
 	return `${cleanBase}/${cleanPath}`;
