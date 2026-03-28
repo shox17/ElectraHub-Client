@@ -14,6 +14,7 @@ import { Direction } from '../../enums/common.enum';
 import { T } from '../../types/common';
 
 const ARTICLES_PER_PAGE = 3;
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
 
 const OurBlog = () => {
   const [page, setPage] = useState(1);
@@ -23,14 +24,14 @@ const OurBlog = () => {
       page,
       limit: ARTICLES_PER_PAGE,
       sort: 'articleLikes',
-      direction: ('DESC' as unknown) as Direction,
+			direction: SORT_DESC,
       search: {},
     }),
     [page],
   );
 
   const { data, loading } = useQuery(GET_BOARD_ARTICLES, {
-    fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
     variables: { input },
     notifyOnNetworkStatusChange: true,
   });

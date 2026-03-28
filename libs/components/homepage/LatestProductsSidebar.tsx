@@ -10,19 +10,26 @@ import { Direction } from '../../enums/common.enum';
 import { Product } from '../../types/product/product';
 import { ProductsInquiry } from '../../types/product/product.input';
 
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
+
 const LATEST_PRODUCTS_INPUT: ProductsInquiry = {
 	page: 1,
 	limit: 3,
 	sort: 'createdAt',
-	direction: ('DESC' as unknown) as Direction,
+	direction: SORT_DESC,
 	search: {},
 };
 
 const LatestProductsSidebar = () => {
 	const router = useRouter();
 
-	const { data } = useQuery(GET_PRODUCTS, {
-		fetchPolicy: 'network-only',
+	const {
+		data,
+		loading: latestProductsLoading,
+		error: latestProductsError,
+	} = useQuery(GET_PRODUCTS, {
+		fetchPolicy: 'cache-and-network',
+		nextFetchPolicy: 'cache-first',
 		variables: { input: LATEST_PRODUCTS_INPUT },
 	});
 
@@ -61,7 +68,13 @@ const LatestProductsSidebar = () => {
 						</Box>
 					</Box>
 				))}
-				{latestProducts.length === 0 && (
+				{latestProducts.length === 0 && latestProductsLoading && (
+					<Typography className="trend-products__latest-empty">Loading...</Typography>
+				)}
+				{latestProducts.length === 0 && !latestProductsLoading && latestProductsError && (
+					<Typography className="trend-products__latest-empty">Failed to load products.</Typography>
+				)}
+				{latestProducts.length === 0 && !latestProductsLoading && !latestProductsError && (
 					<Typography className="trend-products__latest-empty">No products yet</Typography>
 				)}
 			</Stack>

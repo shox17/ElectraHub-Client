@@ -39,6 +39,12 @@ const MyProducts: NextPage = () => {
 	const router = useRouter();
 	const user = useReactiveVar(userVar);
 	const [searchFilter, setSearchFilter] = useState<ShopProductsInquiry>(defaultInput);
+	const statusQuery =
+		typeof router.query.status === 'string'
+			? router.query.status.toUpperCase()
+			: Array.isArray(router.query.status)
+				? String(router.query.status[0] ?? '').toUpperCase()
+				: '';
 
 	const [updateMyProduct] = useMutation(UPDATE_MY_PRODUCT);
 
@@ -47,7 +53,7 @@ const MyProducts: NextPage = () => {
 		data: getProductsData,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_SHOP_PROPERTIES, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
 		skip: user?.memberType !== 'AGENT',
 		notifyOnNetworkStatusChange: true,
@@ -67,6 +73,23 @@ const MyProducts: NextPage = () => {
 			router.replace('/mypage?category=myProfile');
 		}
 	}, [user?.memberType, router]);
+
+	useEffect(() => {
+		if (!statusQuery) return;
+		if (
+			statusQuery !== ProductStatus.PENDING &&
+			statusQuery !== ProductStatus.ACTIVE &&
+			statusQuery !== ProductStatus.OUT_OF_STOCK
+		) {
+			return;
+		}
+
+		setSearchFilter((prev) => ({
+			...prev,
+			page: 1,
+			search: { productStatus: statusQuery },
+		}));
+	}, [statusQuery]);
 
 	const paginationHandler = useCallback(
 		(_e: unknown, value: number) => {
@@ -163,6 +186,16 @@ const MyProducts: NextPage = () => {
 
 			<Box mb={3} display="flex" flexWrap="wrap" gap={1.5} width="100%" justifyContent="flex-start">
 				<Chip
+					label="Pending"
+					variant={currentStatus === ProductStatus.PENDING ? 'filled' : 'outlined'}
+					onClick={() => setStatusFilter(ProductStatus.PENDING)}
+					sx={
+						currentStatus === ProductStatus.PENDING
+							? { bgcolor: NAVY, color: '#fff', '&:hover': { bgcolor: NAVY_HOVER } }
+							: { borderColor: NAVY, color: NAVY, '&:hover': { bgcolor: NAVY_LIGHT } }
+					}
+				/>
+				<Chip
 					label="On Sale"
 					variant={currentStatus === ProductStatus.ACTIVE ? 'filled' : 'outlined'}
 					onClick={() => setStatusFilter(ProductStatus.ACTIVE)}
@@ -214,9 +247,11 @@ const MyProducts: NextPage = () => {
 							No products in this tab
 						</Typography>
 						<Typography variant="body2" color="text.secondary" mt={0.5}>
-							{currentStatus === ProductStatus.ACTIVE
-								? 'Add a product to see it here.'
-								: 'Switch to "On Sale" to see active listings.'}
+							{currentStatus === ProductStatus.PENDING
+								? 'Newly created products appear here until admin approves them.'
+								: currentStatus === ProductStatus.ACTIVE
+									? 'Add a product to see it here.'
+									: 'Switch tabs to see products in another status.'}
 						</Typography>
 					</Box>
 				) : (
@@ -302,7 +337,9 @@ const MyProducts: NextPage = () => {
 													fontWeight: 500,
 												}}
 											>
-												{product?.productStatus ?? '—'}
+												{product?.productStatus === ProductStatus.PENDING
+													? 'Waiting for admin approval'
+													: product?.productStatus ?? '—'}
 											</Typography>
 											<Box display="flex" alignItems="center" gap={0.5}>
 												<RemoveRedEyeIcon sx={{ fontSize: 16, color: 'text.secondary' }} />

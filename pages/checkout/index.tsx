@@ -135,7 +135,7 @@ const CheckoutPage: NextPage = () => {
 	} = useQuery(GET_MY_ORDER, {
 		variables: { input: orderId ?? '' },
 		skip: !orderId || !user?._id,
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 
 	const order = orderData?.getMyOrder;

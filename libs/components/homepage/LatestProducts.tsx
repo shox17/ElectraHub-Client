@@ -11,11 +11,13 @@ import StarIcon from '@mui/icons-material/Star';
 import { formatterStr } from '../../utils';
 import { Direction } from '../../enums/common.enum';
 
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
+
 const LATEST_PRODUCTS_INPUT = {
 	page: 1,
 	limit: 2,
 	sort: 'createdAt',
-	direction: Direction.DESC,
+	direction: SORT_DESC,
 	search: {},
 };
 

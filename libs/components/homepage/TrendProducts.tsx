@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Stack, Box, Button, Typography } from '@mui/material';
 import { Direction } from '../../enums/common.enum';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
@@ -36,13 +36,14 @@ import useBasket from '../../hooks/useBasket';
 type TabKey = 'best-seller' | 'featured' | 'new';
 
 const PRODUCTS_PER_PAGE = 3;
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
 
 const TAB_CONFIG: Record<TabKey, { label: string; input: Omit<ProductsInquiry, 'page' | 'limit'> }> = {
 	'best-seller': {
 		label: 'Best Seller',
 		input: {
 			sort: 'productLikes',
-			direction: ('DESC' as unknown) as Direction,
+			direction: SORT_DESC,
 			search: {},
 		},
 	},
@@ -50,7 +51,7 @@ const TAB_CONFIG: Record<TabKey, { label: string; input: Omit<ProductsInquiry, '
 		label: 'Featured Product',
 		input: {
 			sort: 'productRank',
-			direction: ('DESC' as unknown) as Direction,
+			direction: SORT_DESC,
 			search: {},
 		},
 	},
@@ -58,7 +59,7 @@ const TAB_CONFIG: Record<TabKey, { label: string; input: Omit<ProductsInquiry, '
 		label: 'New Product',
 		input: {
 			sort: 'createdAt',
-			direction: ('DESC' as unknown) as Direction,
+			direction: SORT_DESC,
 			search: {},
 		},
 	},
@@ -68,7 +69,7 @@ const MOST_LIKES_INPUT: ProductsInquiry = {
 	page: 1,
 	limit: 1,
 	sort: 'productLikes',
-	direction: ('DESC' as unknown) as Direction,
+	direction: SORT_DESC,
 	search: {},
 };
 
@@ -84,6 +85,7 @@ const TrendProducts = () => {
 	const [activeTab, setActiveTab] = useState<TabKey>('featured');
 	const [currentPage, setCurrentPage] = useState(1);
 	const [testimonialIndex, setTestimonialIndex] = useState(0);
+	const retryAttemptRef = useRef(0);
 
 	const currentInput = useMemo(
 		() => ({
@@ -100,14 +102,21 @@ const TrendProducts = () => {
 	const {
 		loading: getProductsLoading,
 		data: getProductsData,
+		error: getProductsError,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
+		nextFetchPolicy: 'cache-first',
 		variables: { input: currentInput },
 		notifyOnNetworkStatusChange: true,
 	});
 
-	const { data: mostLikesData, refetch: refetchMostLikes } = useQuery(GET_PRODUCTS, {
+	const {
+		data: mostLikesData,
+		loading: mostLikesLoading,
+		error: mostLikesError,
+		refetch: refetchMostLikes,
+	} = useQuery(GET_PRODUCTS, {
 		fetchPolicy: 'cache-first',
 		variables: { input: MOST_LIKES_INPUT },
 	});
@@ -148,6 +157,25 @@ const TrendProducts = () => {
 		() => ((mostLikesData?.getProducts?.list ?? []) as Product[])[0] ?? null,
 		[mostLikesData],
 	);
+
+	const shouldShowProductsLoading = getProductsLoading || (!getProductsError && !getProductsData);
+
+	// Some first-load requests can fail transiently; try once so the user doesn't need to refresh.
+	useEffect(() => {
+		if (!getProductsError) {
+			retryAttemptRef.current = 0;
+			return;
+		}
+
+		if (retryAttemptRef.current >= 1) return;
+		retryAttemptRef.current += 1;
+
+		const t = setTimeout(() => {
+			void getProductsRefetch({ input: currentInput });
+		}, 800);
+
+		return () => clearTimeout(t);
+	}, [getProductsError, currentInput, getProductsRefetch]);
 
 	/** Testimonial auto-rotate */
 	useEffect(() => {
@@ -197,8 +225,10 @@ const TrendProducts = () => {
 						))}
 					</Stack>
 					<Stack className="trend-products__grid">
-						{getProductsLoading ? (
+						{shouldShowProductsLoading ? (
 							<Box className="trend-products__empty">Loading...</Box>
+						) : getProductsError ? (
+							<Box className="trend-products__empty">Failed to load products.</Box>
 						) : trendProducts.length === 0 ? (
 							<Box className="trend-products__empty">No products yet</Box>
 						) : (
@@ -260,8 +290,10 @@ const TrendProducts = () => {
 					</Stack>
 
 					<Stack className="trend-products__grid">
-						{getProductsLoading ? (
+						{shouldShowProductsLoading ? (
 							<Box className="trend-products__empty">Loading...</Box>
+						) : getProductsError ? (
+							<Box className="trend-products__empty">Failed to load products.</Box>
 						) : trendProducts.length === 0 ? (
 							<Box className="trend-products__empty">No products yet</Box>
 						) : (
@@ -329,7 +361,11 @@ const TrendProducts = () => {
 				<Stack className="trend-products__sidebar">
 					<Box className="trend-products__sidebar-section">
 						<h3 className="trend-products__sidebar-title">Special Trend Products</h3>
-						{topProduct ? (
+						{mostLikesLoading ? (
+							<Box className="trend-products__special-placeholder">Loading...</Box>
+						) : mostLikesError ? (
+							<Box className="trend-products__special-placeholder">Failed to load product.</Box>
+						) : topProduct ? (
 							<Box
 								className="trend-products__special-card"
 								onClick={() => router.push(`/product/detail?id=${topProduct._id}`)}

@@ -14,7 +14,6 @@ export interface NoticeInput {
     noticeContent: string;
     isPinned?: boolean;
     displayOrder?: number;
-    authorId?: string;
 }
 
 /* =========================================================

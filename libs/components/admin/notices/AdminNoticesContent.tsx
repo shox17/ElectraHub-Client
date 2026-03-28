@@ -31,8 +31,7 @@ import EditRoundedIcon from '@mui/icons-material/EditRounded';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import SearchIcon from '@mui/icons-material/Search';
-import { useLazyQuery, useMutation, useQuery, useReactiveVar } from '@apollo/client';
-import { userVar } from '../../../../apollo/store';
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client';
 import { ADMIN_GET_NOTICES, ADMIN_GET_NOTICE } from '../../../../apollo/admin/query';
 import { ADMIN_CREATE_NOTICE, ADMIN_UPDATE_NOTICE, ADMIN_REMOVE_NOTICE } from '../../../../apollo/admin/mutation';
 import { AllNoticesInquiry } from '../../../types/notice/notice.input';
@@ -131,7 +130,6 @@ function labelPretty(s: string) {
 }
 
 const AdminNoticesContent = () => {
-	const user = useReactiveVar(userVar);
 	const [inquiry, setInquiry] = useState<AllNoticesInquiry>(defaultInquiry);
 	const [searchText, setSearchText] = useState('');
 
@@ -143,7 +141,7 @@ const AdminNoticesContent = () => {
 	const noticeDetailSessionRef = useRef(0);
 
 	const { data, loading, error: queryError, refetch } = useQuery(ADMIN_GET_NOTICES, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: inquiry },
 		notifyOnNetworkStatusChange: true,
 	});
@@ -152,7 +150,7 @@ const AdminNoticesContent = () => {
 	const total = data?.adminGetNotices?.metaCounter?.[0]?.total ?? 0;
 
 	const [fetchNotice, { loading: detailLoading }] = useLazyQuery(ADMIN_GET_NOTICE, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 
 	const [createNotice, { loading: creating }] = useMutation(ADMIN_CREATE_NOTICE);
@@ -189,10 +187,7 @@ const AdminNoticesContent = () => {
 		noticeDetailSessionRef.current += 1;
 		setEditingId(null);
 		setFormErrors({});
-		setForm({
-			...emptyForm,
-			authorId: user?._id,
-		});
+		setForm({ ...emptyForm });
 		setDialogOpen(true);
 	};
 
@@ -215,7 +210,6 @@ const AdminNoticesContent = () => {
 					noticeContent: n.noticeContent ?? '',
 					isPinned: !!n.isPinned,
 					displayOrder: n.displayOrder ?? 0,
-					authorId: n.authorId,
 				});
 			},
 			onError: async (e) => {
@@ -270,7 +264,6 @@ const AdminNoticesContent = () => {
 					noticeContent: form.noticeContent.trim(),
 					isPinned: form.isPinned,
 					displayOrder: form.displayOrder,
-					authorId: user?._id,
 				};
 				await createNotice({ variables: { input } });
 				await sweetMixinSuccessAlert('Notice created', 1500);

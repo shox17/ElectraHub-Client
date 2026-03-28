@@ -33,7 +33,7 @@ const RecentlyVisited: NextPage = () => {
 		loading: getVisitedLoading,
 		data: getVisitedData,
 	} = useQuery(GET_VISITED, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: searchVisited },
 		notifyOnNetworkStatusChange: true,
 	});

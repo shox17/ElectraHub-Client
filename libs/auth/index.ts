@@ -174,7 +174,7 @@ export const updateUserInfo = (jwtToken: string) => {
 			.query({
 				query: GET_MEMBER,
 				variables: { input: claims._id },
-				fetchPolicy: 'network-only',
+				fetchPolicy: 'cache-first',
 			})
 			.then((res) => {
 				const member = res?.data?.getMember;

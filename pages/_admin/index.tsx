@@ -61,23 +61,23 @@ type DashboardCardConfig = {
 const AdminDashboard: NextPage = () => {
 	const { loading: mLoading, data: mData } = useQuery(GET_ALL_MEMBERS_BY_ADMIN, {
 		variables: { input: DASHBOARD_INPUT },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 	const { loading: pLoading, data: pData } = useQuery(GET_ALL_PRODUCTS_BY_ADMIN, {
 		variables: { input: DASHBOARD_INPUT },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 	const { loading: oLoading, data: oData } = useQuery(GET_ALL_ORDERS_BY_ADMIN, {
 		variables: { input: DASHBOARD_INPUT },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 	const { loading: nLoading, data: nData } = useQuery(ADMIN_GET_NOTICES, {
 		variables: { input: DASHBOARD_INPUT },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 	const { loading: aLoading, data: aData } = useQuery(GET_ALL_BOARD_ARTICLES_BY_ADMIN, {
 		variables: { input: DASHBOARD_INPUT },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 
 	const cards: DashboardCardConfig[] = useMemo(() => {

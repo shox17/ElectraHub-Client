@@ -61,7 +61,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 		error: getMemberError,
 		refetch: getMemberRefetch,
 	} = useQuery(GET_MEMBER, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: agentId },
 		skip: !agentId,
 		onCompleted: (data: T) => {
@@ -93,7 +93,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 		error: getProductsError,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
 		skip: !searchFilter.search.memberId,
 		notifyOnNetworkStatusChange: true,
@@ -109,7 +109,7 @@ const AgentDetail: NextPage = ({ initialInput, initialComment, ...props }: any) 
 		error: getCommentsError,
 		refetch: getCommentsRefetch,
 	} = useQuery(GET_COMMENTS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: commentInquiry },
 		skip: !commentInquiry.search.commentRefId,
 		notifyOnNetworkStatusChange: true,

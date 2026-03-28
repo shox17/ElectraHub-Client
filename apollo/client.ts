@@ -190,6 +190,18 @@ function createApolloClient() {
 		link: createIsomorphicLink(),
 		cache: new InMemoryCache(),
 		resolvers: {},
+		defaultOptions: {
+			watchQuery: {
+				fetchPolicy: 'cache-and-network',
+				nextFetchPolicy: 'cache-first',
+				errorPolicy: 'all',
+				notifyOnNetworkStatusChange: true,
+			},
+			query: {
+				fetchPolicy: 'cache-first',
+				errorPolicy: 'all',
+			},
+		},
 	});
 }
 

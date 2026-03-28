@@ -80,7 +80,7 @@ const CommunityDetail: NextPage = ({ initialInput, ...props }: T) => {
 		error: boardArticleError,
 		refetch: boardArticleRefetch,
 	} = useQuery(GET_BOARD_ARTICLE, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: articleId },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: any) => {

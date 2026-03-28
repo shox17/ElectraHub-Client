@@ -46,7 +46,7 @@ const AgentList: NextPage = ({ initialInput, ...props }: any) => {
 		error: getAgentsError,
 		refetch: getAgentsRefetch,
 	} = useQuery(GET_AGENTS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
 		notifyOnNetworkStatusChange: true,
 		onCompleted: (data: T) => {

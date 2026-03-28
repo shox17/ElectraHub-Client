@@ -151,7 +151,7 @@ const AdminArticlesContent = () => {
 	const [form, setForm] = useState<ArticleEditForm | null>(null);
 
 	const { data, loading, error: queryError, refetch } = useQuery(GET_ALL_BOARD_ARTICLES_BY_ADMIN, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: inquiry },
 		notifyOnNetworkStatusChange: true,
 	});

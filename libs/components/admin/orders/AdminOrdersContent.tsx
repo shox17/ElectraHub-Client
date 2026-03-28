@@ -124,13 +124,13 @@ const AdminOrdersContent = () => {
 	const manageDetailSessionRef = useRef(0);
 
 	const { data, loading, error: queryError, refetch } = useQuery(GET_ALL_ORDERS_BY_ADMIN, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: inquiry },
 		notifyOnNetworkStatusChange: true,
 	});
 
 	const [fetchOrderById, { loading: loadingDetail }] = useLazyQuery(GET_ORDER_BY_ID_BY_ADMIN, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 
 	const [adminUpdateOrder, { loading: saving }] = useMutation(ADMIN_UPDATE_ORDER);
@@ -222,14 +222,14 @@ const AdminOrdersContent = () => {
 					const r = await client.query({
 						query: GET_ORDER_BY_CODE_BY_ADMIN,
 						variables: { input: raw },
-						fetchPolicy: 'network-only',
+						fetchPolicy: 'cache-and-network',
 					});
 					o = r.data?.getOrderByCodeByAdmin as Order | undefined;
 				} catch {
 					const r2 = await client.query({
 						query: GET_ORDER_BY_CODE_BY_ADMIN_INPUT_ARG,
 						variables: { input: raw },
-						fetchPolicy: 'network-only',
+						fetchPolicy: 'cache-and-network',
 					});
 					o = r2.data?.getOrderByCodeByAdmin as Order | undefined;
 				}
@@ -255,7 +255,7 @@ const AdminOrdersContent = () => {
 				const { data, error } = await client.query({
 					query: GET_ALL_ORDERS_BY_ADMIN,
 					variables: { input: { ...listInquiry, page } },
-					fetchPolicy: 'network-only',
+					fetchPolicy: 'cache-and-network',
 				});
 				if (error) throw error;
 				const list: Order[] = data?.getAllOrdersByAdmin?.list ?? [];

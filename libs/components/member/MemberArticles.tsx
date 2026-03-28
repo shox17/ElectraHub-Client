@@ -75,7 +75,7 @@ const MemberArticles: NextPage = ({ initialInput }: { initialInput?: BoardArticl
 	);
 
 	const [searchFilter, setSearchFilter] = useState<BoardArticlesInquiry>(() => ({
-		...baseInput,
+		...(baseInput as BoardArticlesInquiry),
 		search: { ...baseInput.search, memberId: memberIdStr },
 	}));
 
@@ -90,7 +90,7 @@ const MemberArticles: NextPage = ({ initialInput }: { initialInput?: BoardArticl
 		data: boardArticlesData,
 		refetch: boardArticlesRefetch,
 	} = useQuery(GET_BOARD_ARTICLES, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFilter },
 		skip: !memberIdStr,
 		notifyOnNetworkStatusChange: true,
@@ -103,7 +103,7 @@ const MemberArticles: NextPage = ({ initialInput }: { initialInput?: BoardArticl
 	useEffect(() => {
 		if (!memberIdStr) return;
 		setSearchFilter({
-			...baseInput,
+			...baseInput as BoardArticlesInquiry,
 			page: 1,
 			search: { ...baseInput.search, memberId: memberIdStr },
 		});

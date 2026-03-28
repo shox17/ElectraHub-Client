@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/router';
 import { Button, Stack, Typography } from '@mui/material';
 import useDeviceDetect from '../../hooks/useDeviceDetect';
-import { ProductCategory, StoreCity } from '../../enums/product.enum';
+import { ProductCategory, ProductStatus, StoreCity } from '../../enums/product.enum';
 import { NEXT_PUBLIC_API_URL, getGraphqlHttpUrl } from '../../config';
 import { ProductInput } from '../../types/product/product.input';
 import { ProductUpdate } from '../../types/product/product.update';
@@ -80,7 +80,7 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 	const [updateProduct] = useMutation(UPDATE_MY_PRODUCT);
 
 	const { data: getProductData } = useQuery(GET_PRODUCT, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: productId },
 		skip: !productId,
 	});
@@ -238,7 +238,10 @@ const AddNewProducts = ({ initialValues }: AddNewProductsProps) => {
 			}
 			await createProduct({ variables: { input } });
 			await sweetMixinSuccessAlert('Product has been created successfully.');
-			await router.push({ pathname: '/mypage', query: { category: 'myProducts' } });
+			await router.push({
+				pathname: '/mypage',
+				query: { category: 'myProducts', status: ProductStatus.PENDING },
+			});
 		} catch (err: any) {
 			sweetErrorHandling(err).then();
 		}

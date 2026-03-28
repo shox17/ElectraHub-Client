@@ -181,7 +181,7 @@ const ShopOrders: React.FC = () => {
 
 	const { data, loading, error, refetch: refetchShopOrders } = useQuery(GET_SHOP_ORDERS, {
 		variables: { input: ordersInput },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		notifyOnNetworkStatusChange: true,
 		skip: !clientReady || typeof window === 'undefined' || !getJwtToken() || !shopMemberId,
 	});
@@ -189,7 +189,7 @@ const ShopOrders: React.FC = () => {
 	const { data: detailData, loading: detailLoading, refetch: refetchShopOrder } = useQuery(GET_SHOP_ORDER, {
 		variables: { input: detailId ?? '' },
 		skip: !detailId,
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 
 	const [updateDelivery, { loading: deliveryLoading }] = useMutation(UPDATE_ORDERITEM_DELIVERY);

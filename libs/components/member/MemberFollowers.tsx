@@ -43,7 +43,7 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 		data: targetMemberData,
 		loading: targetMemberLoading,
 	} = useQuery(GET_MEMBER, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: targetMemberId },
 		skip: !targetMemberId,
 	});
@@ -73,7 +73,7 @@ const MemberFollowers = (props: MemberFollowsProps) => {
 		data: getMemberFollowersData,
 		refetch: getMemberFollowersRefetch,
 	} = useQuery(GET_MEMBER_FOLLOWERS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: followInquiry },
 		skip: !followInquiry?.search?.followingId,
 		notifyOnNetworkStatusChange: true,

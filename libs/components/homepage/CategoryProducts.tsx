@@ -16,6 +16,7 @@ import { ProductCategory } from '../../enums/product.enum';
 import useBasket from '../../hooks/useBasket';
 
 const PRODUCTS_PER_PAGE = 3;
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
 
 const CATEGORY_LABELS: Record<ProductCategory, string> = {
 	[ProductCategory.PHONE]: 'Phones',
@@ -35,7 +36,7 @@ const CategoryProducts = () => {
 			page: currentPage,
 			limit: PRODUCTS_PER_PAGE,
 			sort: 'createdAt',
-			direction: ('DESC' as unknown) as Direction,
+			direction: SORT_DESC,
 			search: { categoryList: [activeCategory] },
 		}),
 		[activeCategory, currentPage],
@@ -48,7 +49,7 @@ const CategoryProducts = () => {
 		data: getProductsData,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: currentInput },
 		notifyOnNetworkStatusChange: true,
 	});

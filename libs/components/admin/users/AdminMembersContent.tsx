@@ -131,7 +131,7 @@ const AdminMembersContent = () => {
 	const [editForm, setEditForm] = useState<EditFormState | null>(null);
 
 	const { data, loading, error: queryError, refetch } = useQuery(GET_ALL_MEMBERS_BY_ADMIN, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: inquiry },
 		notifyOnNetworkStatusChange: true,
 	});

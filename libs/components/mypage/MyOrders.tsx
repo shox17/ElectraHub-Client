@@ -105,7 +105,7 @@ const MyOrders: React.FC = () => {
 
 	const { data, loading, error, refetch } = useQuery(GET_MY_ORDERS, {
 		variables: { input: ordersInput },
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		notifyOnNetworkStatusChange: true,
 		skip: !clientReady || typeof window === 'undefined' || !getJwtToken(),
 	});
@@ -113,7 +113,7 @@ const MyOrders: React.FC = () => {
 	const { data: detailData, loading: detailLoading, refetch: refetchMyOrder } = useQuery(GET_MY_ORDER, {
 		variables: { input: detailId ?? '' },
 		skip: !detailId,
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 	});
 
 	const [cancelOrder, { loading: cancelLoading }] = useMutation(CANCEL_ORDER);

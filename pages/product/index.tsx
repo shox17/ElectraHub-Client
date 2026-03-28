@@ -125,7 +125,7 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 		error: getProductsError,
 		refetch: getProductsRefetch,
 	} = useQuery(GET_PRODUCTS, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: inquiryFromUrl },
 		skip: !router.isReady,
 		notifyOnNetworkStatusChange: true,
@@ -353,9 +353,24 @@ const ProductList: NextPage = ({ initialInput, ...props }: any) => {
 							<Stack className="products-grid">
 								{products?.length === 0 ? (
 									<Box component="div" className="no-data">
-										<img src="/img/icons/icoAlert.svg" alt="" />
-										<p>No products found!</p>
-										<span className="no-data-hint">Try adjusting your filters or search terms</span>
+										{getProductsLoading ? (
+											<>
+												<img src="/img/icons/icoAlert.svg" alt="" style={{ opacity: 0.6 }} />
+												<p>Loading products…</p>
+											</>
+										) : getProductsError ? (
+											<>
+												<img src="/img/icons/icoAlert.svg" alt="" />
+												<p>Failed to load products.</p>
+												<span className="no-data-hint">{getProductsError.message}</span>
+											</>
+										) : (
+											<>
+												<img src="/img/icons/icoAlert.svg" alt="" />
+												<p>No products found!</p>
+												<span className="no-data-hint">Try adjusting your filters or search terms</span>
+											</>
+										)}
 									</Box>
 								) : (
 									products.map((product: Product) => (

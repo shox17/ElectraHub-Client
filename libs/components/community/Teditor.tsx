@@ -55,7 +55,7 @@ const TuiEditor = ({ articleId }: TuiEditorProps) => {
 	const [updateBoardArticle] = useMutation(UPDATE_BOARD_ARTICLE);
 
 	const { data: getBoardArticleData } = useQuery(GET_BOARD_ARTICLE, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: articleId as string },
 		skip: !articleId,
 	});

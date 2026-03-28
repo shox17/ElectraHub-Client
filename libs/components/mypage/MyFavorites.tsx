@@ -40,7 +40,7 @@ const MyFavorites: NextPage = () => {
 		data: getFavoritesData,
 		refetch: getFavoritesRefetch,
 	} = useQuery(GET_FAVORITES, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: searchFavorites },
 		notifyOnNetworkStatusChange: true,
 	});

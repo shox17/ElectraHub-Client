@@ -193,7 +193,7 @@ const AdminProductsContent = () => {
 	const [form, setForm] = useState<ProductEditForm | null>(null);
 
 	const { data, loading, error: queryError, refetch } = useQuery(GET_ALL_PRODUCTS_BY_ADMIN, {
-		fetchPolicy: 'network-only',
+		fetchPolicy: 'cache-and-network',
 		variables: { input: inquiry },
 		notifyOnNetworkStatusChange: true,
 	});

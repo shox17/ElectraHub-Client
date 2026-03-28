@@ -10,19 +10,26 @@ import { Direction } from '../../enums/common.enum';
 import { Product } from '../../types/product/product';
 import { ProductsInquiry } from '../../types/product/product.input';
 
+const SORT_DESC: Direction = 'DESC' as unknown as Direction;
+
 const FEATURED_PRODUCTS_INPUT: ProductsInquiry = {
 	page: 1,
 	limit: 2,
 	sort: 'productRank',
-	direction: ('DESC' as unknown) as Direction,
+	direction: SORT_DESC,
 	search: {},
 };
 
 const FeaturedProductSidebar = () => {
 	const router = useRouter();
 
-	const { data } = useQuery(GET_PRODUCTS, {
-		fetchPolicy: 'network-only',
+	const {
+		data,
+		loading: featuredProductsLoading,
+		error: featuredProductsError,
+	} = useQuery(GET_PRODUCTS, {
+		fetchPolicy: 'cache-and-network',
+		nextFetchPolicy: 'cache-first',
 		variables: { input: FEATURED_PRODUCTS_INPUT },
 	});
 
@@ -35,11 +42,7 @@ const FeaturedProductSidebar = () => {
 			<h3 className="trend-products__sidebar-title">Featured Product</h3>
 			<Stack className="trend-products__latest-list" gap={1.5}>
 				{featuredProducts.map((p) => (
-					<Box
-						key={p._id}
-						className="trend-products__latest-card"
-						onClick={() => goToProduct(p._id)}
-					>
+					<Box key={p._id} className="trend-products__latest-card" onClick={() => goToProduct(p._id)}>
 						<Box
 							className="trend-products__latest-img"
 							sx={{
@@ -47,21 +50,23 @@ const FeaturedProductSidebar = () => {
 							}}
 						/>
 						<Box className="trend-products__latest-body">
-							<Typography className="trend-products__latest-card-title">
-								{p.productTitle}
-							</Typography>
+							<Typography className="trend-products__latest-card-title">{p.productTitle}</Typography>
 							<Stack direction="row" gap={0.5}>
 								{[1, 2, 3, 4, 5].map((i) => (
 									<StarIcon key={i} sx={{ fontSize: 14, color: '#fbbf24' }} />
 								))}
 							</Stack>
-							<Typography className="trend-products__latest-price">
-								₩{formatterStr(p?.productPrice ?? 0)}
-							</Typography>
+							<Typography className="trend-products__latest-price">₩{formatterStr(p?.productPrice ?? 0)}</Typography>
 						</Box>
 					</Box>
 				))}
-				{featuredProducts.length === 0 && (
+				{featuredProducts.length === 0 && featuredProductsLoading && (
+					<Typography className="trend-products__latest-empty">Loading...</Typography>
+				)}
+				{featuredProducts.length === 0 && !featuredProductsLoading && featuredProductsError && (
+					<Typography className="trend-products__latest-empty">Failed to load products.</Typography>
+				)}
+				{featuredProducts.length === 0 && !featuredProductsLoading && !featuredProductsError && (
 					<Typography className="trend-products__latest-empty">No products yet</Typography>
 				)}
 			</Stack>
